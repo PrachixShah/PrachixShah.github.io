@@ -15,9 +15,19 @@
 #summary{border-block:1px solid var(--line);margin:1rem 0;max-width:28rem}
 #summary h2{font:500 1.5rem Fraunces,Georgia,serif}
 #share-link{width:min(100%,28rem);padding:.5rem}
+#profile{margin:1rem 0;border-block:1px solid var(--line);padding:1rem 0}
+#profile label{display:block;margin-bottom:.35rem}
+#profile input{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:.25rem;padding:.5rem;width:10rem;max-width:100%}
+#profile p{color:var(--muted);font-size:.9rem;margin:.5rem 0 0}
 </style></head><body>
 <header><a href="index.html">Prachi Shah.</a><a href="fun.html">← Fun</a></header>
 <main><h1>Sudoku</h1><p>Fill each row, column, and outlined box with the digits 1 through 9. Choose a square, then type a digit or use the keypad.</p>
+<form id="profile">
+  <label for="player-name">Player name</label>
+  <div class="toolbar"><input id="player-name" placeholder="e.g. KASH" maxlength="24" pattern="[A-Za-z0-9_\-]{1,24}" title="Use letters, numbers, underscores or hyphens." required autocomplete="off" autocapitalize="characters"><button>Use name</button><button type="button" id="guest" hidden>Play as guest</button></div>
+  <p>Anyone using the same name shares its solve stats across devices.</p>
+  <p id="profile-stats" role="status"></p>
+</form>
 <p class="scoreline"><span>Time <strong id="clock">0:00</strong></span><span>Mistakes <strong id="errors">0</strong></span></p>
 <div class="toolbar"><button class="new">New puzzle</button><button id="notes" aria-pressed="false">Pencil marks</button></div>
 <div role="group" aria-label="Sudoku board" class="board sudoku"></div>
@@ -84,7 +94,64 @@ function newPuzzle() {
 const grid = document.querySelector('.board');
 const status = document.querySelector('.status');
 const $ = id => document.getElementById(id);
-const localKey = 'prachi.sudoku.game.v1';
+const api = 'https://prachi-sudoku-scores.prachixshah.chatgpt.site/scores/';
+let player = read('sudoku.player','');
+if(typeof player!=='string' || !/^[A-Z0-9_-]{1,24}$/.test(player)) player='';
+const scoped = (key,name=player) => name ? key+'.'+name : key;
+let localKey=scoped('prachi.sudoku.game.v1');
+let syncVersion=0;
+const pending = new Map();
+function queueScore(record) {
+  const key='sudoku.outbox.'+player+'.'+record.id;
+  pending.set(key,record); write(key,record);
+}
+async function syncProfile() {
+  const version=++syncVersion, name=player;
+  $('player-name').value=name;
+  $('guest').hidden=!name;
+  if(!name) { $('profile-stats').textContent='Guest · scores stay on this device.';return; }
+  const prefix='sudoku.outbox.'+name+'.';
+  const records=new Map(pending);
+  try {
+    for(const key of Object.keys(localStorage)) if(key.startsWith(prefix)) records.set(key,read(key,null));
+  } catch { /* The in-memory outbox also supports this session. */ }
+  $('profile-stats').textContent='Loading '+name+'’s stats…';
+  try {
+    const url=api+encodeURIComponent(name);
+    for(const [key,record] of records) {
+      if(!key.startsWith(prefix) || !record) continue;
+      const r=await fetch(url,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain'},body:JSON.stringify(record)});
+      if(!r.ok) throw Error('Score upload failed');
+      pending.delete(key);try{localStorage.removeItem(key);}catch{}
+    }
+    const r=await fetch(url,{cache:'no-store',credentials:'omit'});
+    if(!r.ok) throw Error('Scores unavailable');
+    const stats=await r.json();
+    if(version!==syncVersion)return;
+    $('profile-stats').textContent=stats.count ?
+      name+' · '+stats.count+' solo solve'+(stats.count===1?'':'s')+' · Best '+clock(stats.bestMs)+
+      ' · Average '+clock(stats.totalMs/stats.count)+' · '+(stats.totalMistakes/stats.count).toFixed(1)+' mistakes per solve'
+      : name+' · Your first completed solo puzzle will appear here.';
+    if(game.done && saveKey===localKey && stats.recent.some(r=>r.id===game.id)) {
+      const index=stats.recent.findIndex(r=>r.id===game.id);
+      const before=stats.recent.slice(index+1,index+6);
+      if(before.length || stats.count===1){
+        game.trend=comparison(before,name);save();draw();
+      }
+    }
+  } catch {
+    if(version===syncVersion)$('profile-stats').textContent=name+' · Sync unavailable. New scores will retry when you reconnect.';
+  }
+}
+function switchPlayer(next) {
+  if(next!==player) {
+    stop();player=next;write('sudoku.player',player);
+    localKey=scoped('prachi.sudoku.game.v1');saveKey=localKey;since=null;pencilling=false;
+    initialize();$('share-feedback').textContent='';$('share-link').hidden=true;
+  }
+  syncProfile();
+}
+
 let saveKey = localKey, game, solution, since = null, pencilling = false;
 function read(key, fallback) {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
@@ -123,23 +190,28 @@ function validState(g) {
     g.marks[i]>=0 && g.marks[i]<=511);
 }
 function recent() {
-  const logs=read('prachi.sudoku.solves.v1',[]);
+  const logs=read(scoped('prachi.sudoku.solves.v1'),[]);
   return Array.isArray(logs)?logs.filter(r=>r && Number.isFinite(r.ms) && Number.isInteger(r.mistakes)):[];
 }
 function mean(list,key) { return list.reduce((sum,r)=>sum+r[key],0)/list.length; }
-function finish() {
-  stop(); game.done=true;
-  if (saveKey!==localKey) { game.trend='Shared puzzle. Your solo solve history stays separate.'; save(); return; }
-  const logs=recent().filter(r=>r.id!==game.id), previous=logs.slice(-5);
+function comparison(previous,name) {
   if (previous.length) {
     const timeDiff=Math.round((game.ms-mean(previous,'ms'))/1000);
     const errorDiff=Number((game.mistakes-mean(previous,'mistakes')).toFixed(1));
     const speed=timeDiff===0?'the same time':clock(Math.abs(timeDiff)*1000)+(timeDiff<0?' faster':' slower');
     const accuracy=errorDiff===0?'the same number of mistakes':Math.abs(errorDiff)+(errorDiff<0?' fewer':' more')+' mistake'+(Math.abs(errorDiff)===1?'':'s');
-    game.trend='Compared with your previous '+previous.length+' solo solve'+(previous.length===1?'':'s')+' on average: '+speed+' and '+accuracy+'.';
-  } else game.trend='Your first solo solve on this browser. The next one will have a comparison.';
+    return 'Compared with your previous '+previous.length+' solo solve'+(previous.length===1?'':'s')+' on average: '+speed+' and '+accuracy+'.';
+  }
+  return name?'First recorded solo solve for '+name+'.':'Your first solo solve on this browser. The next one will have a comparison.';
+}
+function finish() {
+  stop(); game.done=true;
+  if (saveKey!==localKey) { game.trend='Shared puzzle. Your solo solve history stays separate.'; save(); return; }
+  const logs=recent().filter(r=>r.id!==game.id), previous=logs.slice(-5);
+  game.trend=player?'Updating your shared comparison…':comparison(previous,'');
   logs.push({id:game.id,ms:game.ms,mistakes:game.mistakes});
-  write('prachi.sudoku.solves.v1',logs.slice(-50)); save();
+  write(scoped('prachi.sudoku.solves.v1'),logs.slice(-50)); save();
+  if(player){queueScore({id:game.id,ms:Math.round(game.ms),mistakes:game.mistakes});syncProfile();}
 }
 const buttons = cells.map(i => {
   const b = document.createElement('button');
@@ -251,5 +323,10 @@ grid.onkeydown=e=>{
   else if (['Backspace','Delete','0'].includes(e.key)) { e.preventDefault(); enter(0); }
 };
 document.querySelector('.new').onclick=reset;
+$('profile').onsubmit=e=>{e.preventDefault();const name=$('player-name').value.trim().toUpperCase();if(/^[A-Z0-9_-]{1,24}$/.test(name))switchPlayer(name);};
+$('guest').onclick=()=>switchPlayer('');
+window.addEventListener('online',syncProfile);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncProfile();});
 initialize();
+syncProfile();
 </script></body></html>

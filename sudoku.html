@@ -75,36 +75,48 @@ footer { margin-top: 2rem; border-top: 1px solid var(--line); }
   aside { padding: 0; }
   .title-row { margin-top: .5rem; }
 }
+#identity {margin-bottom:1rem} #identity summary {cursor:pointer;color:var(--accent)}
+#identity form {max-width:30rem} #identity input {width:10rem}
+#summary {padding-bottom:1rem} #summary h3 {font:500 1.2rem Georgia,serif;margin:1.4rem 0 .4rem}
+#pace,#study {width:100%;display:block} #pace {background:#25251c} .axis {display:flex;justify-content:space-between;font: .83rem monospace;color:var(--muted)}
+#boxes {display:grid;grid-template-columns:repeat(3,1fr);gap:3px} #boxes span {padding:.5rem;text-align:center;color:#faf3df;font-variant-numeric:tabular-nums} #analysis .axis,#box-note {font-size:.9rem} #study {accent-color:var(--accent);min-height:2rem} #analysis p {margin:.6rem 0} #coach {margin-top:1rem}
+#coach small {display:block;margin:.5rem 0}
+[hidden] { display:none !important; }
 </style></head><body>
 <header><a href="index.html">Prachi Shah.</a><a href="fun.html">← Fun</a></header>
 <main>
 <div class="title-row"><h1>Sudoku</h1><p class="dedication">for Kash</p></div>
-<div class="spread"><section class="puzzle" aria-label="Puzzle">
+<details id="identity"><summary>Player profile</summary><form id="profile">
+  <label for="player-name">Your name</label>
+  <div class="toolbar"><input id="player-name" placeholder="e.g. KASH" maxlength="24" pattern="[A-Za-z0-9_\-]{1,24}" title="Use letters, numbers, underscores or hyphens." required autocomplete="off" autocapitalize="characters"><button>Play</button><button type="button" id="guest" hidden>Play as guest</button></div>
+  <p>Use the same name on your phone and laptop. Names are shared profiles. Daily moves can be compared with Prachi.</p>
+  <p id="profile-stats" role="status"></p>
+</form>
+</details><div class="spread"><section class="puzzle" aria-label="Puzzle">
 <div class="scoreline"><span id="level"></span><time id="edition"></time><span aria-label="Elapsed time" id="clock">0:00</span></div>
 <div role="group" aria-label="Sudoku board" class="board sudoku"></div>
 <div class="pad" role="group" aria-label="Number keypad"></div>
 <div class="tools"><div class="modes" role="group" aria-label="Entry mode"><button id="ink" aria-pressed="true">Ink</button><button id="notes" aria-pressed="false">Pencil</button></div><button id="erase">Erase</button></div>
-<p class="status" role="status"></p><section id="summary" hidden aria-labelledby="finish-title"><h2 id="finish-title">Your solve</h2><p id="result"></p><p id="trend"></p>
+<p class="status" role="status"></p><section id="summary" tabindex="-1" hidden aria-labelledby="finish-title"><h2 id="finish-title">Your solve</h2><p id="result"></p><p id="trend"></p><section id="analysis" hidden><h3>Your pace</h3>
+<svg id="pace" viewBox="0 0 360 95" role="img" aria-label="Correctly filled squares over active time"></svg>
+<div class="axis"><span>Start</span><span id="pace-end"></span></div>
+<p id="route"></p><h3>Where you spent time</h3><div id="boxes" aria-label="Active time before entries, by box"></div><p id="box-note"></p><p id="baseline"></p>
+<h3>Move study</h3><label id="study-label" for="study"></label><input id="study" type="range" min="1" value="1">
+<p id="study-detail" aria-live="polite"></p></section>
 <div id="coach"><div role="group" aria-label="Solve feedback"><button id="tip" type="button">One tip</button> <button id="glaze" type="button">Just glaze me</button></div>
 <small>First use downloads a local model on supported devices.</small><p id="coach-note" aria-live="polite"></p><small id="coach-state" role="status"></small></div></section>
+<section id="daily-panel" hidden><h2>Two paths</h2>
+
+<button id="compare" type="button">Compare with Prachi</button>
+<div id="comparison" hidden><p id="group-status" role="status"></p>
+<button type="button" id="nudge" hidden>Email Prachi a nudge</button><a id="mail-backup" hidden>Open email draft</a></div>
+<section id="replay" hidden><button type="button" id="play-paths">Play replay</button> <label for="step" id="step-label">Move</label><input type="range" id="step" min="0" value="0"><div id="path-boards"></div></section></section>
 <div class="puzzle-links"><button id="share">Send this one to Prachi</button><button class="new">New puzzle</button></div>
 <p id="share-feedback" role="status"></p><input id="share-link" aria-label="Puzzle link to copy" readonly hidden>
 </section>
 <aside><p class="daily-link"><a id="daily-nav" href="?daily=today">Play today’s puzzle</a></p>
-<section id="daily-panel" hidden><h2>Two paths</h2>
 
-<form id="daily-group"><label>Who’s playing? Separate names with commas. <input id="roster" placeholder="KASH, PRACHI" maxlength="199" required></label>
-<button>Join group</button></form>
-<p>Once everyone finishes, anyone with the group link can replay your moves side by side.</p>
-<a id="group-invite" hidden>Group puzzle link</a><p id="group-status" role="status"></p>
-<section id="replay" hidden><button type="button" id="play-paths">Play replay</button> <label for="step" id="step-label">Move</label><input type="range" id="step" min="0" value="0"><div id="path-boards"></div></section></section>
-<details><summary>Your scores</summary><form id="profile">
-  <label for="player-name">Name on your scores</label>
-  <div class="toolbar"><input id="player-name" placeholder="e.g. KASH" maxlength="24" pattern="[A-Za-z0-9_\-]{1,24}" title="Use letters, numbers, underscores or hyphens." required autocomplete="off" autocapitalize="characters"><button>Use name</button><button type="button" id="guest" hidden>Play as guest</button></div>
-  <p>Use the same name on your phone and laptop. Anyone who types it shares those scores.</p>
-  <p id="profile-stats" role="status"></p>
-</form>
-</details><details id="mail"><summary>Email me the daily</summary>
+<details id="mail"><summary>Email me the daily</summary>
 <p>Paste this feed into Blogtrottr and confirm by email. The puzzle changes at midnight in Toronto.</p>
 <label>Daily puzzle feed <input id="feed-url" readonly value="https://prachi-sudoku-scores.prachixshah.chatgpt.site/daily.xml" onclick="this.select()"></label>
 <button type="button" id="copy-feed">Copy feed</button>
@@ -252,54 +264,57 @@ function dailyBoard(day){
 }
 const params=new URLSearchParams(location.search);
 const today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-const requested=params.get('daily');
+const requested=params.get('daily') ?? (params.has('solo')?'':'today');
 const dailyDay=location.hash?'':requested==='today'?today:(/^\d{4}-\d{2}-\d{2}$/.test(requested)&&requested<=today&&Number.isFinite(Date.parse(requested))&&new Date(requested).toISOString().startsWith(requested)?requested:'');
 const dailyService=new URL('/',api);
 const chosen=new Set();
 let group=[],polling=false, replayKey='', replayBoards=null;
-function names(input){
-  const parts=[...new Set(input.toUpperCase().split(',').map(s=>s.trim()).filter(Boolean))].sort();
-  return parts.length>=2&&parts.length<=8&&parts.every(n=>/^[-A-Z0-9_]{1,24}$/.test(n))?parts:[];
-}
-function groupLink(){
-  const url=new URL(location.pathname,location.origin);
-  url.searchParams.set('daily',dailyDay);url.searchParams.set('group',group.join(','));
-  return url.href;
-}
 let replayTimer=null;
 function stopReplay(){clearInterval(replayTimer);replayTimer=null;$('play-paths').textContent='Play replay';}
 function loadGroup(){
   stopReplay();
-  const invitation=params.get('group');
-  const saved=read(scoped('sudoku.daily.group'), '');
-  group=player && saved && (!invitation||names(invitation).join(',')===saved)?names(saved):[];
-  $('roster').value=group.length?group.join(', '):(invitation||saved||'');
-  replayKey='';replayBoards=null;$('replay').hidden=true;$('group-invite').hidden=!group.length;
-  if(group.length)$('group-invite').href=groupLink();
-  $('group-status').textContent=group.length?'Checking group…':'Choose the names whose paths you want to compare.';
+  compareOpen=false; replayKey=''; replayBoards=null;
+  group=player?[player,player==='PRACHI'?'KASH':'PRACHI']:[];
+  $('compare').textContent='Compare with '+(player==='PRACHI'?'Kash':'Prachi');
+  $('comparison').hidden=true;$('replay').hidden=true;$('nudge').hidden=true;$('mail-backup').hidden=true;
 }
+let compareOpen=false;
+function pairedUrl(){const url=new URL('daily/'+dailyDay,dailyService);url.searchParams.set('player',player);return url;}
 async function refreshGroup(){
-  if(!dailyDay||!group.length||!player||polling)return;
-  const groupId=group.join(','),name=player,id=game.id;
-  const current=()=>player===name&&group.join(',')===groupId&&game.id===id;
+  if(!dailyDay || !player || polling || (!game.done && !compareOpen))return;
+  const board=game,name=player;
+  const current=()=>game===board && player===name;
   polling=true;
   try{
-    const url=new URL('daily/'+dailyDay,dailyService);
-    url.searchParams.set('group',groupId);
-    const send=game.done && game.sentGroup!==groupId;
-    const r=await fetch(url,{cache:'no-store',credentials:'omit',...(send?{method:'POST',body:JSON.stringify({name,path:game.path})}:{})});
+    const send=game.done && !game.sentPair;
+    const r=await fetch(pairedUrl(),{cache:'no-store',credentials:'omit',...(send?{method:'POST',body:game.path}:{})});
     if(!r.ok)throw Error();
-    const data=await r.json();
-    if(!current())return;
-    if(send){game.sentGroup=groupId;save();}
-    const missing=data.group.filter(n=>!data.finished.includes(n));
-    $('group-status').textContent=missing.length?'Waiting for '+missing.join(', ')+'.':'Everyone finished. Compare your paths below.';
-    if(data.paths && replayKey!==groupId){
-      replayKey=groupId;replayBoards=data;buildReplay();
-    }
-  }catch{if(current())$('group-status').textContent='Connection unavailable. Your moves are saved here. Keep this page open or return to sync.';}
-  finally{polling=false;}
+    const data=await r.json();if(!current())return;
+    if(send){game.sentPair=true;save();}
+    const other=group[1], otherDone=data.finished.includes(other);
+    $('group-status').textContent=data.paths?'Both solves are in.':otherDone?other+' has finished. Your replay opens when you finish.':other+' hasn’t finished yet.';
+    $('nudge').hidden=!(game.done && !otherDone && name!=='PRACHI' && dailyDay===today);
+    if(data.paths && compareOpen && !replayBoards){replayBoards=data;buildReplay();}
+  }catch{if(current())$('group-status').textContent='Couldn’t check the other solve. Tap Compare to retry.';}
+  finally{polling=false;if(!current() && dailyDay && player)refreshGroup();}
 }
+$('compare').onclick=()=>{
+  if(!player){$('identity').open=true;$('player-name').focus();return;}
+  compareOpen=true;$('comparison').hidden=false;$('group-status').textContent='Checking…';refreshGroup();
+};
+$('nudge').onclick=async()=>{
+  const button=$('nudge'),board=game;
+  button.disabled=true;
+  try{
+    const url=pairedUrl();url.searchParams.set('nudge','1');
+    const r=await fetch(url,{method:'POST'});if(!r.ok)throw Error();
+    if(game===board)$('group-status').textContent='Reminder requested for today.';
+  }catch{
+    if(game===board){$('group-status').textContent='Email service unavailable.';const link=$('mail-backup');
+    link.href='mailto:shahprachi.sap@gmail.com?subject=do%20todays%20sudoku!&body='+encodeURIComponent('do todays sudoku! '+location.origin+location.pathname+'?daily='+dailyDay);link.hidden=false;}
+  }finally{button.disabled=false;}
+};
+
 function buildReplay(){
   const holder=$('path-boards');holder.replaceChildren();
   const {paths,group:roster}=replayBoards;
@@ -332,6 +347,7 @@ function queueScore(record) {
 async function syncProfile() {
   const version=++syncVersion, name=player;
   $('player-name').value=name;
+  $('identity').querySelector('summary').textContent=name?'Playing as '+name:'Player profile';
   $('guest').hidden=!name;
   if(!name) { $('profile-stats').textContent='Guest · scores stay on this device.';return; }
   const prefix='sudoku.outbox.'+name+'.';
@@ -375,6 +391,10 @@ async function syncProfile() {
 }
 function switchPlayer(next) {
   if(next!==player) {
+    if(dailyDay && !player && next && game.started){
+      const target=scoped('prachi.sudoku.game.v1',next)+'.daily.'+dailyDay;
+      if(!read(target,null))write(target,{...game,ms:elapsed()});
+    }
     stop();player=next;write('sudoku.player',player);
     localKey=scoped('prachi.sudoku.game.v1');saveKey=localKey;since=null;pencilling=false;
     initialize();$('share-feedback').textContent='';$('share-link').hidden=true;
@@ -401,7 +421,7 @@ function clock(ms) {
 }
 function blank(clues) {
   return {id:crypto.randomUUID(), clues, values:[...clues], marks:Array(81).fill(0), selected:clues.indexOf(0),
-    ms:0, mistakes:0, started:false, done:false};
+    moves:[], ms:0, mistakes:0, started:false, done:false};
 }
 function solve(clues) {
   if (!Array.isArray(clues) || clues.length!==81 || clues.filter(Boolean).length<30 ||
@@ -436,6 +456,15 @@ function comparison(previous,name) {
 }
 function finish() {
   stop(); game.done=true;
+  if(saveKey===localKey || dailyDay){
+    const key=scoped('sudoku.slips.'+(dailyDay?'daily.':'solo.')+game.level);
+    const prior=read(key,[]).filter(r=>r.id!==game.id);
+    if(prior.length){
+      const time=prior.map(r=>r.ms).sort((a,b)=>a-b),mid=Math.floor(time.length/2);
+      game.baseline={ms:(time[mid]+time[Math.floor((time.length-1)/2)])/2,count:time.length};
+    }
+    write(key,[...prior,{id:game.id,ms:game.ms}].slice(-10));
+  }
   if(dailyDay){game.trend='Daily puzzle complete.';save();refreshGroup();return;}
   if (saveKey!==localKey) { game.trend='Shared puzzle. Your solo solve history stays separate.'; save(); return; }
   const logs=recent().filter(r=>r.id!==game.id), previous=logs.slice(-5);
@@ -493,6 +522,49 @@ async function feedback(mode){
 }
 $('tip').onclick=()=>feedback('tip');
 $('glaze').onclick=()=>feedback('glaze');
+let slipBoard;
+function showMove(){
+  const k=Number($('study').value)-1, moves=game.moves, before=[...game.clues];
+  for(let j=0;j<k;j++)before[moves[j][1]]=moves[j][2];
+  const [ms,i,n]=moves[k],previous=k?moves[k-1][0]:0;
+  const candidates=digits.filter(d=>peers[i].every(j=>before[j]!==d));
+  $('study-label').textContent='Move '+(k+1)+' of '+moves.length+' · '+clock(ms);
+  const where='Row '+(row(i)+1)+', column '+(col(i)+1);
+  const insight=!n?'You erased this square.':n!==solution[i]?'You entered '+n+'. The finished square is '+solution[i]+'.':
+    candidates.length===1 && candidates[0]===n?'Only '+n+' fit the row, column and box.':'You placed '+n+'.';
+  $('study-detail').textContent=where+'. '+insight+' Active time since '+(k?'the last entry':'the start')+': '+clock(ms-previous)+'.';
+}
+function showSlip(){
+  const moves=game.moves,hasMoves=Array.isArray(moves)&&moves.length>0 && !game.receivedComplete && (dailyDay || saveKey===localKey);
+  $('analysis').hidden=!hasMoves;if(!hasMoves)return;
+  const blanks=game.clues.filter(n=>!n).length,values=[...game.clues];
+  const times=Array(9).fill(0);
+  let filled=0,inks=0,erasures=0,longest=0,last=0,best=0,path='M 2 92',dots=[];
+  moves.forEach(([ms,i,n],k)=>{
+    filled+=Number(n===solution[i])-Number(values[i]===solution[i]);values[i]=n;
+    n?inks++:erasures++;
+    const x=2+356*ms/Math.max(1,game.ms),y=92-88*filled/blanks;
+    path+=' H '+x+' V '+y;if(n && n!==solution[i])dots.push([x,y]);
+    times[box(i)]+=ms-last;
+    if(ms-last>longest){longest=ms-last;best=k;}last=ms;
+  });
+  const peak=Math.max(...times),zone=['top left','top middle','top right','middle left','centre','middle right','bottom left','bottom middle','bottom right'];
+  const tiles=times.map((t,j)=>{const tile=document.createElement('span');
+    tile.textContent=clock(t);tile.style.background='rgb(121 150 92 / '+(.1+.42*t/Math.max(1,peak))+')';
+    tile.setAttribute('aria-label',zone[j]+' box, '+clock(t));return tile;});
+  $('boxes').replaceChildren(...tiles);
+  $('box-note').textContent='Time between ink moves is counted toward the next box. Most time: '+zone[times.indexOf(peak)]+'.';
+  const svg=$('pace');svg.replaceChildren();
+  function mark(tag,attrs){const el=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [key,val] of Object.entries(attrs))el.setAttribute(key,val);svg.append(el);}
+  mark('path',{d:path,stroke:'#c6d7ac',fill:'none','stroke-width':2});
+  for(const [x,y] of dots)mark('circle',{cx:x,cy:y,r:3,fill:'#efb99f'});
+  $('pace-end').textContent=clock(game.ms);
+  $('route').textContent=blanks+' squares to fill. '+inks+' ink entries, '+erasures+' erasures. '+(inks===blanks?'You filled each square in one entry.':(inks-blanks)+' extra ink '+(inks-blanks===1?'entry.':'entries.'))+(dots.length?' Dots mark incorrect entries.':'');
+  const base=game.baseline;
+  $('baseline').textContent=base?clock(Math.abs(base.ms-game.ms))+' '+(base.ms>=game.ms?'faster':'slower')+' than your median across '+base.count+' previous '+game.level.toLowerCase()+' '+(dailyDay?'daily':'solo')+' solve'+(base.count===1?'':'s')+'.':'';
+  $('study').max=moves.length;$('study').value=best+1;showMove();
+}
+$('study').oninput=showMove;
 function draw() {
   if(coachGame!==game){
     coachGame=game;coachRequest++;
@@ -518,8 +590,11 @@ function draw() {
   $('clock').textContent=clock(elapsed());
   $('ink').setAttribute('aria-pressed',String(!pencilling));
   $('notes').setAttribute('aria-pressed',String(pencilling));
+  document.querySelector('.pad').hidden=game.done;document.querySelector('.tools').hidden=game.done;
   $('summary').hidden=!game.done;
   if(game.done) {
+    if(slipBoard!==game){slipBoard=game;showSlip();}
+    $('finish-title').textContent=player?player+'’s solve':'Your solve';
     $('result').textContent=game.receivedComplete?'This board was already solved when it was shared.':'Solved in '+clock(game.ms)+' with '+game.mistakes+' mistake'+(game.mistakes===1?'':'s')+'.';
     $('trend').textContent=game.trend || '';
   }
@@ -545,6 +620,7 @@ function enter(n) {
   } else {
     if(n && game.values[i]===n) return;
     if(dailyDay && n!==game.values[i])game.path+=String(row(i))+String(col(i))+String(n);
+    if(n!==game.values[i] && Array.isArray(game.moves))game.moves.push([Math.round(elapsed()),i,n]);
     game.values[i]=n; game.marks[i]=0;
     if(n && n!==solution[i]) game.mistakes++;
     status.textContent='';
@@ -554,6 +630,7 @@ function enter(n) {
     }
   }
   save(); draw();
+  if(game.done)$('summary').focus();
 }
 function reset() {
   chosen.clear();
@@ -573,7 +650,7 @@ function initialize() {
     document.querySelector('h1').textContent='Daily sudoku';
     $('edition').dateTime=dailyDay;
     $('edition').textContent=new Intl.DateTimeFormat('en-CA',{month:'short',day:'numeric',timeZone:'UTC'}).format(new Date(dailyDay));
-    $('daily-nav').textContent='Back to solo puzzles';$('daily-nav').href='sudoku.html';
+    $('daily-nav').textContent='Back to solo puzzles';$('daily-nav').href='sudoku.html?solo';
     document.querySelector('.new').hidden=true;$('share').hidden=true;
     status.textContent=game.done?'Daily puzzle solved.':'Same board for everyone today.';
     resume();draw();refreshGroup();return;
@@ -627,13 +704,6 @@ $('play-paths').onclick=()=>{
     if(Number($('step').value)>=Number($('step').max))stopReplay();
   },400);
 };
-$('daily-group').onsubmit=e=>{
-  e.preventDefault();const next=names($('roster').value);
-  if(!player || !next.includes(player)){ $('group-status').textContent='Enter your name under Your scores. Include it here with at least one other name.';return;}
-  group=next;write(scoped('sudoku.daily.group'),group.join(','));
-  params.set('group',group.join(','));history.replaceState(null,'',groupLink());
-  loadGroup();refreshGroup();
-};
 setInterval(()=>{if(!document.hidden && !replayBoards)refreshGroup();},20000);
 window.addEventListener('online',refreshGroup);
 $('share').onclick=async()=>{
@@ -666,10 +736,11 @@ grid.onkeydown=e=>{
   else if (['Backspace','Delete','0'].includes(e.key)) { e.preventDefault(); enter(0); }
 };
 document.querySelector('.new').onclick=reset;
-$('profile').onsubmit=e=>{e.preventDefault();const name=$('player-name').value.trim().toUpperCase();if(/^[A-Z0-9_-]{1,24}$/.test(name))switchPlayer(name);};
+$('profile').onsubmit=e=>{e.preventDefault();const name=$('player-name').value.trim().toUpperCase();if(/^[A-Z0-9_-]{1,24}$/.test(name)){switchPlayer(name);$('identity').open=false;}};
 $('guest').onclick=()=>switchPlayer('');
 window.addEventListener('online',syncProfile);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncProfile();});
+$('identity').open=!player;
 initialize();
 syncProfile();
 </script></body></html>

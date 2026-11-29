@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sudoku | Prachi Shah</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,ital,wght@9..144,0,400;9..144,0,500;9..144,1,400&family=Spectral:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="puzzle.css">
+</head><body>
+<header><a href="index.html">Prachi Shah.</a><a href="fun.html">← Fun</a></header>
+<main><h1>Sudoku</h1><p>Fill each row, column, and outlined box with the digits 1 through 9. Choose a square, then type a digit or use the keypad.</p>
+<div class="toolbar"><button class="new">New puzzle</button> </div>
+<div role="group" aria-label="Sudoku board" class="board sudoku"></div>
+<div class="pad" role="group" aria-label="Number keypad"></div>
+<p class="status" role="status"></p><footer><a href="https://github.com/PrachixShah/PrachixShah.github.io/blob/main/sudoku.html">Source on GitHub</a></footer></main>
+<script>
+const size = 9;
+const cells = Array.from({length:81}, (_,i) => i);
+const row = i => Math.floor(i / size);
+const col = i => i % size;
+const box = i => Math.floor(row(i)/3)*3 + Math.floor(col(i)/3);
+const peers = cells.map(i => cells.filter(j => i !== j &&
+  (row(i) === row(j) || col(i) === col(j) || box(i) === box(j))));
+const digits = [1,2,3,4,5,6,7,8,9];
+
+function shuffle(values) {
+  const copy = [...values];
+  for (let i=copy.length-1; i>0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [copy[i],copy[j]] = [copy[j],copy[i]];
+  }
+  return copy;
+}
+
+// Stop after finding a second solution. Always restore the working board.
+function solutions(values) {
+  let best = -1, choices = digits;
+  for (const i of cells) {
+    if (values[i]) continue;
+    const allowed = digits.filter(n => peers[i].every(j => values[j] !== n));
+    if (!allowed.length) return 0;
+    if (best === -1 || allowed.length < choices.length) {
+      best = i; choices = allowed;
+    }
+  }
+  if (best === -1) return 1;
+  let count = 0;
+  for (const n of choices) {
+    values[best] = n;
+    count += solutions(values);
+    if (count >= 2) break;
+  }
+  values[best] = 0;
+  return count;
+}
+
+function newPuzzle() {
+  const palette = shuffle(digits);
+  const board = cells.map(i => palette[(row(i)*3 + Math.floor(row(i)/3) + col(i))%9]);
+  let removed = 0;
+  for (const i of shuffle(cells)) {
+    const previous = board[i];
+    board[i] = 0;
+    if (solutions(board) !== 1) board[i] = previous;
+    else if (++removed === 44) break;
+  }
+  return board;
+}
+
+const grid = document.querySelector('.board');
+const status = document.querySelector('.status');
+let clues, values, selected;
+const buttons = cells.map(i => {
+  const b = document.createElement('button');
+  b.onclick = () => select(i);
+  grid.append(b);
+  return b;
+});
+
+function draw() {
+  for (const i of cells) {
+    const b = buttons[i];
+    const clash = values[i] && peers[i].some(j => values[j] === values[i]);
+    b.className = ['cell',clues[i]?'given':'entry',i===selected?'selected':'',clash?'conflict':''].join(' ');
+    b.textContent = values[i] || '';
+    b.tabIndex = i===selected ? 0 : -1;
+    b.setAttribute('aria-label', 'Row '+(row(i)+1)+', column '+(col(i)+1)+', '+(values[i]||'empty')+(clues[i]?', clue':'')+(clash?', conflict':''));
+  }
+}
+function select(i) { selected=i; draw(); buttons[i].focus(); }
+function enter(n) {
+  if (clues[selected]) { status.textContent='Choose an empty or editable square.'; return; }
+  values[selected]=n;
+  const conflict = cells.some(i=>values[i] && peers[i].some(j=>values[j]===values[i]));
+  status.textContent = conflict ? 'A digit repeats in a row, column, or box.' :
+    values.every(Boolean) ? 'Puzzle solved.' : 'Puzzle in progress.';
+  draw();
+}
+function reset() {
+  clues=newPuzzle(); values=[...clues]; selected=clues.indexOf(0);
+  status.textContent='Choose a square to begin.'; draw();
+}
+for (const n of [...digits,0]) {
+  const b=document.createElement('button'); b.textContent=n || 'Erase';
+  b.onclick=()=>enter(n); document.querySelector('.pad').append(b);
+}
+grid.onkeydown=e=>{
+  const moves={ArrowUp:-9,ArrowDown:9,ArrowLeft:-1,ArrowRight:1};
+  if (e.key in moves) {
+    e.preventDefault();
+    const i=selected+moves[e.key];
+    if (i>=0 && i<81 && (Math.abs(moves[e.key])===9 || row(i)===row(selected))) select(i);
+  } else if (/^[1-9]$/.test(e.key)) enter(Number(e.key));
+  else if (['Backspace','Delete','0'].includes(e.key)) { e.preventDefault(); enter(0); }
+};
+document.querySelector('.new').onclick=reset;
+reset();
+</script></body></html>

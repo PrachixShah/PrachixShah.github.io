@@ -28,7 +28,7 @@
   <p>Anyone using the same name shares its solve stats across devices.</p>
   <p id="profile-stats" role="status"></p>
 </form>
-<p class="scoreline"><span>Time <strong id="clock">0:00</strong></span><span>Mistakes <strong id="errors">0</strong></span></p>
+<p class="scoreline"><span>Time <strong id="clock">0:00</strong></span></p>
 <div class="toolbar"><button class="new">New puzzle</button><button id="notes" aria-pressed="false">Pencil marks</button></div>
 <div role="group" aria-label="Sudoku board" class="board sudoku"></div>
 <div class="pad" role="group" aria-label="Number keypad"></div>
@@ -223,16 +223,16 @@ const buttons = cells.map(i => {
 function draw() {
   const {values,clues,selected,marks}=game;
   for (const i of cells) {
-    const b=buttons[i], wrong=values[i] && values[i]!==solution[i];
+    const b=buttons[i];
     const notes=digits.filter(n=>marks[i] & (1<<(n-1))).join(' ');
     b.className=['cell',clues[i]?'given':'entry',i===selected?'selected':'',
-      wrong?'conflict':'',!values[i]&&notes?'notes':''].join(' ');
+      !values[i]&&notes?'notes':''].join(' ');
     b.textContent=values[i] || notes;
     b.tabIndex=i===selected?0:-1;
     b.setAttribute('aria-label','Row '+(row(i)+1)+', column '+(col(i)+1)+', '+
-      (values[i] || (notes?'pencil marks '+notes:'empty'))+(clues[i]?', clue':'')+(wrong?', incorrect':''));
+      (values[i] || (notes?'pencil marks '+notes:'empty'))+(clues[i]?', clue':''));
   }
-  $('errors').textContent=game.mistakes; $('clock').textContent=clock(elapsed());
+  $('clock').textContent=clock(elapsed());
   $('notes').setAttribute('aria-pressed',String(pencilling));
   $('summary').hidden=!game.done;
   if(game.done) {
@@ -253,9 +253,12 @@ function enter(n) {
   } else {
     if(n && game.values[i]===n) return;
     game.values[i]=n; game.marks[i]=0;
-    if(n && n!==solution[i]) {game.mistakes++;status.textContent='That digit doesn’t fit here.';}
-    else status.textContent=n?'Digit placed.':'Square cleared.';
-    if(cells.every(j=>game.values[j]===solution[j])) {finish();status.textContent='Puzzle solved.';}
+    if(n && n!==solution[i]) game.mistakes++;
+    status.textContent=n?'Digit placed.':'Square cleared.';
+    if(game.values.every(Boolean)) {
+      if(cells.every(j=>game.values[j]===solution[j])) {finish();status.textContent='Puzzle solved.';}
+      else status.textContent='The board is full. Check your rows, columns, and boxes.';
+    }
   }
   save(); draw();
 }

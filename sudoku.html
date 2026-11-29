@@ -6,7 +6,7 @@
 <title>Sudoku | Prachi Shah</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,ital,wght@9..144,0,400;9..144,0,500;9..144,1,400&family=Spectral:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=Spectral:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="puzzle.css">
 <style>
 .scoreline{display:flex;gap:2rem;color:var(--muted);font: .9rem/1.5 ui-monospace,monospace}
@@ -25,38 +25,92 @@
 #path-boards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
 #path-boards figure{margin:0} .mini{display:grid;grid-template-columns:repeat(9,1fr)}
 .mini span{aspect-ratio:1;border:1px solid var(--line);text-align:center;font:clamp(.55rem,2.4vw,1rem)/1.5 Georgia,serif;color:var(--accent)}
-.mini .clue{color:var(--muted);background:var(--panel)}.mini .latest{background:var(--accent);color:var(--paper)}
-#step{width:100%}#pencil-help{font-size:.9rem;color:var(--muted)}
+.mini .clue{color:var(--muted);background:var(--panel)}.mini .latest{background:#394630;color:#fff5df;box-shadow:inset 0 0 0 1px #bbcba6}
+#step{width:100%}
+
+header,main { max-width: 55rem; }
+header a:first-child { color: var(--ink); text-decoration: none; }
+.title-row { display: flex; align-items: baseline; gap: 1rem; margin: 1rem 0 1.4rem; }
+.title-row h1,.dedication { margin: 0; }
+.dedication { font-style: italic; color: var(--muted); font-size: 1.25rem; }
+.spread { display: grid; grid-template-columns: minmax(0,28rem) minmax(0,1fr); gap: clamp(2rem,5vw,4rem); }
+.scoreline { align-items: baseline; gap: .8rem; font-size: .85rem; }
+#clock { margin-left: auto; font-variant-numeric: tabular-nums; }
+.board { border: 1px solid #a69b84; margin: .5rem 0 .8rem; }
+.sudoku .cell { background: var(--paper); border: 0; border-right: 1px solid #50483b; border-bottom: 1px solid #50483b; }
+.sudoku .cell.given { background: #26221c; font-weight: 500; }
+.sudoku .cell.entry { font-style: italic; }
+.sudoku .cell:nth-child(3n):not(:nth-child(9n)) { border-right: 2px solid #a69b84; }
+.sudoku .cell:nth-child(n+19):nth-child(-n+27),.sudoku .cell:nth-child(n+46):nth-child(-n+54) { border-bottom: 2px solid #a69b84; }
+/* Keep mode switches distinct from momentary key presses. */
+.tools,.modes { display: flex; align-items: center; }
+.tools { justify-content: space-between; gap: .75rem; margin: .7rem 0; }
+.modes { border: 1px solid var(--line); border-radius: .3rem; overflow: hidden; }
+.tools button,.pad button { min-height: 44px; font: inherit; }
+.modes button { border: 0; border-radius: 0; padding-inline: .85rem; background: transparent; }
+.modes button[aria-pressed="true"] { background: #394630; color: #fff5df; box-shadow: inset 0 0 0 2px #bbcba6; }
+.pad { display: grid; grid-template-columns: repeat(9,minmax(0,1fr)); gap: 3px; }
+.pad button { min-width: 0; padding: 0; font: 1.2rem Georgia,serif; }
+@media (hover: hover) {
+  .pad button:hover,.tools button:not([aria-pressed="true"]):hover { border-color: var(--accent); background: #302c22; }
+}
+.pad button:active,.tools button:active { box-shadow: inset 0 0 0 2px var(--accent); }
+#share,.new { min-height: 44px; padding: .4rem 0; border: 0; color: var(--accent); background: transparent; text-decoration: underline; text-underline-offset: .25em; }
+.puzzle-links { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.status { min-height: 0; }
+.status:empty,#share-feedback:empty { margin: 0; }
+aside { padding-top: .9rem; }
+aside details { padding: .75rem 0; border-top: 1px solid var(--line); }
+aside summary { cursor: pointer; }
+aside input { width: 100%; background: var(--panel); color: var(--ink); padding: .4rem; border: 1px solid var(--line); }
+aside label { display: block; }
+#profile,#mail { margin: 0; border-bottom: 0; }
+#profile { border: 0; }
+#feed-url,#roster { margin: .35rem 0; }
+#daily-panel h2 { font: 500 1.5rem Fraunces,Georgia,serif; }
+footer { margin-top: 2rem; border-top: 1px solid var(--line); }
+@media (max-width: 43rem) {
+  .spread { grid-template-columns: minmax(0,1fr); gap: 1rem; }
+  main,header { max-width: 30.4rem; }
+  aside { padding: 0; }
+  .title-row { margin-top: .5rem; }
+}
 </style></head><body>
 <header><a href="index.html">Prachi Shah.</a><a href="fun.html">← Fun</a></header>
-<main><h1>Sudoku</h1><p>Fill each row, column, and outlined box with the digits 1 through 9. Choose a square, then type a digit or use the keypad.</p>
-<p><a id="daily-nav" href="?daily=today">Play the daily puzzle</a></p>
-<details id="mail"><summary>Get the daily puzzle by email</summary>
-<p>Copy the feed into Blogtrottr, enter your email there, and confirm your subscription. A new puzzle appears each day at midnight in Toronto.</p>
+<main>
+<div class="title-row"><h1>Sudoku</h1><p class="dedication">for Kash</p></div>
+<div class="spread"><section class="puzzle" aria-label="Puzzle">
+<div class="scoreline"><span id="level"></span><time id="edition"></time><span aria-label="Elapsed time" id="clock">0:00</span></div>
+<div role="group" aria-label="Sudoku board" class="board sudoku"></div>
+<div class="pad" role="group" aria-label="Number keypad"></div>
+<div class="tools"><div class="modes" role="group" aria-label="Entry mode"><button id="ink" aria-pressed="true">Ink</button><button id="notes" aria-pressed="false">Pencil</button></div><button id="erase">Erase</button></div>
+<p class="status" role="status"></p><section id="summary" hidden aria-labelledby="finish-title"><h2 id="finish-title">Your solve</h2><p id="result"></p><p id="trend"></p>
+<div id="coach"><div role="group" aria-label="Solve feedback"><button id="tip" type="button">One tip</button> <button id="glaze" type="button">Just glaze me</button></div>
+<small>First use downloads a local model on supported devices.</small><p id="coach-note" aria-live="polite"></p><small id="coach-state" role="status"></small></div></section>
+<div class="puzzle-links"><button id="share">Send this one to Prachi</button><button class="new">New puzzle</button></div>
+<p id="share-feedback" role="status"></p><input id="share-link" aria-label="Puzzle link to copy" readonly hidden>
+</section>
+<aside><p class="daily-link"><a id="daily-nav" href="?daily=today">Play today’s puzzle</a></p>
+<section id="daily-panel" hidden><h2>Two paths</h2>
+
+<form id="daily-group"><label>Who’s playing? Separate names with commas. <input id="roster" placeholder="KASH, PRACHI" maxlength="199" required></label>
+<button>Join group</button></form>
+<p>Once everyone finishes, anyone with the group link can replay your moves side by side.</p>
+<a id="group-invite" hidden>Group puzzle link</a><p id="group-status" role="status"></p>
+<section id="replay" hidden><button type="button" id="play-paths">Play replay</button> <label for="step" id="step-label">Move</label><input type="range" id="step" min="0" value="0"><div id="path-boards"></div></section></section>
+<details><summary>Your scores</summary><form id="profile">
+  <label for="player-name">Name on your scores</label>
+  <div class="toolbar"><input id="player-name" placeholder="e.g. KASH" maxlength="24" pattern="[A-Za-z0-9_\-]{1,24}" title="Use letters, numbers, underscores or hyphens." required autocomplete="off" autocapitalize="characters"><button>Use name</button><button type="button" id="guest" hidden>Play as guest</button></div>
+  <p>Use the same name on your phone and laptop. Anyone who types it shares those scores.</p>
+  <p id="profile-stats" role="status"></p>
+</form>
+</details><details id="mail"><summary>Email me the daily</summary>
+<p>Paste this feed into Blogtrottr and confirm by email. The puzzle changes at midnight in Toronto.</p>
 <label>Daily puzzle feed <input id="feed-url" readonly value="https://prachi-sudoku-scores.prachixshah.chatgpt.site/daily.xml" onclick="this.select()"></label>
 <button type="button" id="copy-feed">Copy feed</button>
 <a href="https://blogtrottr.com/" target="_blank" rel="noopener">Email signup on Blogtrottr</a></details>
-<form id="profile">
-  <label for="player-name">Player name</label>
-  <div class="toolbar"><input id="player-name" placeholder="e.g. KASH" maxlength="24" pattern="[A-Za-z0-9_\-]{1,24}" title="Use letters, numbers, underscores or hyphens." required autocomplete="off" autocapitalize="characters"><button>Use name</button><button type="button" id="guest" hidden>Play as guest</button></div>
-  <p>Anyone using the same name shares its solve stats across devices.</p>
-  <p id="profile-stats" role="status"></p>
-</form>
-<section id="daily-panel" hidden><h2>Two paths</h2>
-<form id="daily-group"><label>Group player names, separated by commas <input id="roster" placeholder="KASH, PRACHI" maxlength="199" required></label>
-<button>Join group</button></form>
-<p>Use the same names each day. Joining shares your digit placements and erasures with people using the group link once everyone listed finishes.</p>
-<a id="group-invite" hidden>Group puzzle link</a><p id="group-status" role="status"></p>
-<section id="replay" hidden><button type="button" id="play-paths">Play replay</button> <label for="step" id="step-label">Move</label><input type="range" id="step" min="0" value="0"><div id="path-boards"></div></section></section>
-<p class="scoreline"><span>Level <strong id="level"></strong></span><span>Time <strong id="clock">0:00</strong></span></p>
-<div class="toolbar"><button class="new">New puzzle</button><button id="notes" aria-pressed="false">Pencil marks</button></div>
-<p id="pencil-help" hidden>Tap empty squares to select a batch, then pick a digit. Tap a selected square again to remove it from the batch.</p>
-<div role="group" aria-label="Sudoku board" class="board sudoku"></div>
-<div class="pad" role="group" aria-label="Number keypad"></div>
-<p class="status" role="status"></p><section id="summary" hidden aria-labelledby="finish-title"><h2 id="finish-title">Solve notes</h2><p id="result"></p><p id="trend"></p></section>
-<button id="share">Send this one to Prachi</button>
-<p id="share-feedback" role="status"></p><input id="share-link" aria-label="Puzzle link to copy" readonly hidden>
-<footer><a href="https://github.com/PrachixShah/PrachixShah.github.io/blob/main/sudoku.html">Source on GitHub</a></footer></main>
+<details><summary>How to play</summary><p>Each row, column and box needs every digit from 1 to 9. Pick a square, then a number. In Pencil, select several empty squares to mark them together. On a keyboard, use the arrows to move and Backspace to erase.</p><p>Mistakes show up after you solve it. Your recent solo solves set the difficulty of your next one.</p></details>
+</aside></div><footer><a href="https://github.com/PrachixShah/PrachixShah.github.io/blob/main/sudoku.html">Sudoku source</a></footer></main>
 <script>
 const size = 9;
 const cells = Array.from({length:81}, (_,i) => i);
@@ -397,7 +451,54 @@ const buttons = cells.map(i => {
   return b;
 });
 
+let coachGame, coachRequest=0, enginePromise, generation=Promise.resolve();
+function feedbackEngine() {
+  if(!enginePromise) enginePromise=import('https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.79/lib/index.js')
+    .then(({CreateMLCEngine})=>CreateMLCEngine('SmolLM2-360M-Instruct-q4f32_1-MLC'))
+    .catch(error=>{enginePromise=null;throw error;});
+  return enginePromise;
+}
+async function feedback(mode){
+  if(!game.done || game.receivedComplete)return;
+  const request=++coachRequest, board=game;
+  const current=()=>request===coachRequest && board===game;
+  const clean=game.mistakes===0;
+  const fallback=mode==='glaze'
+    ? (clean?'Every number landed on the first try. Okay, show-off.':'You got the whole thing in the end. I’d keep that one.')
+    : (clean?'Clean solve. Next time, try spotting the first forced square before you reach for Pencil.':'Before inking a tricky digit, check its row, column and box. If two spots still work, pencil them both.');
+  $('coach-note').textContent=fallback;
+  $('coach-state').textContent='';
+  if(!navigator.gpu){$('coach-state').textContent='Built-in note';return;}
+  $('coach-state').textContent='Loading on-device feedback…';
+  const facts='Difficulty: '+game.level+'. Active time: '+clock(game.ms)+'. Incorrect ink entries: '+game.mistakes+'.';
+  try {
+    const engine=await feedbackEngine();
+    if(!current())return;
+    const run=async()=>{
+      if(!current())return;
+      $('coach-state').textContent='Writing…';
+      const reply=await engine.chat.completions.create({messages:[
+        {role:'system',content:'Write one short sentence for a person who finished a sudoku. Use only given solve facts. Never invent moves, rankings, records, or comparisons. No emoji, markdown, or introduction.'},
+        {role:'user',content:facts+' '+(mode==='glaze'?'Give playful, affectionate praise.':'Give one concrete sudoku tip for the next puzzle. Phrase it as a suggestion.')}
+      ],max_tokens:64,temperature:mode==='glaze'?0.8:0.3});
+      const line=reply.choices[0]?.message?.content?.trim();
+      if(current() && line && line.length<=300){
+        $('coach-note').textContent=line;
+        $('coach-state').textContent='Generated on this device';
+      }else if(current())$('coach-state').textContent='Built-in note';
+    };
+    generation=generation.catch(()=>{}).then(run);
+    await generation;
+  }catch{if(current())$('coach-state').textContent='Built-in note';}
+}
+$('tip').onclick=()=>feedback('tip');
+$('glaze').onclick=()=>feedback('glaze');
 function draw() {
+  if(coachGame!==game){
+    coachGame=game;coachRequest++;
+    $('coach-note').textContent='';$('coach-state').textContent='';
+  }
+  $('coach').hidden=!game.done || Boolean(game.receivedComplete);
   const {values,clues,selected,marks}=game;
   for (const i of cells) {
     const b=buttons[i];
@@ -415,6 +516,7 @@ function draw() {
   if(!game.level) game.level=grade(game.clues);
   $('level').textContent=game.level;
   $('clock').textContent=clock(elapsed());
+  $('ink').setAttribute('aria-pressed',String(!pencilling));
   $('notes').setAttribute('aria-pressed',String(pencilling));
   $('summary').hidden=!game.done;
   if(game.done) {
@@ -438,14 +540,14 @@ function enter(n) {
     if(!chosen.size){status.textContent='Select one or more empty squares.';return;}
     const bit=n?1<<(n-1):0, remove=[...chosen].every(j=>game.marks[j]&bit);
     for(const j of chosen)game.marks[j]=!n?0:remove?(game.marks[j]&~bit):(game.marks[j]|bit);
-    status.textContent='Pencil marks updated.';
+    status.textContent='';
 
   } else {
     if(n && game.values[i]===n) return;
     if(dailyDay && n!==game.values[i])game.path+=String(row(i))+String(col(i))+String(n);
     game.values[i]=n; game.marks[i]=0;
     if(n && n!==solution[i]) game.mistakes++;
-    status.textContent=n?'Digit placed.':'Square cleared.';
+    status.textContent='';
     if(game.values.every(Boolean)) {
       if(cells.every(j=>game.values[j]===solution[j])) {finish();status.textContent='Puzzle solved.';}
       else status.textContent='The board is full. Check your rows, columns, and boxes.';
@@ -462,13 +564,15 @@ function reset() {
   status.textContent='Choose a square to begin.'; $('share-feedback').textContent=''; $('share-link').hidden=true; save();draw();
 }
 function initialize() {
-  chosen.clear();$('pencil-help').hidden=true;
+  chosen.clear();
   if(dailyDay && !location.hash){
     awaitingFirstSync=false; saveKey=localKey+'.daily.'+dailyDay;
     const clues=dailyBoard(dailyDay),saved=read(saveKey,null);
     game=validState(saved)&&saved.clues.join('')===clues.join('')?saved:{...blank(clues),path:''};
     solution=solve(clues);loadGroup();$('daily-panel').hidden=false;
-    document.querySelector('h1').textContent='Daily Sudoku · '+dailyDay;
+    document.querySelector('h1').textContent='Daily sudoku';
+    $('edition').dateTime=dailyDay;
+    $('edition').textContent=new Intl.DateTimeFormat('en-CA',{month:'short',day:'numeric',timeZone:'UTC'}).format(new Date(dailyDay));
     $('daily-nav').textContent='Back to solo puzzles';$('daily-nav').href='sudoku.html';
     document.querySelector('.new').hidden=true;$('share').hidden=true;
     status.textContent=game.done?'Daily puzzle solved.':'Same board for everyone today.';
@@ -491,7 +595,7 @@ function initialize() {
     if(shared && game.values.every((n,i)=>n===solution[i]) && !game.done) {
       game.done=true;game.receivedComplete=true;game.trend='';
     }
-    status.textContent=game.done?'Puzzle solved.':shared?'Shared board opened.':game.started?'Welcome back.':'Choose a square to begin.';
+    status.textContent=game.done?'Puzzle solved.':shared?'Shared board opened.':'';
   } catch {
     saveKey=localKey;game=read(localKey,null);
     try{if(!validState(game))throw Error();solution=solve(game.clues);}
@@ -500,11 +604,15 @@ function initialize() {
   }
   resume();draw();
 }
-$('notes').onclick=()=>{
-  pencilling=!pencilling;chosen.clear();$('pencil-help').hidden=!pencilling;
+function setPencilMode(enabled){
+  if(pencilling===enabled)return;
+  pencilling=enabled;chosen.clear();
   if(pencilling && !game.values[game.selected])chosen.add(game.selected);
   draw();
-};
+}
+$('ink').onclick=()=>setPencilMode(false);
+$('notes').onclick=()=>setPencilMode(true);
+$('erase').onclick=()=>enter(0);
 $('copy-feed').onclick=async()=>{
   try{await navigator.clipboard.writeText($('feed-url').value);$('copy-feed').textContent='Feed copied';}
   catch{$('feed-url').select();$('copy-feed').textContent='Copy the selected feed URL';}
@@ -521,7 +629,7 @@ $('play-paths').onclick=()=>{
 };
 $('daily-group').onsubmit=e=>{
   e.preventDefault();const next=names($('roster').value);
-  if(!player || !next.includes(player)){ $('group-status').textContent='Set your player name above, then list it with at least one other player.';return;}
+  if(!player || !next.includes(player)){ $('group-status').textContent='Enter your name under Your scores. Include it here with at least one other name.';return;}
   group=next;write(scoped('sudoku.daily.group'),group.join(','));
   params.set('group',group.join(','));history.replaceState(null,'',groupLink());
   loadGroup();refreshGroup();
@@ -544,8 +652,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else
 window.addEventListener('pagehide',stop);window.addEventListener('pageshow',resume);
 setInterval(()=>{$('clock').textContent=clock(elapsed());},1000);
 setInterval(()=>{if(since!==null)save();},10000);
-for (const n of [...digits,0]) {
-  const b=document.createElement('button'); b.textContent=n || 'Erase';
+for (const n of digits) {
+  const b=document.createElement('button'); b.textContent=n;
   b.onclick=()=>enter(n); document.querySelector('.pad').append(b);
 }
 grid.onkeydown=e=>{

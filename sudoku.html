@@ -19,17 +19,38 @@
 #profile label{display:block;margin-bottom:.35rem}
 #profile input{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:.25rem;padding:.5rem;width:10rem;max-width:100%}
 #profile p{color:var(--muted);font-size:.9rem;margin:.5rem 0 0}
+.cell.notes{display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);align-items:center;line-height:1}
+.cell.notes span{font:clamp(.5rem,2vw,.75rem)/1 ui-monospace,monospace}
+#daily-group,#mail{margin:1rem 0}#daily-group input{font:inherit;max-width:100%}
+#path-boards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+#path-boards figure{margin:0} .mini{display:grid;grid-template-columns:repeat(9,1fr)}
+.mini span{aspect-ratio:1;border:1px solid var(--line);text-align:center;font:clamp(.55rem,2.4vw,1rem)/1.5 Georgia,serif;color:var(--accent)}
+.mini .clue{color:var(--muted);background:var(--panel)}.mini .latest{background:var(--accent);color:var(--paper)}
+#step{width:100%}#pencil-help{font-size:.9rem;color:var(--muted)}
 </style></head><body>
 <header><a href="index.html">Prachi Shah.</a><a href="fun.html">← Fun</a></header>
 <main><h1>Sudoku</h1><p>Fill each row, column, and outlined box with the digits 1 through 9. Choose a square, then type a digit or use the keypad.</p>
+<p><a id="daily-nav" href="?daily=today">Play the daily puzzle</a></p>
+<details id="mail"><summary>Get the daily puzzle by email</summary>
+<p>Copy the feed into Blogtrottr, enter your email there, and confirm your subscription. A new puzzle appears each day at midnight in Toronto.</p>
+<label>Daily puzzle feed <input id="feed-url" readonly value="https://prachi-sudoku-scores.prachixshah.chatgpt.site/daily.xml" onclick="this.select()"></label>
+<button type="button" id="copy-feed">Copy feed</button>
+<a href="https://blogtrottr.com/" target="_blank" rel="noopener">Email signup on Blogtrottr</a></details>
 <form id="profile">
   <label for="player-name">Player name</label>
   <div class="toolbar"><input id="player-name" placeholder="e.g. KASH" maxlength="24" pattern="[A-Za-z0-9_\-]{1,24}" title="Use letters, numbers, underscores or hyphens." required autocomplete="off" autocapitalize="characters"><button>Use name</button><button type="button" id="guest" hidden>Play as guest</button></div>
   <p>Anyone using the same name shares its solve stats across devices.</p>
   <p id="profile-stats" role="status"></p>
 </form>
+<section id="daily-panel" hidden><h2>Two paths</h2>
+<form id="daily-group"><label>Group player names, separated by commas <input id="roster" placeholder="KASH, PRACHI" maxlength="199" required></label>
+<button>Join group</button></form>
+<p>Use the same names each day. Joining shares your digit placements and erasures with people using the group link once everyone listed finishes.</p>
+<a id="group-invite" hidden>Group puzzle link</a><p id="group-status" role="status"></p>
+<section id="replay" hidden><button type="button" id="play-paths">Play replay</button> <label for="step" id="step-label">Move</label><input type="range" id="step" min="0" value="0"><div id="path-boards"></div></section></section>
 <p class="scoreline"><span>Level <strong id="level"></strong></span><span>Time <strong id="clock">0:00</strong></span></p>
 <div class="toolbar"><button class="new">New puzzle</button><button id="notes" aria-pressed="false">Pencil marks</button></div>
+<p id="pencil-help" hidden>Tap empty squares to select a batch, then pick a digit. Tap a selected square again to remove it from the batch.</p>
 <div role="group" aria-label="Sudoku board" class="board sudoku"></div>
 <div class="pad" role="group" aria-label="Number keypad"></div>
 <p class="status" role="status"></p><section id="summary" hidden aria-labelledby="finish-title"><h2 id="finish-title">Solve notes</h2><p id="result"></p><p id="trend"></p></section>
@@ -166,6 +187,88 @@ let player = read('sudoku.player','');
 if(typeof player!=='string' || !/^[A-Z0-9_-]{1,24}$/.test(player)) player='';
 const scoped = (key,name=player) => name ? key+'.'+name : key;
 let localKey=scoped('prachi.sudoku.game.v1');
+function dailyBoard(day){
+  let state=Number(day.replaceAll("-",""));
+  function random(n){state=(Math.imul(state,1664525)+1013904223)>>>0;return Math.floor(state/4294967296*n);}
+  function permute(a){for(let i=a.length-1;i>0;i--){const j=random(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
+  const axis=()=>permute([0,1,2]).flatMap(g=>permute([0,1,2]).map(i=>3*g+i));
+  const seeds=["000000789450080123009020400034000091507801200001230007000070000670002000910000678", "000000709400780000089020006200007000060800034001004067040000002608012005900305600", "003456000006780120000000000200060801060890200090204560040008910608902345002000000", "023000080406089100700000050030000800000001200890030067000600910008910005010345000", "020006789000000000080100406000500001500000234091030560340078012600000340000000008", "120050009400009003000100050034007000000001204890204060040608002078010000902040000", "000400789456089100009120406030567890060000004800004567000008012078010300010300678", "020456709056089000000000406234500001560000000801030500040600012608000040000340670", "020000709400700100089020056000500001060001204090004060040000010000902300012305070", "003006780456080103089000056200560801067091034800000500300670010600012005912040600", "000056780050700100089023050030007090060800200001200000340070000608010000000005678", "100450700450009100009123006034500801007890200890230000305678910070010340000305008"];
+  const seed=seeds[random(seeds.length)], rows=axis(), cols=axis(), palette=[0,...permute([1,2,3,4,5,6,7,8,9])];
+  return rows.flatMap(r=>cols.map(c=>palette[Number(seed[9*r+c])]));
+}
+const params=new URLSearchParams(location.search);
+const today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const requested=params.get('daily');
+const dailyDay=location.hash?'':requested==='today'?today:(/^\d{4}-\d{2}-\d{2}$/.test(requested)&&requested<=today&&Number.isFinite(Date.parse(requested))&&new Date(requested).toISOString().startsWith(requested)?requested:'');
+const dailyService=new URL('/',api);
+const chosen=new Set();
+let group=[],polling=false, replayKey='', replayBoards=null;
+function names(input){
+  const parts=[...new Set(input.toUpperCase().split(',').map(s=>s.trim()).filter(Boolean))].sort();
+  return parts.length>=2&&parts.length<=8&&parts.every(n=>/^[-A-Z0-9_]{1,24}$/.test(n))?parts:[];
+}
+function groupLink(){
+  const url=new URL(location.pathname,location.origin);
+  url.searchParams.set('daily',dailyDay);url.searchParams.set('group',group.join(','));
+  return url.href;
+}
+let replayTimer=null;
+function stopReplay(){clearInterval(replayTimer);replayTimer=null;$('play-paths').textContent='Play replay';}
+function loadGroup(){
+  stopReplay();
+  const invitation=params.get('group');
+  const saved=read(scoped('sudoku.daily.group'), '');
+  group=player && saved && (!invitation||names(invitation).join(',')===saved)?names(saved):[];
+  $('roster').value=group.length?group.join(', '):(invitation||saved||'');
+  replayKey='';replayBoards=null;$('replay').hidden=true;$('group-invite').hidden=!group.length;
+  if(group.length)$('group-invite').href=groupLink();
+  $('group-status').textContent=group.length?'Checking group…':'Choose the names whose paths you want to compare.';
+}
+async function refreshGroup(){
+  if(!dailyDay||!group.length||!player||polling)return;
+  const groupId=group.join(','),name=player,id=game.id;
+  const current=()=>player===name&&group.join(',')===groupId&&game.id===id;
+  polling=true;
+  try{
+    const url=new URL('daily/'+dailyDay,dailyService);
+    url.searchParams.set('group',groupId);
+    const send=game.done && game.sentGroup!==groupId;
+    const r=await fetch(url,{cache:'no-store',credentials:'omit',...(send?{method:'POST',body:JSON.stringify({name,path:game.path})}:{})});
+    if(!r.ok)throw Error();
+    const data=await r.json();
+    if(!current())return;
+    if(send){game.sentGroup=groupId;save();}
+    const missing=data.group.filter(n=>!data.finished.includes(n));
+    $('group-status').textContent=missing.length?'Waiting for '+missing.join(', ')+'.':'Everyone finished. Compare your paths below.';
+    if(data.paths && replayKey!==groupId){
+      replayKey=groupId;replayBoards=data;buildReplay();
+    }
+  }catch{if(current())$('group-status').textContent='Connection unavailable. Your moves are saved here. Keep this page open or return to sync.';}
+  finally{polling=false;}
+}
+function buildReplay(){
+  const holder=$('path-boards');holder.replaceChildren();
+  const {paths,group:roster}=replayBoards;
+  for(const name of roster){
+    const figure=document.createElement('figure'),label=document.createElement('figcaption'),board=document.createElement('div');
+    label.textContent=name;board.className='mini';board.setAttribute('aria-hidden','true');
+    for(const i of cells)board.append(document.createElement('span'));
+    figure.append(label,board);holder.append(figure);
+  }
+  $('step').max=Math.max(...paths.map(p=>p.length/3));$('step').value=0;
+  $('replay').hidden=false;renderStep();
+}
+function renderStep(){
+  const step=Number($('step').value);
+  $('step-label').textContent='Move '+step+' of '+$('step').max;
+  replayBoards.paths.forEach((path,k)=>{
+    const board=$('path-boards').children[k].lastElementChild,values=[...game.clues];
+    let last=-1;
+    for(let t=0;t<Math.min(path.length,3*step);t+=3){last=Number(path[t])*9+Number(path[t+1]);values[last]=Number(path[t+2]);}
+    for(const i of cells){const s=board.children[i];s.textContent=values[i]||'';s.className=game.clues[i]?'clue':i===last?'latest':'';}
+  });
+}
+
 let syncVersion=0;
 const pending = new Map();
 function queueScore(record) {
@@ -279,6 +382,7 @@ function comparison(previous,name) {
 }
 function finish() {
   stop(); game.done=true;
+  if(dailyDay){game.trend='Daily puzzle complete.';save();refreshGroup();return;}
   if (saveKey!==localKey) { game.trend='Shared puzzle. Your solo solve history stays separate.'; save(); return; }
   const logs=recent().filter(r=>r.id!==game.id), previous=logs.slice(-5);
   game.trend=player?'Updating your shared comparison…':comparison(previous,'');
@@ -298,9 +402,12 @@ function draw() {
   for (const i of cells) {
     const b=buttons[i];
     const notes=digits.filter(n=>marks[i] & (1<<(n-1))).join(' ');
-    b.className=['cell',clues[i]?'given':'entry',i===selected?'selected':'',
+    b.className=['cell',clues[i]?'given':'entry',(pencilling?chosen.has(i):i===selected)?'selected':'',
       !values[i]&&notes?'notes':''].join(' ');
-    b.textContent=values[i] || notes;
+    if(!values[i] && notes){
+      const marksGrid=digits.map(n=>{const slot=document.createElement('span');slot.textContent=(marks[i] & (1<<(n-1)))?n:'';return slot;});
+      b.replaceChildren(...marksGrid);
+    }else b.textContent=values[i] || '';
     b.tabIndex=i===selected?0:-1;
     b.setAttribute('aria-label','Row '+(row(i)+1)+', column '+(col(i)+1)+', '+
       (values[i] || (notes?'pencil marks '+notes:'empty'))+(clues[i]?', clue':''));
@@ -316,17 +423,26 @@ function draw() {
   }
 }
 function start() { awaitingFirstSync=false; if(!game.done){ game.started=true; resume(); } }
-function select(i) { game.selected=i; start(); draw(); buttons[i].focus(); save(); }
+function select(i) {
+  if(pencilling && game.values[i]){status.textContent='Choose empty squares for pencil marks.';return;}
+  if(pencilling){
+    if(chosen.has(i))chosen.delete(i);else chosen.add(i);
+  }
+  game.selected=i; start(); draw(); buttons[i].focus(); save(); }
 function enter(n) {
   const i=game.selected;
   if(game.done) return;
-  if(game.clues[i]) {status.textContent='Choose an editable square.';return;}
+  if(!pencilling && game.clues[i]) {status.textContent='Choose an editable square.';return;}
   start();
-  if(pencilling && n) {
-    if(game.values[i]) {status.textContent='Erase the digit before adding pencil marks.';return;}
-    game.marks[i]^=1<<(n-1); status.textContent='Pencil marks updated.';
+  if(pencilling) {
+    if(!chosen.size){status.textContent='Select one or more empty squares.';return;}
+    const bit=n?1<<(n-1):0, remove=[...chosen].every(j=>game.marks[j]&bit);
+    for(const j of chosen)game.marks[j]=!n?0:remove?(game.marks[j]&~bit):(game.marks[j]|bit);
+    status.textContent='Pencil marks updated.';
+
   } else {
     if(n && game.values[i]===n) return;
+    if(dailyDay && n!==game.values[i])game.path+=String(row(i))+String(col(i))+String(n);
     game.values[i]=n; game.marks[i]=0;
     if(n && n!==solution[i]) game.mistakes++;
     status.textContent=n?'Digit placed.':'Square cleared.';
@@ -338,6 +454,7 @@ function enter(n) {
   save(); draw();
 }
 function reset() {
+  chosen.clear();
   if(game?.started && !game.done && !confirm('Leave this puzzle and start a new one?')) return;
   if(location.hash) history.replaceState(null,'',location.pathname+location.search);
   saveKey=localKey; since=null; pencilling=false;
@@ -345,6 +462,18 @@ function reset() {
   status.textContent='Choose a square to begin.'; $('share-feedback').textContent=''; $('share-link').hidden=true; save();draw();
 }
 function initialize() {
+  chosen.clear();$('pencil-help').hidden=true;
+  if(dailyDay && !location.hash){
+    awaitingFirstSync=false; saveKey=localKey+'.daily.'+dailyDay;
+    const clues=dailyBoard(dailyDay),saved=read(saveKey,null);
+    game=validState(saved)&&saved.clues.join('')===clues.join('')?saved:{...blank(clues),path:''};
+    solution=solve(clues);loadGroup();$('daily-panel').hidden=false;
+    document.querySelector('h1').textContent='Daily Sudoku · '+dailyDay;
+    $('daily-nav').textContent='Back to solo puzzles';$('daily-nav').href='sudoku.html';
+    document.querySelector('.new').hidden=true;$('share').hidden=true;
+    status.textContent=game.done?'Daily puzzle solved.':'Same board for everyone today.';
+    resume();draw();refreshGroup();return;
+  }
   awaitingFirstSync=false;
   let shared=null;
   try {
@@ -371,7 +500,34 @@ function initialize() {
   }
   resume();draw();
 }
-$('notes').onclick=()=>{pencilling=!pencilling;draw();};
+$('notes').onclick=()=>{
+  pencilling=!pencilling;chosen.clear();$('pencil-help').hidden=!pencilling;
+  if(pencilling && !game.values[game.selected])chosen.add(game.selected);
+  draw();
+};
+$('copy-feed').onclick=async()=>{
+  try{await navigator.clipboard.writeText($('feed-url').value);$('copy-feed').textContent='Feed copied';}
+  catch{$('feed-url').select();$('copy-feed').textContent='Copy the selected feed URL';}
+};
+$('step').oninput=()=>{stopReplay();renderStep();};
+$('play-paths').onclick=()=>{
+  if(replayTimer!==null){stopReplay();return;}
+  if(Number($('step').value)>=Number($('step').max))$('step').value=0;
+  $('play-paths').textContent='Pause replay';
+  replayTimer=setInterval(()=>{
+    $('step').value=Number($('step').value)+1;renderStep();
+    if(Number($('step').value)>=Number($('step').max))stopReplay();
+  },400);
+};
+$('daily-group').onsubmit=e=>{
+  e.preventDefault();const next=names($('roster').value);
+  if(!player || !next.includes(player)){ $('group-status').textContent='Set your player name above, then list it with at least one other player.';return;}
+  group=next;write(scoped('sudoku.daily.group'),group.join(','));
+  params.set('group',group.join(','));history.replaceState(null,'',groupLink());
+  loadGroup();refreshGroup();
+};
+setInterval(()=>{if(!document.hidden && !replayBoards)refreshGroup();},20000);
+window.addEventListener('online',refreshGroup);
 $('share').onclick=async()=>{
   const url=new URL(location.href);
   url.hash='p='+[game.clues.join(''),game.values.join(''),game.marks.map(n=>n.toString(36).padStart(2,'0')).join(''),game.selected].join('.');

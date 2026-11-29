@@ -8,13 +8,24 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,ital,wght@9..144,0,400;9..144,0,500;9..144,1,400&family=Spectral:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="puzzle.css">
-</head><body>
+<style>
+.scoreline{display:flex;gap:2rem;color:var(--muted);font: .9rem/1.5 ui-monospace,monospace}
+.scoreline strong{color:var(--ink);font-variant-numeric:tabular-nums}
+.cell.notes{font: .65rem/1.1 ui-monospace,monospace;color:var(--muted);overflow-wrap:anywhere}
+#summary{border-block:1px solid var(--line);margin:1rem 0;max-width:28rem}
+#summary h2{font:500 1.5rem Fraunces,Georgia,serif}
+#share-link{width:min(100%,28rem);padding:.5rem}
+</style></head><body>
 <header><a href="index.html">Prachi Shah.</a><a href="fun.html">← Fun</a></header>
 <main><h1>Sudoku</h1><p>Fill each row, column, and outlined box with the digits 1 through 9. Choose a square, then type a digit or use the keypad.</p>
-<div class="toolbar"><button class="new">New puzzle</button> </div>
+<p class="scoreline"><span>Time <strong id="clock">0:00</strong></span><span>Mistakes <strong id="errors">0</strong></span></p>
+<div class="toolbar"><button class="new">New puzzle</button><button id="notes" aria-pressed="false">Pencil marks</button></div>
 <div role="group" aria-label="Sudoku board" class="board sudoku"></div>
 <div class="pad" role="group" aria-label="Number keypad"></div>
-<p class="status" role="status"></p><footer><a href="https://github.com/PrachixShah/PrachixShah.github.io/blob/main/sudoku.html">Source on GitHub</a></footer></main>
+<p class="status" role="status"></p><section id="summary" hidden aria-labelledby="finish-title"><h2 id="finish-title">Solve notes</h2><p id="result"></p><p id="trend"></p></section>
+<button id="share">Send this one to Prachi</button>
+<p id="share-feedback" role="status"></p><input id="share-link" aria-label="Puzzle link to copy" readonly hidden>
+<footer><a href="https://github.com/PrachixShah/PrachixShah.github.io/blob/main/sudoku.html">Source on GitHub</a></footer></main>
 <script>
 const size = 9;
 const cells = Array.from({length:81}, (_,i) => i);
@@ -35,7 +46,8 @@ function shuffle(values) {
 }
 
 // Stop after finding a second solution. Always restore the working board.
-function solutions(values) {
+function solutions(values, capture, budget) {
+  if (budget && --budget.left < 0) throw new Error("Puzzle too complex");
   let best = -1, choices = digits;
   for (const i of cells) {
     if (values[i]) continue;
@@ -45,11 +57,11 @@ function solutions(values) {
       best = i; choices = allowed;
     }
   }
-  if (best === -1) return 1;
+  if (best === -1) { if (capture) capture.splice(0,81,...values); return 1; }
   let count = 0;
   for (const n of choices) {
     values[best] = n;
-    count += solutions(values);
+    count += solutions(values, capture, budget);
     if (count >= 2) break;
   }
   values[best] = 0;
@@ -71,7 +83,64 @@ function newPuzzle() {
 
 const grid = document.querySelector('.board');
 const status = document.querySelector('.status');
-let clues, values, selected;
+const $ = id => document.getElementById(id);
+const localKey = 'prachi.sudoku.game.v1';
+let saveKey = localKey, game, solution, since = null, pencilling = false;
+function read(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
+}
+function write(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* Play without storage. */ }
+}
+function elapsed() { return game.ms + (since === null ? 0 : performance.now()-since); }
+function save() { write(saveKey, {...game, ms:elapsed()}); }
+function stop() { game.ms=elapsed(); since=null; save(); }
+function resume() {
+  if (game.started && !game.done && !document.hidden && since===null) since=performance.now();
+}
+function clock(ms) {
+  const seconds=Math.floor(ms/1000);
+  return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+}
+function blank(clues) {
+  return {id:crypto.randomUUID(), clues, values:[...clues], marks:Array(81).fill(0), selected:clues.indexOf(0),
+    ms:0, mistakes:0, started:false, done:false};
+}
+function solve(clues) {
+  if (!Array.isArray(clues) || clues.length!==81 || clues.filter(Boolean).length<30 ||
+      !clues.includes(0) || !clues.every(n=>Number.isInteger(n)&&n>=0&&n<=9) ||
+      cells.some(i=>clues[i] && peers[i].some(j=>clues[i]===clues[j]))) throw Error('Invalid clues');
+  const answer=[];
+  if (solutions([...clues],answer,{left:60000})!==1) throw Error('Invalid puzzle');
+  return answer;
+}
+function validState(g) {
+  return g && Array.isArray(g.values) && g.values.length===81 && Array.isArray(g.marks) &&
+    g.marks.length===81 && cells.includes(g.selected) && Number.isFinite(g.ms) && g.ms>=0 &&
+    Number.isSafeInteger(g.mistakes) && g.mistakes>=0 && cells.every(i=>
+    Number.isInteger(g.values[i]) && g.values[i]>=0 && g.values[i]<=9 &&
+    (!g.clues[i] || g.clues[i]===g.values[i]) && Number.isInteger(g.marks[i]) &&
+    g.marks[i]>=0 && g.marks[i]<=511);
+}
+function recent() {
+  const logs=read('prachi.sudoku.solves.v1',[]);
+  return Array.isArray(logs)?logs.filter(r=>r && Number.isFinite(r.ms) && Number.isInteger(r.mistakes)):[];
+}
+function mean(list,key) { return list.reduce((sum,r)=>sum+r[key],0)/list.length; }
+function finish() {
+  stop(); game.done=true;
+  if (saveKey!==localKey) { game.trend='Shared puzzle. Your solo solve history stays separate.'; save(); return; }
+  const logs=recent().filter(r=>r.id!==game.id), previous=logs.slice(-5);
+  if (previous.length) {
+    const timeDiff=Math.round((game.ms-mean(previous,'ms'))/1000);
+    const errorDiff=Number((game.mistakes-mean(previous,'mistakes')).toFixed(1));
+    const speed=timeDiff===0?'the same time':clock(Math.abs(timeDiff)*1000)+(timeDiff<0?' faster':' slower');
+    const accuracy=errorDiff===0?'the same number of mistakes':Math.abs(errorDiff)+(errorDiff<0?' fewer':' more')+' mistake'+(Math.abs(errorDiff)===1?'':'s');
+    game.trend='Compared with your previous '+previous.length+' solo solve'+(previous.length===1?'':'s')+' on average: '+speed+' and '+accuracy+'.';
+  } else game.trend='Your first solo solve on this browser. The next one will have a comparison.';
+  logs.push({id:game.id,ms:game.ms,mistakes:game.mistakes});
+  write('prachi.sudoku.solves.v1',logs.slice(-50)); save();
+}
 const buttons = cells.map(i => {
   const b = document.createElement('button');
   b.onclick = () => select(i);
@@ -80,28 +149,94 @@ const buttons = cells.map(i => {
 });
 
 function draw() {
+  const {values,clues,selected,marks}=game;
   for (const i of cells) {
-    const b = buttons[i];
-    const clash = values[i] && peers[i].some(j => values[j] === values[i]);
-    b.className = ['cell',clues[i]?'given':'entry',i===selected?'selected':'',clash?'conflict':''].join(' ');
-    b.textContent = values[i] || '';
-    b.tabIndex = i===selected ? 0 : -1;
-    b.setAttribute('aria-label', 'Row '+(row(i)+1)+', column '+(col(i)+1)+', '+(values[i]||'empty')+(clues[i]?', clue':'')+(clash?', conflict':''));
+    const b=buttons[i], wrong=values[i] && values[i]!==solution[i];
+    const notes=digits.filter(n=>marks[i] & (1<<(n-1))).join(' ');
+    b.className=['cell',clues[i]?'given':'entry',i===selected?'selected':'',
+      wrong?'conflict':'',!values[i]&&notes?'notes':''].join(' ');
+    b.textContent=values[i] || notes;
+    b.tabIndex=i===selected?0:-1;
+    b.setAttribute('aria-label','Row '+(row(i)+1)+', column '+(col(i)+1)+', '+
+      (values[i] || (notes?'pencil marks '+notes:'empty'))+(clues[i]?', clue':'')+(wrong?', incorrect':''));
+  }
+  $('errors').textContent=game.mistakes; $('clock').textContent=clock(elapsed());
+  $('notes').setAttribute('aria-pressed',String(pencilling));
+  $('summary').hidden=!game.done;
+  if(game.done) {
+    $('result').textContent=game.receivedComplete?'This board was already solved when it was shared.':'Solved in '+clock(game.ms)+' with '+game.mistakes+' mistake'+(game.mistakes===1?'':'s')+'.';
+    $('trend').textContent=game.trend || '';
   }
 }
-function select(i) { selected=i; draw(); buttons[i].focus(); }
+function start() { if(!game.done){ game.started=true; resume(); } }
+function select(i) { game.selected=i; start(); draw(); buttons[i].focus(); save(); }
 function enter(n) {
-  if (clues[selected]) { status.textContent='Choose an empty or editable square.'; return; }
-  values[selected]=n;
-  const conflict = cells.some(i=>values[i] && peers[i].some(j=>values[j]===values[i]));
-  status.textContent = conflict ? 'A digit repeats in a row, column, or box.' :
-    values.every(Boolean) ? 'Puzzle solved.' : 'Puzzle in progress.';
-  draw();
+  const i=game.selected;
+  if(game.done) return;
+  if(game.clues[i]) {status.textContent='Choose an editable square.';return;}
+  start();
+  if(pencilling && n) {
+    if(game.values[i]) {status.textContent='Erase the digit before adding pencil marks.';return;}
+    game.marks[i]^=1<<(n-1); status.textContent='Pencil marks updated.';
+  } else {
+    if(n && game.values[i]===n) return;
+    game.values[i]=n; game.marks[i]=0;
+    if(n && n!==solution[i]) {game.mistakes++;status.textContent='That digit doesn’t fit here.';}
+    else status.textContent=n?'Digit placed.':'Square cleared.';
+    if(cells.every(j=>game.values[j]===solution[j])) {finish();status.textContent='Puzzle solved.';}
+  }
+  save(); draw();
 }
 function reset() {
-  clues=newPuzzle(); values=[...clues]; selected=clues.indexOf(0);
-  status.textContent='Choose a square to begin.'; draw();
+  if(game?.started && !game.done && !confirm('Leave this puzzle and start a new one?')) return;
+  if(location.hash) history.replaceState(null,'',location.pathname+location.search);
+  saveKey=localKey; since=null; pencilling=false;
+  game=blank(newPuzzle());solution=solve(game.clues);
+  status.textContent='Choose a square to begin.'; $('share-feedback').textContent=''; $('share-link').hidden=true; save();draw();
 }
+function initialize() {
+  let shared=null;
+  try {
+    if(location.hash) {
+      const match=/^#p=([0-9]{81})\.([0-9]{81})\.([0-9a-z]{162})\.([0-9]{1,2})$/.exec(location.hash);
+      if(!match) throw Error('Invalid link');
+      shared=blank([...match[1]].map(Number));shared.values=[...match[2]].map(Number);
+      shared.marks=match[3].match(/../g).map(x=>parseInt(x,36));shared.selected=Number(match[4]);
+      if(!validState(shared)) throw Error('Invalid link');
+      solution=solve(shared.clues);saveKey=localKey+location.hash;
+    }
+    game=read(saveKey,null);
+    if(!validState(game)) game=shared||blank(newPuzzle());
+    solution=solve(game.clues);
+    if(shared && game.values.every((n,i)=>n===solution[i]) && !game.done) {
+      game.done=true;game.receivedComplete=true;game.trend='';
+    }
+    status.textContent=game.done?'Puzzle solved.':shared?'Shared board opened.':game.started?'Welcome back.':'Choose a square to begin.';
+  } catch {
+    saveKey=localKey;game=read(localKey,null);
+    try{if(!validState(game))throw Error();solution=solve(game.clues);}
+    catch{game=blank(newPuzzle());solution=solve(game.clues);}
+    status.textContent='Couldn’t open that puzzle. Showing your solo board.';
+  }
+  resume();draw();
+}
+$('notes').onclick=()=>{pencilling=!pencilling;draw();};
+$('share').onclick=async()=>{
+  const url=new URL(location.href);
+  url.hash='p='+[game.clues.join(''),game.values.join(''),game.marks.map(n=>n.toString(36).padStart(2,'0')).join(''),game.selected].join('.');
+  try {
+    if(navigator.share) {await navigator.share({title:'This Sudoku, for Prachi',url:url.href});return;}
+    await navigator.clipboard.writeText(url.href); $('share-feedback').textContent='Link copied. Paste it in a message to Prachi.';
+  } catch(e) {
+    if(e.name==='AbortError') return;
+    $('share-link').value=url.href;$('share-link').hidden=false;$('share-link').select();
+    $('share-feedback').textContent='Copy this link and send it to Prachi.';
+  }
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else resume();});
+window.addEventListener('pagehide',stop);window.addEventListener('pageshow',resume);
+setInterval(()=>{$('clock').textContent=clock(elapsed());},1000);
+setInterval(()=>{if(since!==null)save();},10000);
 for (const n of [...digits,0]) {
   const b=document.createElement('button'); b.textContent=n || 'Erase';
   b.onclick=()=>enter(n); document.querySelector('.pad').append(b);
@@ -110,11 +245,11 @@ grid.onkeydown=e=>{
   const moves={ArrowUp:-9,ArrowDown:9,ArrowLeft:-1,ArrowRight:1};
   if (e.key in moves) {
     e.preventDefault();
-    const i=selected+moves[e.key];
+    const selected=game.selected, i=selected+moves[e.key];
     if (i>=0 && i<81 && (Math.abs(moves[e.key])===9 || row(i)===row(selected))) select(i);
   } else if (/^[1-9]$/.test(e.key)) enter(Number(e.key));
   else if (['Backspace','Delete','0'].includes(e.key)) { e.preventDefault(); enter(0); }
 };
 document.querySelector('.new').onclick=reset;
-reset();
+initialize();
 </script></body></html>

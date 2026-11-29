@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minesweeper | Prachi Shah</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,ital,wght@9..144,0,400;9..144,0,500;9..144,1,400&family=Spectral:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="puzzle.css">
+</head><body>
+<header><a href="index.html">Prachi Shah.</a><a href="fun.html">← Fun</a></header>
+<main><h1>Minesweeper</h1><p>Open the safe squares. Each number tells you how many mines touch that square. Right-click to flag a mine, or turn on flag mode and tap.</p>
+<div class="toolbar"><button class="new">New field</button> <button class="flag-mode" aria-pressed="false">Flag mode</button> <span class="remaining"></span></div>
+<div role="group" aria-label="Minesweeper board" class="board minesweeper"></div>
+
+<p class="status" role="status"></p><footer><a href="https://github.com/PrachixShah/PrachixShah.github.io/blob/main/minesweeper.html">Source on GitHub</a></footer></main>
+<script>
+const cells=Array.from({length:81},(_,i)=>i);
+const neighbors=cells.map(i=>cells.filter(j=>j!==i &&
+  Math.abs(Math.floor(i/9)-Math.floor(j/9))<=1 && Math.abs(i%9-j%9)<=1));
+const mineCount=10;
+const grid=document.querySelector('.board'), status=document.querySelector('.status');
+const flagButton=document.querySelector('.flag-mode');
+let mines, opened, flags, flagMode, ended;
+const buttons=cells.map(i=>{
+  const b=document.createElement('button'); grid.append(b);
+  b.onclick=()=>flagMode?flag(i):reveal(i);
+  b.oncontextmenu=e=>{e.preventDefault();flag(i);};
+  return b;
+});
+function plant(first) {
+  const pool=cells.filter(i=>i!==first && !neighbors[first].includes(i));
+  mines=new Set();
+  while(mines.size<mineCount) {
+    const index=Math.floor(Math.random()*pool.length);
+    mines.add(pool.splice(index,1)[0]);
+  }
+}
+function count(i) { return neighbors[i].filter(j=>mines.has(j)).length; }
+function draw() {
+  for(const i of cells) {
+    const b=buttons[i], hit=ended && mines.has(i);
+    b.className='cell '+(hit?'mine':opened.has(i)?'open':flags.has(i)?'flag':'');
+    b.textContent=hit?'✹':opened.has(i)?count(i)||'':flags.has(i)?'⚑':'';
+    const state=hit?'mine':opened.has(i)?count(i)+' nearby mines':flags.has(i)?'flagged':'covered';
+    b.setAttribute('aria-label','Row '+(Math.floor(i/9)+1)+', column '+(i%9+1)+', '+state);
+  }
+  document.querySelector('.remaining').textContent=(mineCount-flags.size)+' flags left';
+}
+function flag(i) {
+  if(ended || opened.has(i)) return;
+  if(flags.has(i)) flags.delete(i);
+  else if(flags.size<mineCount) flags.add(i);
+  draw();
+}
+function reveal(i) {
+  if(ended || flags.has(i) || opened.has(i)) return;
+  if(!mines) plant(i);
+  if(mines.has(i)) { ended=true; status.textContent='Mine uncovered. Start a new field to try again.'; }
+  else {
+    const queue=[i];
+    while(queue.length) {
+      const j=queue.pop();
+      if(opened.has(j)||flags.has(j)) continue;
+      opened.add(j);
+      if(!count(j)) queue.push(...neighbors[j]);
+    }
+    ended=opened.size===cells.length-mineCount;
+    status.textContent=ended?'Field cleared. Every safe square is open.':'Field in progress.';
+  }
+  draw();
+}
+function reset() {
+  mines=null; opened=new Set(); flags=new Set(); ended=false; flagMode=false;
+  flagButton.setAttribute('aria-pressed','false');
+  status.textContent='Choose your first square.'; draw();
+}
+flagButton.onclick=()=>{flagMode=!flagMode;flagButton.setAttribute('aria-pressed',String(flagMode));};
+document.querySelector('.new').onclick=reset;
+reset();
+</script></body></html>

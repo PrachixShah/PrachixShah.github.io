@@ -28,7 +28,7 @@
   <p>Anyone using the same name shares its solve stats across devices.</p>
   <p id="profile-stats" role="status"></p>
 </form>
-<p class="scoreline"><span>Time <strong id="clock">0:00</strong></span></p>
+<p class="scoreline"><span>Level <strong id="level"></strong></span><span>Time <strong id="clock">0:00</strong></span></p>
 <div class="toolbar"><button class="new">New puzzle</button><button id="notes" aria-pressed="false">Pencil marks</button></div>
 <div role="group" aria-label="Sudoku board" class="board sudoku"></div>
 <div class="pad" role="group" aria-label="Number keypad"></div>
@@ -78,19 +78,86 @@ function solutions(values, capture, budget) {
   return count;
 }
 
-function newPuzzle() {
-  const palette = shuffle(digits);
-  const board = cells.map(i => palette[(row(i)*3 + Math.floor(row(i)/3) + col(i))%9]);
-  let removed = 0;
-  for (const i of shuffle(cells)) {
-    const previous = board[i];
-    board[i] = 0;
-    if (solutions(board) !== 1) board[i] = previous;
-    else if (++removed === 44) break;
+const units = [row,col,box].flatMap(group =>
+  Array.from({length:9}, (_,n)=>cells.filter(i=>group(i)===n)));
+function grade(clues) {
+  const board=[...clues];
+  let hidden=false;
+  while(board.includes(0)){
+    const choices=board.map((n,i)=>n?[]:digits.filter(d=>peers[i].every(j=>board[j]!==d)));
+    const single=choices.findIndex(c=>c.length===1);
+    if(single>=0){board[single]=choices[single][0];continue;}
+    let placed=false;
+    for(const unit of units){
+      for(const digit of digits){
+        const spots=unit.filter(i=>choices[i].includes(digit));
+        if(spots.length===1){board[spots[0]]=digit;placed=true;break;}
+      }
+      if(placed)break;
+    }
+    if(!placed)return 'Hard';
+    hidden=true;
   }
-  return board;
+  return hidden?'Medium':'Easy';
 }
 
+// Each seed has one solution. Symmetries preserve its solving techniques.
+const seeds={
+  "Easy": [
+    "000400789456089100009120406030567890060000004800004567000008012078010300010300678",
+    "020456709056089000000000406234500001560000000801030500040600012608000040000340670",
+    "020000709400700100089020056000500001060001204090004060040000010000902300012305070",
+    "003006780456080103089000056200560801067091034800000500300670010600012005912040600",
+    "000056780050700100089023050030007090060800200001200000340070000608010000000005678",
+    "100450700450009100009123006034500801007890200890230000305678910070010340000305008"
+  ],
+  "Medium": [
+    "000000789450080123009020400034000091507801200001230007000070000670002000910000678",
+    "000000709400780000089020006200007000060800034001004067040000002608012005900305600",
+    "003456000006780120000000000200060801060890200090204560040008910608902345002000000",
+    "023000080406089100700000050030000800000001200890030067000600910008910005010345000",
+    "020006789000000000080100406000500001500000234091030560340078012600000340000000008",
+    "120050009400009003000100050034007000000001204890204060040608002078010000902040000"
+  ],
+  "Hard": [
+    "003450089450009003700020400200060001000091000000004567045600900000002000010040608",
+    "100000009056780120780000000200067001060800030090004000045670000670012300010000600",
+    "120456009050700120009000000200060090000801200090000007305000900070002340900300670",
+    "100000700056000020000103050004000890507091200090004060005600000000002345900345070",
+    "000450080050000003009100450200000800067801034000034000045600902008000000000345078",
+    "120456080000700003000020050204560001500000034800030007000000000008010340000345608"
+  ]
+};
+function chooseLevel(records) {
+  const last=records.slice(0,3);
+  if(last.length<2) return 'Easy';
+  const minutes=mean(last,'ms')/60000, mistakes=mean(last,'mistakes');
+  if(last.length===3 && minutes<=8 && mistakes<=1) return 'Hard';
+  return minutes<=15 && mistakes<=2 ? 'Medium' : 'Easy';
+}
+function recommendedLevel() {
+  const remote=player ? read(scoped('sudoku.recent'),[]) : [];
+  const byId=new Map();
+  for(const r of recent().slice().reverse()) {
+    if(!byId.has(r.id))byId.set(r.id,r);
+  }
+  for(const r of remote)byId.set(r.id,r);
+  return chooseLevel([...byId.values()].sort((a,b)=>(b.at||0)-(a.at||0)));
+}
+function axisOrder(){
+  return shuffle([0,1,2]).flatMap(group=>shuffle([0,1,2]).map(offset=>group*3+offset));
+}
+function freshBoard(level=recommendedLevel()){
+  const options=seeds[level], seed=options[Math.floor(Math.random()*options.length)];
+  const rows=axisOrder(), cols=axisOrder(), transpose=Math.random()<0.5;
+  const palette=[0,...shuffle(digits)];
+  const clues=cells.map(i=>{
+    const r=rows[row(i)],c=cols[col(i)];
+    return palette[Number(seed[transpose?9*c+r:9*r+c])];
+  });
+  return {...blank(clues),level};
+}
+let awaitingFirstSync=false;
 const grid = document.querySelector('.board');
 const status = document.querySelector('.status');
 const $ = id => document.getElementById(id);
@@ -128,6 +195,12 @@ async function syncProfile() {
     if(!r.ok) throw Error('Scores unavailable');
     const stats=await r.json();
     if(version!==syncVersion)return;
+    write(scoped('sudoku.recent'),stats.recent);
+    if(awaitingFirstSync && !game.started && !game.done && saveKey===localKey){
+      const level=recommendedLevel();
+      if(level!==game.level){game=freshBoard(level);solution=solve(game.clues);save();draw();}
+    }
+    awaitingFirstSync=false;
     $('profile-stats').textContent=stats.count ?
       name+' · '+stats.count+' solo solve'+(stats.count===1?'':'s')+' · Best '+clock(stats.bestMs)+
       ' · Average '+clock(stats.totalMs/stats.count)+' · '+(stats.totalMistakes/stats.count).toFixed(1)+' mistakes per solve'
@@ -209,7 +282,7 @@ function finish() {
   if (saveKey!==localKey) { game.trend='Shared puzzle. Your solo solve history stays separate.'; save(); return; }
   const logs=recent().filter(r=>r.id!==game.id), previous=logs.slice(-5);
   game.trend=player?'Updating your shared comparison…':comparison(previous,'');
-  logs.push({id:game.id,ms:game.ms,mistakes:game.mistakes});
+  logs.push({id:game.id,ms:game.ms,mistakes:game.mistakes,at:Date.now()});
   write(scoped('prachi.sudoku.solves.v1'),logs.slice(-50)); save();
   if(player){queueScore({id:game.id,ms:Math.round(game.ms),mistakes:game.mistakes});syncProfile();}
 }
@@ -232,6 +305,8 @@ function draw() {
     b.setAttribute('aria-label','Row '+(row(i)+1)+', column '+(col(i)+1)+', '+
       (values[i] || (notes?'pencil marks '+notes:'empty'))+(clues[i]?', clue':''));
   }
+  if(!game.level) game.level=grade(game.clues);
+  $('level').textContent=game.level;
   $('clock').textContent=clock(elapsed());
   $('notes').setAttribute('aria-pressed',String(pencilling));
   $('summary').hidden=!game.done;
@@ -240,7 +315,7 @@ function draw() {
     $('trend').textContent=game.trend || '';
   }
 }
-function start() { if(!game.done){ game.started=true; resume(); } }
+function start() { awaitingFirstSync=false; if(!game.done){ game.started=true; resume(); } }
 function select(i) { game.selected=i; start(); draw(); buttons[i].focus(); save(); }
 function enter(n) {
   const i=game.selected;
@@ -266,10 +341,11 @@ function reset() {
   if(game?.started && !game.done && !confirm('Leave this puzzle and start a new one?')) return;
   if(location.hash) history.replaceState(null,'',location.pathname+location.search);
   saveKey=localKey; since=null; pencilling=false;
-  game=blank(newPuzzle());solution=solve(game.clues);
+  awaitingFirstSync=false; game=freshBoard();solution=solve(game.clues);
   status.textContent='Choose a square to begin.'; $('share-feedback').textContent=''; $('share-link').hidden=true; save();draw();
 }
 function initialize() {
+  awaitingFirstSync=false;
   let shared=null;
   try {
     if(location.hash) {
@@ -281,7 +357,7 @@ function initialize() {
       solution=solve(shared.clues);saveKey=localKey+location.hash;
     }
     game=read(saveKey,null);
-    if(!validState(game)) game=shared||blank(newPuzzle());
+    if(!validState(game)) { game=shared||freshBoard(); awaitingFirstSync=Boolean(player && !shared); }
     solution=solve(game.clues);
     if(shared && game.values.every((n,i)=>n===solution[i]) && !game.done) {
       game.done=true;game.receivedComplete=true;game.trend='';
@@ -290,7 +366,7 @@ function initialize() {
   } catch {
     saveKey=localKey;game=read(localKey,null);
     try{if(!validState(game))throw Error();solution=solve(game.clues);}
-    catch{game=blank(newPuzzle());solution=solve(game.clues);}
+    catch{game=freshBoard();solution=solve(game.clues);}
     status.textContent='Couldn’t open that puzzle. Showing your solo board.';
   }
   resume();draw();

@@ -21,7 +21,7 @@
 #profile p{color:var(--muted);font-size:.9rem;margin:.5rem 0 0}
 .cell.notes{display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);align-items:center;line-height:1}
 .cell.notes span{font:clamp(.5rem,2vw,.75rem)/1 ui-monospace,monospace}
-#daily-group,#mail{margin:1rem 0}#daily-group input{font:inherit;max-width:100%}
+#daily-group{margin:1rem 0}#daily-group input{font:inherit;max-width:100%}
 #path-boards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
 #path-boards figure{margin:0} .mini{display:grid;grid-template-columns:repeat(9,1fr)}
 .mini span{aspect-ratio:1;border:1px solid var(--line);text-align:center;font:clamp(.55rem,2.4vw,1rem)/1.5 Georgia,serif;color:var(--accent)}
@@ -64,9 +64,9 @@ aside details { padding: .75rem 0; border-top: 1px solid var(--line); }
 aside summary { cursor: pointer; }
 aside input { width: 100%; background: var(--panel); color: var(--ink); padding: .4rem; border: 1px solid var(--line); }
 aside label { display: block; }
-#profile,#mail { margin: 0; border-bottom: 0; }
+#profile { margin: 0; border-bottom: 0; }
 #profile { border: 0; }
-#feed-url,#roster { margin: .35rem 0; }
+#roster { margin: .35rem 0; }
 #daily-panel h2 { font: 500 1.5rem Fraunces,Georgia,serif; }
 footer { margin-top: 2rem; border-top: 1px solid var(--line); }
 @media (max-width: 43rem) {
@@ -96,7 +96,7 @@ footer { margin-top: 2rem; border-top: 1px solid var(--line); }
 <div class="scoreline"><span id="level"></span><time id="edition"></time><span aria-label="Elapsed time" id="clock">0:00</span></div>
 <div role="group" aria-label="Sudoku board" class="board sudoku"></div>
 <div class="pad" role="group" aria-label="Number keypad"></div>
-<div class="tools"><div class="modes" role="group" aria-label="Entry mode"><button id="ink" aria-pressed="true">Ink</button><button id="notes" aria-pressed="false">Pencil</button></div><button id="erase">Erase</button></div>
+<div class="tools"><div class="modes" role="group" aria-label="Entry mode"><button id="ink" aria-pressed="true">Ink</button><button id="notes" aria-pressed="false">Pencil</button></div><button id="auto" type="button" aria-pressed="false">Auto candidates</button><button id="erase">Erase</button></div>
 <p class="status" role="status"></p><section id="summary" tabindex="-1" hidden aria-labelledby="finish-title"><h2 id="finish-title">Your solve</h2><p id="result"></p><p id="trend"></p><section id="analysis" hidden><h3>Your pace</h3>
 <svg id="pace" viewBox="0 0 360 95" role="img" aria-label="Correctly filled squares over active time"></svg>
 <div class="axis"><span>Start</span><span id="pace-end"></span></div>
@@ -116,10 +116,6 @@ footer { margin-top: 2rem; border-top: 1px solid var(--line); }
 </section>
 <aside><p class="daily-link"><a id="daily-nav" href="?daily=today">Play today’s puzzle</a></p>
 
-<details id="mail"><summary>Email me the daily</summary>
-<label>Daily puzzle feed <input id="feed-url" readonly value="lowkey doenst work ill fix it thou" onclick="this.select()"></label>
-<button type="button" id="copy-feed">Copy feed</button>
-<a href="https://blogtrottr.com/" target="_blank" rel="noopener">Email signup on Blogtrottr</a></details>
 <details><summary>How to play</summary><p>Each row, column and box needs every digit from 1 to 9. Pick a square, then a number. In Pencil, select several empty squares to mark them together. On a keyboard, use the arrows to move and Backspace to erase.</p><p>Mistakes show up after you solve it. Your recent solo solves set the difficulty of your next one.</p></details>
 </aside></div><footer><a href="https://github.com/PrachixShah/PrachixShah.github.io/blob/main/sudoku.html">Sudoku source</a></footer></main>
 <script>
@@ -573,11 +569,14 @@ function draw() {
   const {values,clues,selected,marks}=game;
   for (const i of cells) {
     const b=buttons[i];
-    const notes=digits.filter(n=>marks[i] & (1<<(n-1))).join(' ');
+    const candidates=values[i]?[]:digits.filter(n=>game.autoCandidates
+      ? peers[i].every(j=>values[j]!==n)
+      : Boolean(marks[i] & (1<<(n-1))));
+    const notes=candidates.join(' ');
     b.className=['cell',clues[i]?'given':'entry',(pencilling?chosen.has(i):i===selected)?'selected':'',
       !values[i]&&notes?'notes':''].join(' ');
     if(!values[i] && notes){
-      const marksGrid=digits.map(n=>{const slot=document.createElement('span');slot.textContent=(marks[i] & (1<<(n-1)))?n:'';return slot;});
+      const marksGrid=digits.map(n=>{const slot=document.createElement('span');slot.textContent=candidates.includes(n)?n:'';return slot;});
       b.replaceChildren(...marksGrid);
     }else b.textContent=values[i] || '';
     b.tabIndex=i===selected?0:-1;
@@ -587,6 +586,7 @@ function draw() {
   if(!game.level) game.level=grade(game.clues);
   $('level').textContent=game.level;
   $('clock').textContent=clock(elapsed());
+  $('auto').setAttribute('aria-pressed',String(Boolean(game.autoCandidates)));
   $('ink').setAttribute('aria-pressed',String(!pencilling));
   $('notes').setAttribute('aria-pressed',String(pencilling));
   document.querySelector('.pad').hidden=game.done;document.querySelector('.tools').hidden=game.done;
@@ -682,17 +682,19 @@ function initialize() {
 }
 function setPencilMode(enabled){
   if(pencilling===enabled)return;
+  if(enabled)game.autoCandidates=false;
   pencilling=enabled;chosen.clear();
   if(pencilling && !game.values[game.selected])chosen.add(game.selected);
-  draw();
+  save();draw();
 }
+$('auto').onclick=()=>{
+  game.autoCandidates=!game.autoCandidates;
+  if(game.autoCandidates){pencilling=false;chosen.clear();}
+  save();draw();
+};
 $('ink').onclick=()=>setPencilMode(false);
 $('notes').onclick=()=>setPencilMode(true);
 $('erase').onclick=()=>enter(0);
-$('copy-feed').onclick=async()=>{
-  try{await navigator.clipboard.writeText($('feed-url').value);$('copy-feed').textContent='Feed copied';}
-  catch{$('feed-url').select();$('copy-feed').textContent='Copy the selected feed URL';}
-};
 $('step').oninput=()=>{stopReplay();renderStep();};
 $('play-paths').onclick=()=>{
   if(replayTimer!==null){stopReplay();return;}

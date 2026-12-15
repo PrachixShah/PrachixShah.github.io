@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exporting Gerbers from Keysight ADS — Prachi Shah</title>
+<meta name="description" content="Step-by-step Gerber and drill export from Keysight ADS for a 2-layer RF board, checking the files in a viewer, and ordering from a PCB fab.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=20261123">
+<link rel="stylesheet" href="assets/notes.css?v=20261215">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>◐</text></svg>">
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <a class="wordmark" href="index.html">Prachi Shah<span>.</span></a>
+    <nav class="nav">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="projects.html" aria-current="page">Lab &amp; Projects</a>
+      <a href="resume.html">Résumé</a>
+      <a href="log.html">The Log</a>
+      <a href="bucketlist.html">Bucket List</a>
+      <a href="photos.html">Photos</a>
+      <a href="ethos.html">Ethos</a>
+      <a href="fun.html">Fun</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section class="wrap page-head">
+  <p class="meta">Notes · PCB</p>
+  <h1>Exporting Gerbers from Keysight ADS</h1>
+  <div class="rule"></div>
+  <p class="lede">Getting clean Gerber and drill files out of ADS for a 2-layer RF board, checking them in a viewer, and placing the fab order.</p>
+</section>
+
+<section class="wrap">
+<article class="note prose">
+  <ul class="note-toc">
+    <li><a href="#plan-the-layers-first">Plan the layers first</a></li>
+    <li><a href="#before-exporting">Before exporting</a></li>
+    <li><a href="#export">Export</a></li>
+    <li><a href="#rename-the-files">Rename the files</a></li>
+    <li><a href="#zip-and-check-in-a-viewer-dont-skip-this">Zip and check in a viewer (don't skip this)</a></li>
+    <li><a href="#ordering-from-jlcpcb">Ordering from JLCPCB</a></li>
+    <li><a href="#the-bom">The BOM</a></li>
+  </ul>
+<p>Keysight ADS is built for RF simulation, not board fabrication, so getting clean Gerbers out of it takes a few steps the usual PCB tools do for you. This is the process I used for a 2-layer FR-4 RF board (a 1 GHz LNA with edge-mount SMA connectors), ordered from JLCPCB. Menu names move slightly between ADS versions.</p>
+<h2 id="plan-the-layers-first">Plan the layers first</h2>
+<p>Decide which ADS layer becomes which Gerber before you export. For a 2-layer RF board with a solid ground plane underneath:</p>
+<table>
+<thead>
+<tr>
+<th>ADS layer</th>
+<th>Contents</th>
+<th>Gerber extension</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>cond</td>
+<td>All top copper</td>
+<td>.gtl</td>
+</tr>
+<tr>
+<td>cond2</td>
+<td>One full-board rectangle (bottom ground plane)</td>
+<td>.gbl</td>
+</tr>
+<tr>
+<td>M2</td>
+<td>One full-board rectangle (top solder mask, fully open)</td>
+<td>.gts</td>
+</tr>
+<tr>
+<td>M3</td>
+<td>One full-board rectangle (bottom solder mask, fully open)</td>
+<td>.gbs</td>
+</tr>
+<tr>
+<td>silkscreenTop</td>
+<td>Your own text only (names, board ID)</td>
+<td>.gto</td>
+</tr>
+<tr>
+<td>silkscreenBottom</td>
+<td>Empty</td>
+<td>.gbo</td>
+</tr>
+<tr>
+<td>boardBound</td>
+<td>Board outline</td>
+<td>.gko</td>
+</tr>
+<tr>
+<td>cond_cond2</td>
+<td>Via circles, exported as the drill file</td>
+<td>.drl</td>
+</tr>
+</tbody>
+</table>
+<p>Two things that catch people:</p>
+<ul>
+<li><strong>Solder mask layers are negative.</strong> A full-board rectangle means <strong>no</strong> mask anywhere, which is usually what you want on an RF board so the mask doesn't load the transmission lines.</li>
+<li><strong>Don't export ADS's own silk_screen layers.</strong> ADS puts component labels (TL5, MLIN and so on) there, and they'll end up printed on your board.</li>
+</ul>
+<h2 id="before-exporting">Before exporting</h2>
+<ol>
+<li>Open the <strong>layout</strong> view of the final cell. Don't run Generate/Update Layout from the schematic at this point; it can overwrite manual layout edits.</li>
+<li>Delete stray rulers and markers so nothing extra gets exported.</li>
+<li>Check the vias: show only the via layer, select them all, and confirm the size your fab or instructor requires (for example 0.3 mm diameter, radius 5.906 mil). Fix them all at once in Properties if needed.</li>
+<li>Check each layer: <strong>View → Layer View → By Name</strong>, show one layer at a time, and compare with your layer plan. Turn everything back on afterwards.</li>
+<li>Save.</li>
+</ol>
+<h2 id="export">Export</h2>
+<ol>
+<li>Make an empty folder for the output.</li>
+<li>In the layout window: <strong>File → Export</strong>, choose the <strong>Gerber</strong> format (it may be called Gerber/Drill or Gerber RS-274X), and set the destination.</li>
+<li>Click <strong>Options</strong>. Select only the layers in your plan: cond, cond2, M2, M3, silkscreenTop, silkscreenBottom, boardBound. Leave the via layer unselected here (holes go in the drill file) and leave ADS's silk_screen layers unselected.</li>
+<li>In the <strong>Drill</strong> tab, select the via layer (here <code>cond_cond2:drawing</code>) as the drill layer. Course slides often say <code>hole:drawing</code>; use whichever layer your vias are actually drawn on.</li>
+<li>Export.</li>
+</ol>
+<h2 id="rename-the-files">Rename the files</h2>
+<p>Turn on file extensions in your file browser, then rename each file to the extension in the layer plan (.gtl, .gbl, .gts, .gbs, .gto, .gbo, .gko). The drill file is often already .drl. Fabs identify layers by extension, so this step matters.</p>
+<h2 id="zip-and-check-in-a-viewer-dont-skip-this">Zip and check in a viewer (don't skip this)</h2>
+<p>Zip all the renamed files and load the zip into a free online Gerber viewer (PCBWay and JLCPCB both have one). Check every layer:</p>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Should show</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Top copper (.gtl)</td>
+<td>The whole circuit, nothing missing</td>
+</tr>
+<tr>
+<td>Bottom copper (.gbl)</td>
+<td>A solid rectangle</td>
+</tr>
+<tr>
+<td>Top and bottom mask (.gts, .gbs)</td>
+<td>Solid rectangles</td>
+</tr>
+<tr>
+<td>Top silkscreen (.gto)</td>
+<td>Only your text, no component labels</td>
+</tr>
+<tr>
+<td>Outline (.gko)</td>
+<td>The board rectangle at the right size</td>
+</tr>
+<tr>
+<td>Drill (.drl)</td>
+<td>One hole per via, at the right diameter</td>
+</tr>
+</tbody>
+</table>
+<p><strong>If the outline is missing:</strong> it was probably drawn as a zero-width polyline, which some exporters skip. Delete it, redraw it with <strong>Insert → Path</strong> at a small width (2 mil) around the board corners, and export again.</p>
+<h2 id="ordering-from-jlcpcb">Ordering from JLCPCB</h2>
+<p>Upload the zip under <strong>Order Now → Add gerber file</strong>. Settings for a simple 2-layer RF prototype:</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Setting</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base material</td>
+<td>FR-4</td>
+</tr>
+<tr>
+<td>Layers</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Dimensions</td>
+<td>Leave as auto-detected (check it matches your outline)</td>
+</tr>
+<tr>
+<td>Quantity</td>
+<td>5 (the minimum)</td>
+</tr>
+<tr>
+<td>PCB thickness</td>
+<td>1.6 mm (match the substrate thickness you simulated)</td>
+</tr>
+<tr>
+<td>Material type</td>
+<td>FR4 TG135</td>
+</tr>
+<tr>
+<td>Surface finish</td>
+<td>HASL (with lead) is cheapest; ENIG is flatter for fine-pitch parts</td>
+</tr>
+<tr>
+<td>Outer copper weight</td>
+<td>1 oz (match the copper thickness you simulated)</td>
+</tr>
+<tr>
+<td>Via covering</td>
+<td>Tented</td>
+</tr>
+<tr>
+<td>Min via hole size</td>
+<td>Match your vias (0.3 mm here)</td>
+</tr>
+<tr>
+<td>Mark on PCB</td>
+<td>Remove mark, so the fab's order number isn't printed across your RF lines</td>
+</tr>
+<tr>
+<td>Gold fingers, castellated holes, edge plating</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+<p>The thickness, copper weight and dielectric must match the substrate you simulated in ADS, or your matching networks won't land where the simulation said.</p>
+<h2 id="the-bom">The BOM</h2>
+<p>If you're also submitting a bill of materials:</p>
+<ul>
+<li>Search each manufacturer part number on DigiKey, open the exact match, and copy the part number for <strong>Cut Tape (CT)</strong> packaging. It usually ends in <code>-1-ND</code> or <code>CT-ND</code>.</li>
+<li>Check every part is <strong>in stock</strong>.</li>
+<li>Use reference designators that match your schematic (C1, L2, R3 and so on), and group identical parts on one line with a combined quantity (<code>J1;J2</code>).</li>
+<li>DigiKey's BOM upload tool will check the file format before you submit it.</li>
+</ul>
+</article>
+  <p class="note-foot">Drafted with Claude from my own course and project notes, then checked by me. If you spot an error, <a href="mailto:shahprachi.sap@gmail.com?subject=Exporting%20Gerbers%20from%20Keysight%20ADS">email me</a>. <a href="notes.html">All notes</a></p>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="links">
+      <a href="mailto:shahprachi.sap@gmail.com">Email</a>
+      <a href="https://www.linkedin.com/in/prachixsh">LinkedIn</a>
+      <a href="https://github.com/PrachixShah">GitHub</a>
+      <a href="resume.html">Résumé</a>
+    </div>
+    <p>Built by hand, hosted on GitHub Pages. Last touched December 2026.</p>
+  </div>
+</footer>
+
+</body>
+</html>

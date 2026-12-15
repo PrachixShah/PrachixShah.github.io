@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dB, dBm and a cavity as an RLC circuit — Prachi Shah</title>
+<meta name="description" content="dB and dBm from a signals point of view, thermal noise, and modelling a microwave cavity as an RLC resonator with transformer coupling in Keysight ADS.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=20261123">
+<link rel="stylesheet" href="assets/notes.css?v=20261215">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>◐</text></svg>">
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <a class="wordmark" href="index.html">Prachi Shah<span>.</span></a>
+    <nav class="nav">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="projects.html" aria-current="page">Lab &amp; Projects</a>
+      <a href="resume.html">Résumé</a>
+      <a href="log.html">The Log</a>
+      <a href="bucketlist.html">Bucket List</a>
+      <a href="photos.html">Photos</a>
+      <a href="ethos.html">Ethos</a>
+      <a href="fun.html">Fun</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section class="wrap page-head">
+  <p class="meta">Notes · RF</p>
+  <h1>dB, dBm and a cavity as an RLC circuit</h1>
+  <div class="rule"></div>
+  <p class="lede">dB and dBm worked out from a sine wave, then a microwave cavity modelled as an RLC resonator with transformer coupling in Keysight ADS, with the numbers checked at each step.</p>
+</section>
+
+<section class="wrap">
+<article class="note prose">
+  <ul class="note-toc">
+    <li><a href="#db-and-dbm-from-a-signals-point-of-view">dB and dBm from a signals point of view</a></li>
+    <li><a href="#a-resonant-cavity-as-a-circuit">A resonant cavity as a circuit</a></li>
+    <li><a href="#building-the-model-in-keysight-ads">Building the model in Keysight ADS</a></li>
+    <li><a href="#reading-the-results">Reading the results</a></li>
+    <li><a href="#next-steps-in-ads">Next steps in ADS</a></li>
+  </ul>
+<h2 id="db-and-dbm-from-a-signals-point-of-view">dB and dBm from a signals point of view</h2>
+<p><strong>dB is a ratio on a log scale. dBm is an actual power, measured against 1 mW.</strong> RF uses logs because signals span enormous ranges (a microwatt signal can sit a billion times above a femtowatt noise floor), and because logs turn multiplying gains into adding numbers.</p>
+<h3 id="start-from-a-signal">Start from a signal</h3>
+<p>A sine wave v(t) = V<sub>p</sub> cos(2πft) across a resistor R delivers average power:</p>
+<div class="eq">P = V<sub>p</sub>² / 2R = V<sub>rms</sub>² / R</div>
+
+<p>In RF everything is 50 Ω, so power and voltage map one to one. Power goes as voltage squared, which is why voltage ratios use 20·log and power ratios use 10·log. Both give the same number of dB.</p>
+<h3 id="the-definitions">The definitions</h3>
+<div class="eq">gain or loss (dB) = 10 log<sub>10</sub>(P<sub>out</sub>/P<sub>in</sub>) = 20 log<sub>10</sub>(V<sub>out</sub>/V<sub>in</sub>)</div>
+<div class="eq">P (dBm) = 10 log<sub>10</sub>(P / 1 mW)</div>
+
+<p>S-parameters are voltage-wave ratios, so a plot of dB(S21) is 20·log<sub>10</sub>|S21|. That equals the power ratio |S21|² in dB.</p>
+<h3 id="rules-of-thumb">Rules of thumb</h3>
+<table>
+<thead>
+<tr>
+<th>Change in dB</th>
+<th>Power ratio</th>
+<th>Voltage ratio</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>+3 dB</td>
+<td>×2</td>
+<td>×1.41</td>
+</tr>
+<tr>
+<td>+6 dB</td>
+<td>×4</td>
+<td>×2</td>
+</tr>
+<tr>
+<td>+10 dB</td>
+<td>×10</td>
+<td>×3.16</td>
+</tr>
+<tr>
+<td>+20 dB</td>
+<td>×100</td>
+<td>×10</td>
+</tr>
+<tr>
+<td>−3 dB</td>
+<td>÷2</td>
+<td>÷1.41</td>
+</tr>
+<tr>
+<td>−10 dB</td>
+<td>÷10</td>
+<td>÷3.16</td>
+</tr>
+</tbody>
+</table>
+<h3 id="dbm-in-a-50-system">dBm in a 50 Ω system</h3>
+<table>
+<thead>
+<tr>
+<th>dBm</th>
+<th>Power</th>
+<th>Peak voltage</th>
+<th>Typical example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>+5</td>
+<td>3.2 mW</td>
+<td>0.56 V</td>
+<td>Output of a small PLL synthesizer</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1 mW</td>
+<td>316 mV</td>
+<td>Reference point</td>
+</tr>
+<tr>
+<td>−20</td>
+<td>10 µW</td>
+<td>31.6 mV</td>
+<td>A bench generator at a gentle setting</td>
+</tr>
+<tr>
+<td>−50</td>
+<td>10 nW</td>
+<td>1 mV</td>
+<td>A comfortable test signal</td>
+</tr>
+<tr>
+<td>−90</td>
+<td>1 pW</td>
+<td>10 µV</td>
+<td>A weak received signal</td>
+</tr>
+<tr>
+<td>−124</td>
+<td>0.4 fW</td>
+<td>0.2 µV</td>
+<td>Thermal noise in 100 kHz of bandwidth</td>
+</tr>
+</tbody>
+</table>
+<h3 id="which-units-can-be-added">Which units can be added</h3>
+<ul>
+<li><strong>dBm + dB = dBm.</strong> A power plus a gain is a new power: −60 dBm through a 20 dB amplifier gives −40 dBm.</li>
+<li><strong>dB + dB = dB.</strong> A chain's total gain is the sum: −3.5 dB filter + 20 dB LNA − 10 dB attenuator = +6.5 dB.</li>
+<li><strong>dBm − dBm = dB.</strong> The difference between two powers is a ratio. Signal at −60 dBm and noise at −120 dBm give an SNR of 60 dB.</li>
+<li><strong>dBm + dBm means nothing.</strong> To combine two powers, convert to mW, add, and convert back. Two equal powers combined are 3 dB higher. A small power added to a much larger one changes almost nothing.</li>
+</ul>
+<h3 id="noise-db-per-hertz">Noise: dB per hertz</h3>
+<p>Thermal noise is spread evenly across frequency. Its power per hertz is kT = 1.38×10⁻²³ × 290 K ≈ 4×10⁻²¹ W/Hz, which is <strong>−174 dBm/Hz</strong>. A receiver listening in bandwidth B collects:</p>
+<div class="eq">N (dBm) = −174 + 10 log<sub>10</sub>B + NF</div>
+
+<p>NF, the noise figure, is how much noise the receiver adds on top, in dB. In 100 kHz of bandwidth the floor is about −124 dBm plus NF.</p>
+<h3 id="other-db-units">Other dB units</h3>
+<ul>
+<li><strong>dBc:</strong> relative to the carrier. "The spur is −60 dBc" means it sits 60 dB below the main signal.</li>
+<li><strong>dBi:</strong> antenna gain relative to an ideal antenna that radiates equally in all directions.</li>
+<li><strong>dBFS:</strong> relative to an ADC's full scale. SDRs report levels this way.</li>
+<li><strong>dBW:</strong> relative to 1 W. 0 dBW = +30 dBm.</li>
+</ul>
+<h3 id="saying-it-out-loud">Saying it out loud</h3>
+<ul>
+<li>"The signal is −70 dBm at the cavity input." An absolute power at a named place.</li>
+<li>"The cavity has 3.5 dB of insertion loss." A ratio.</li>
+<li>"The noise floor is about −120 dBm in 100 kHz." Always state the bandwidth.</li>
+<li>"We have 20 dB of SNR." Margin talk.</li>
+</ul>
+<h2 id="a-resonant-cavity-as-a-circuit">A resonant cavity as a circuit</h2>
+<p><strong>A real cavity (a metal box with a dielectric resonator inside) can be represented by a simple circuit that behaves the same way at its two connectors.</strong> Each part of the circuit stands for one piece of physics. The example here is a 1.4496 GHz cavity from a maser project, but the model is the same for any single-mode resonator.</p>
+<pre><code> Port 1 (50 Ω)                                    Port 2 (50 Ω)
+  cable ── transformer 1 ──┬─────┬─────┬─────┬── transformer 2 ── cable
+        (input loop)       L     C     R   R_gain    (output loop)
+                           │     │     │  (negative)
+                          GND   GND   GND    GND</code></pre>
+
+<h3 id="resonance-l-and-c">Resonance: L and C</h3>
+<ul>
+<li>In the cavity's resonant mode, energy swaps back and forth between an electric field and a magnetic field.</li>
+<li>In a circuit, the same thing happens between a capacitor (electric energy) and an inductor (magnetic energy).</li>
+<li>The swap happens at one natural frequency, f<sub>0</sub> = 1/(2π√(LC)).</li>
+</ul>
+<h3 id="loss-and-q-the-resistor-r">Loss and Q: the resistor R</h3>
+<ul>
+<li>Real cavities lose energy to the walls and the dielectric. R represents that loss.</li>
+<li><strong>Q is how many cycles the stored energy survives:</strong> Q = 2π × (energy stored) / (energy lost per cycle).</li>
+<li>High Q means a sharp, narrow resonance: bandwidth = f<sub>0</sub>/Q. At Q = 2000 and 1.45 GHz that's 725 kHz.</li>
+<li>High Q also means a slow response. The field takes about τ = Q/(πf<sub>0</sub>) ≈ 0.44 µs to build up or ring down.</li>
+<li><strong>Q<sub>0</sub> (unloaded Q)</strong> is the cavity's own Q, before anything is connected.</li>
+</ul>
+<h3 id="the-coupling-loops-transformers">The coupling loops: transformers</h3>
+<ul>
+<li>A coupling loop is a small wire loop that the cavity's magnetic field passes through. A changing field through a loop induces a voltage, exactly like a transformer winding.</li>
+<li>So each loop is modeled as an ideal transformer between the 50 Ω cable and the resonator.</li>
+<li><strong>β (coupling coefficient)</strong> compares the energy leaving through a port with the energy the cavity loses internally. β = 1 means equal amounts. Bigger or deeper loops give bigger β.</li>
+<li>The ports drain energy too, so the Q you measure drops. This is the <strong>loaded Q</strong>:</li>
+</ul>
+<div class="eq">Q<sub>L</sub> = Q<sub>0</sub> / (1 + β<sub>1</sub> + β<sub>2</sub>)</div>
+
+<ul>
+<li>Transmission at resonance:</li>
+</ul>
+<div class="eq">S21(f<sub>0</sub>) = 2√(β<sub>1</sub>β<sub>2</sub>) / (1 + β<sub>1</sub> + β<sub>2</sub>)</div>
+
+<ul>
+<li><strong>The central trade-off:</strong> stronger coupling gets more signal in and out but lowers Q<sub>L</sub>. With Q<sub>0</sub> = 6000 and β<sub>1</sub> = β<sub>2</sub> = 1, you get Q<sub>L</sub> = 2000 and −3.5 dB through the cavity.</li>
+</ul>
+<h3 id="gain-inside-the-cavity-a-negative-resistor">Gain inside the cavity: a negative resistor</h3>
+<p>If something inside the cavity adds energy to the field (a pumped maser crystal, for example), it can be modeled as a <strong>negative resistor</strong>. A resistor removes energy; this element puts it back.</p>
+<p>Call the ratio of energy added to energy lost <strong>Γ</strong>. As Γ rises:</p>
+<ul>
+<li><strong>0 &lt; Γ &lt; 1:</strong> net loss shrinks. The output grows by 1/(1−Γ) in amplitude and the resonance narrows: Q<sub>eff</sub> = Q<sub>L</sub>/(1−Γ). This is the amplifier regime.</li>
+<li><strong>Γ = 1:</strong> gain exactly cancels loss. Noise grows by itself. This is the oscillation threshold.</li>
+<li><strong>Γ &gt; 1:</strong> self-oscillation.</li>
+</ul>
+<h3 id="why-s-parameters-and-why-50">Why S-parameters, and why 50 Ω</h3>
+<ul>
+<li>At 1.45 GHz the wavelength in air is about 20.7 cm, and shorter inside a cable. A cable is a sizable fraction of a wavelength, so the voltage varies along it, and "the voltage at the input" stops being a single number.</li>
+<li>So RF describes <strong>waves</strong>: power going into a port and power coming out.</li>
+<li><strong>S11</strong> = reflected wave / incident wave at port 1. It measures how well the input is matched.</li>
+<li><strong>S21</strong> = wave out of port 2 / wave into port 1. It measures gain or loss through the part.</li>
+<li>Vendors publish S-parameters as Touchstone files (.s2p), and a VNA measures them directly, so a simulation and a measurement can be compared curve for curve.</li>
+</ul>
+<h2 id="building-the-model-in-keysight-ads">Building the model in Keysight ADS</h2>
+<p><strong>Goal: build the circuit above, sweep Γ, and plot S21 near f<sub>0</sub>.</strong> Menu names shift a little between ADS versions. If you can't find a part, search the component library by name ("TF", "Term").</p>
+<h3 id="1-set-up">1. Set up</h3>
+<p>Create a workspace (File → New → Workspace) and a schematic called <code>cavity</code>.</p>
+<h3 id="2-put-every-number-in-one-var-block">2. Put every number in one VAR block</h3>
+<p>Place a VAR block. With every value in one place, you change a number once and the whole circuit updates.</p>
+<pre><code>f0    = 1.4496e9                    ; target frequency (Hz)
+L0    = 1e-9                        ; 1 nH, any convenient value
+C0    = 1/((2*pi*f0)^2*L0)          ; = 12.054 pF, puts resonance at f0
+Q0    = 6000                        ; unloaded Q
+R0    = Q0*2*pi*f0*L0               ; = 54.65 kOhm, sets Q0
+b1    = 1                           ; input loop coupling
+b2    = 1                           ; output loop coupling
+Gamma = 0                           ; gain ratio, 0 = no gain
+Rm    = -R0/((Gamma+1e-9)*(1+b1+b2)) ; negative resistor
+n1    = sqrt(R0/(50*b1))            ; transformer turns ratio, port 1
+n2    = sqrt(R0/(50*b2))            ; transformer turns ratio, port 2</code></pre>
+
+<ul>
+<li><strong>C0</strong> comes from f<sub>0</sub> = 1/(2π√(LC)), solved for C.</li>
+<li><strong>R0</strong> comes from Q<sub>0</sub> = R/(2πf<sub>0</sub>L) for a parallel RLC.</li>
+<li><strong>Rm:</strong> the gain element cancels a fraction Γ of the total loss conductance (1+β<sub>1</sub>+β<sub>2</sub>)/R0. The 1e-9 avoids dividing by zero at Γ = 0, where Rm becomes effectively an open circuit.</li>
+<li><strong>n1, n2:</strong> a 1 : n transformer multiplies impedance by n². You want the 50 Ω port to appear as R0/β on the resonator side, so n² = R0/(50β).</li>
+</ul>
+<h3 id="3-build-the-resonator">3. Build the resonator</h3>
+<p>From the Lumped-Components palette, place an inductor (L0), a capacitor (C0), a resistor (R0) and a second resistor (Rm). Wire all four in parallel between one node and ground, and label the node <code>res</code>.</p>
+<h3 id="4-add-the-coupling-transformers">4. Add the coupling transformers</h3>
+<p>Place two ideal transformers (TF). Connect each primary to its port side and each secondary to <code>res</code>, and ground the other terminal of each winding. The resonator side should see the larger impedance. In ADS, T is usually N1/N2, so with the primary on the port side set <strong>T = 1/n1</strong> and <strong>T = 1/n2</strong>. Check the component help, because conventions vary.</p>
+<h3 id="5-add-the-ports">5. Add the ports</h3>
+<p>From the Simulation-S_Param palette, place Term1 (Num = 1, Z = 50 Ohm) on transformer 1's primary and Term2 (Num = 2, Z = 50 Ohm) on transformer 2's.</p>
+<h3 id="6-set-up-the-s-parameter-simulation">6. Set up the S-parameter simulation</h3>
+<p>Start = 1.4466 GHz, Stop = 1.4526 GHz, Step = 1 kHz. The peak is only about 725 kHz wide, and narrower with gain, so a 1 MHz step would jump right over it.</p>
+<h3 id="7-sweep">7. Sweep Γ</h3>
+<p>Place a PARAMETER SWEEP controller: SweepVar = "Gamma", SimInstanceName[1] = your S-parameter controller's name, Start = 0, Stop = 0.9, Step = 0.1.</p>
+<h3 id="8-run-and-plot">8. Run and plot</h3>
+<p>Simulate (F7). Plot dB(S(2,1)) and dB(S(1,1)) against frequency, one curve per Γ. Put a marker on each peak and markers 3 dB below it to read the bandwidth.</p>
+<h3 id="9-check-it-before-trusting-it">9. Check it before trusting it</h3>
+<p>At Γ = 0 you should see the peak at <strong>1.4496 GHz</strong>, peak S21 of <strong>−3.52 dB</strong>, a −3 dB bandwidth of <strong>725 kHz</strong> (Q<sub>L</sub> = 2000), and S11 at resonance of about <strong>−9.5 dB</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>You see</th>
+<th>Likely cause</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Flat ~0 dB everywhere, no sharp peak</td>
+<td>Transformers upside down, so the ports short the resonator. Flip T.</td>
+</tr>
+<tr>
+<td>Peak at the wrong frequency</td>
+<td>C0 formula or units (Hz vs GHz)</td>
+</tr>
+<tr>
+<td>A very tall, very narrow peak</td>
+<td>Coupling far too weak (T set to n instead of 1/n), or Rm too negative</td>
+</tr>
+<tr>
+<td>Strange results at Γ ≥ 1</td>
+<td>Expected. A linear S-parameter simulation can't represent oscillation. Ignore results at or above threshold.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="reading-the-results">Reading the results</h2>
+<p><strong>Gain raises the peak and narrows it. Gain relative to Γ = 0 follows 1/(1−Γ) in amplitude, and the bandwidth shrinks by (1−Γ).</strong> These are the numbers the model above should reproduce:</p>
+<table>
+<thead>
+<tr>
+<th>Γ</th>
+<th>R<sub>m</sub></th>
+<th>Peak S21</th>
+<th>Gain vs Γ = 0</th>
+<th>−3 dB bandwidth</th>
+<th>Effective Q</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>open</td>
+<td>−3.52 dB</td>
+<td>0 dB</td>
+<td>725 kHz</td>
+<td>2000</td>
+</tr>
+<tr>
+<td>0.11</td>
+<td>−166 kΩ</td>
+<td>−2.51 dB</td>
+<td>+1.0 dB</td>
+<td>645 kHz</td>
+<td>2247</td>
+</tr>
+<tr>
+<td>0.29</td>
+<td>−63 kΩ</td>
+<td>−0.55 dB</td>
+<td>+3.0 dB</td>
+<td>515 kHz</td>
+<td>2817</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>−36 kΩ</td>
+<td>+2.50 dB</td>
+<td>+6.0 dB</td>
+<td>362 kHz</td>
+<td>4000</td>
+</tr>
+<tr>
+<td>0.67</td>
+<td>−27 kΩ</td>
+<td>+6.11 dB</td>
+<td>+9.6 dB</td>
+<td>239 kHz</td>
+<td>6061</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Net gain</strong> (S21 above 0 dB) starts around Γ ≈ 0.33. Below that, the cavity is still a slight net loss, but less of one.</li>
+<li><strong>Bandwidth sets the data rate</strong> if you push bits through the cavity. 10 µs bits need roughly 100 to 200 kHz, which holds up to about Γ ≈ 0.7.</li>
+</ul>
+<h3 id="limits-of-this-model">Limits of this model</h3>
+<ul>
+<li><strong>It's linear.</strong> A strong input uses up the gain medium and the gain drops (saturation). The model assumes a weak signal.</li>
+<li><strong>Γ is constant in time.</strong> A pulsed gain medium rises and fades through the pulse.</li>
+<li><strong>The gain is flat in frequency.</strong> A real gain medium only responds within its own linewidth.</li>
+<li><strong>One mode, ideal transformers, fixed temperature.</strong> Dielectric properties drift with temperature, and f<sub>0</sub> drifts with them.</li>
+</ul>
+<h2 id="next-steps-in-ads">Next steps in ADS</h2>
+<ul>
+<li><strong>Make the cavity a block.</strong> Turn the schematic into a symbol so you can drop it into other designs as one box. Update one schematic and every design using it updates.</li>
+<li><strong>Chain real parts after it.</strong> Download Touchstone files from vendor product pages (filters, LNAs, attenuators), place an S2P item for each, and chain them: Term1 → cavity → DC block → filter → LNA → attenuator → Term2. Turn on the controller's noise option and plot dB(S(2,1)), dB(S(1,1)) and nf(2), the chain's noise figure.</li>
+<li><strong>Compare filter placement.</strong> Run once with the filter before the LNA and once after, and compare nf(2) and total gain. A filter in front protects the LNA from interference; behind it, it costs less noise.</li>
+<li><strong>Budget analysis</strong> reports gain, noise figure and signal power at each stage along a path. It gives you a level diagram, and lets you check that the strongest expected signal stays below the LNA's 1 dB compression point.</li>
+<li><strong>Circuit Envelope</strong> simulates a carrier with a slowly changing envelope, so you can watch on-off-keyed bits go through the cavity and see their edges round off as Q rises.</li>
+</ul>
+</article>
+  <p class="note-foot">Drafted with Claude from my own course and project notes, then checked by me. If you spot an error, <a href="mailto:shahprachi.sap@gmail.com?subject=dB%20dBm%20and%20a%20cavity%20as%20an%20RLC%20circuit">email me</a>. <a href="notes.html">All notes</a></p>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="links">
+      <a href="mailto:shahprachi.sap@gmail.com">Email</a>
+      <a href="https://www.linkedin.com/in/prachixsh">LinkedIn</a>
+      <a href="https://github.com/PrachixShah">GitHub</a>
+      <a href="resume.html">Résumé</a>
+    </div>
+    <p>Built by hand, hosted on GitHub Pages. Last touched December 2026.</p>
+  </div>
+</footer>
+
+</body>
+</html>

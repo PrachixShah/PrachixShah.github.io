@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Designing a pulsed high-current LED driver — Prachi Shah</title>
+<meta name="description" content="How to read and design a pulsed LED driver: capacitor-bank energy storage, low-side MOSFET switching, gate drive, current sensing and protection, with a self-check.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=20261123">
+<link rel="stylesheet" href="assets/notes.css?v=20261215">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>◐</text></svg>">
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <a class="wordmark" href="index.html">Prachi Shah<span>.</span></a>
+    <nav class="nav">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="projects.html" aria-current="page">Lab &amp; Projects</a>
+      <a href="resume.html">Résumé</a>
+      <a href="log.html">The Log</a>
+      <a href="bucketlist.html">Bucket List</a>
+      <a href="photos.html">Photos</a>
+      <a href="ethos.html">Ethos</a>
+      <a href="fun.html">Fun</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section class="wrap page-head">
+  <p class="meta">Notes · Power electronics</p>
+  <h1>Designing a pulsed high-current LED driver</h1>
+  <div class="rule"></div>
+  <p class="lede">A capacitor-discharge driver for about 40 A, 150 µs pulses into one LED, designed from the load backwards. Ends with a short self-check.</p>
+</section>
+
+<section class="wrap">
+<article class="note prose">
+  <ul class="note-toc">
+    <li><a href="#how-to-read-a-driver-schematic">How to read a driver schematic</a></li>
+    <li><a href="#the-questions-in-order">The questions, in order</a></li>
+    <li><a href="#step-1-requirements-from-the-load">Step 1: requirements from the load</a></li>
+    <li><a href="#step-2-choosing-the-topology">Step 2: choosing the topology</a></li>
+    <li><a href="#step-3-the-capacitor-bank-and-charging-path">Step 3: the capacitor bank and charging path</a></li>
+    <li><a href="#step-4-the-switch-and-the-gate-drive">Step 4: the switch and the gate drive</a></li>
+    <li><a href="#step-5-current-sensing-and-protection">Step 5: current sensing and protection</a></li>
+    <li><a href="#step-6-power-rails-parasitics-and-the-bridge-to-layout">Step 6: power rails, parasitics and the bridge to layout</a></li>
+    <li><a href="#telling-the-design-story">Telling the design story</a></li>
+  </ul>
+<p>The worked example is a driver that pushes about 40 A through one high-power LED for 150 µs, 1 to 10 times a second, to optically pump a maser crystal. The numbers are specific to that job. The order of questions works for any pulsed high-current load.</p>
+<h2 id="how-to-read-a-driver-schematic">How to read a driver schematic</h2>
+<p>A driver schematic with 70 parts is still only three things: a <strong>power path</strong> that carries the big current, <strong>protection</strong> blocks that watch it, and <strong>control</strong> logic that decides when the switch may close. Every protection block takes one measurement from the power path and feeds a yes/no into the gate control.</p>
+<p>Read it in this order:</p>
+<ol>
+<li><strong>The pulse loop first.</strong> Supply → blocking diode → charge resistor → capacitor bank → LED → MOSFET drains to sources → sense resistor → ground. Ask of each part: is it carrying the current, or only watching it?</li>
+<li><strong>Then the gate path.</strong> Trigger input → logic gates → gate driver IC → gate resistors → gates.</li>
+<li><strong>Then each protection block, one at a time:</strong> what it measures, what it compares against, and which signal it sends to the gate control.</li>
+<li><strong>Last, the support parts:</strong> bypass capacitors, pull-ups and pull-downs, simulator directives.</li>
+</ol>
+<p>In LTspice, much of the logic is connected by <strong>net labels</strong> rather than drawn wires. Every wire with the same label is connected, so follow a signal by searching for its name (Ctrl+F).</p>
+<h2 id="the-questions-in-order">The questions, in order</h2>
+<p>A driver is designed from the load backwards: first what the load needs, then what can deliver it, then what can go wrong. Every part on the final schematic answers one of these.</p>
+<ol>
+<li><strong>Load:</strong> what current, for how long, how often, how precisely, and how fast must it switch? What happens to the LED if we get it wrong?</li>
+<li><strong>Topology:</strong> regulate the current, or switch a stored-energy source? What's the peak power vs the average power?</li>
+<li><strong>Energy storage:</strong> how much energy per pulse? How much voltage sag is acceptable? How fast must it recharge?</li>
+<li><strong>Switch:</strong> what voltage and current must it survive, how much does it waste, and does it need parallel devices?</li>
+<li><strong>Gate drive:</strong> can a microcontroller pin switch it, or does it need a driver IC?</li>
+<li><strong>Sensing:</strong> how will we know what current actually flowed?</li>
+<li><strong>Protection:</strong> list every way this could hurt the LED, the board or a person. How do we detect each, and what do we do? Does it stay off until a human resets it?</li>
+<li><strong>Power and interfaces:</strong> what rails does everything need? How is it triggered and synchronised?</li>
+<li><strong>Parasitics and layout:</strong> which paths carry fast, large currents, and what will their inductance do?</li>
+<li><strong>Verification:</strong> reproduce a known published design first, then change one thing at a time and measure.</li>
+</ol>
+<p>That last point is how most good hardware starts: take a published driver that works, reproduce it in simulation, and adapt it to your requirements.</p>
+<h2 id="step-1-requirements-from-the-load">Step 1: requirements from the load</h2>
+<p>Write each requirement with its source. A number you can't trace is a number you can't defend.</p>
+<table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Value</th>
+<th>Why</th>
+<th>What it forces</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Peak LED current</td>
+<td>~40 A</td>
+<td>Enough light per pulse (~6 mJ) to pump the crystal</td>
+<td>A source that can deliver over 1 kW for a moment</td>
+</tr>
+<tr>
+<td>Pulse length</td>
+<td>150 µs</td>
+<td>Matched to how fast the pumped population builds up</td>
+<td>Energy per pulse, capacitor sizing</td>
+</tr>
+<tr>
+<td>Repetition rate</td>
+<td>1 to 10 Hz</td>
+<td>Faster gives more data</td>
+<td>Recharge time and LED heating</td>
+</tr>
+<tr>
+<td>Flatness during the pulse</td>
+<td>A few %</td>
+<td>Gain depends on pump power</td>
+<td>A large capacitor bank with low droop</td>
+</tr>
+<tr>
+<td>Adjustable current</td>
+<td>~5 to 40 A</td>
+<td>Need to measure below threshold too</td>
+<td>A way to set current (here: bank voltage)</td>
+</tr>
+<tr>
+<td>Edge speed</td>
+<td>Well under 1 µs</td>
+<td>Fast compared with 150 µs; faster edges only add EMI</td>
+<td>A gate driver IC</td>
+</tr>
+<tr>
+<td>Trigger</td>
+<td>External TTL</td>
+<td>Synchronised with the rest of the experiment</td>
+<td>A clean logic input</td>
+</tr>
+<tr>
+<td>Safety</td>
+<td>LED, board and people protected</td>
+<td>40 A is well beyond the LED's surge rating, and the bank stores ~10 J</td>
+<td>Protection, a latch, a bleeder</td>
+</tr>
+</tbody>
+</table>
+<p>Three numbers to derive yourself, because they drive everything after:</p>
+<ul>
+<li><strong>LED voltage at 40 A</strong> is about 27 V (four chips in series, each a diode plus about 0.09 Ω). So the supply must be around 28 to 29 V.</li>
+<li><strong>Peak electrical power</strong> = 27 V × 40 A ≈ <strong>1.1 kW</strong>.</li>
+<li><strong>Energy per pulse</strong> = 28.5 V × 40 A × 150 µs ≈ <strong>0.17 J</strong>. At 10 Hz that's an average of only ~1.7 W.</li>
+</ul>
+<p>The gap between 1.1 kW peak and 1.7 W average is the most important fact in the design. Step 2 is built on it.</p>
+<p>Only about 6 mJ of the 170 mJ comes out as light (~3.5%). The rest heats the LED every pulse, about 1.65 W at 10 Hz into a part the size of a fingernail. That's why there's thermal protection and a heatsink.</p>
+<h2 id="step-2-choosing-the-topology">Step 2: choosing the topology</h2>
+<p><strong>Check yourself:</strong> the wall adapter is rated 60 W and the LED needs 1.1 kW for 150 µs. How can that work?</p>
+<p>It can't directly, so energy is stored and released quickly. A capacitor bank fills slowly between pulses and empties fast during one. Every candidate needs that bank; the real question is what sits between it and the LED.</p>
+<table>
+<thead>
+<tr>
+<th>Topology</th>
+<th>How it sets current</th>
+<th>Strengths</th>
+<th>Weaknesses</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linear current sink (op-amp + MOSFET + sense resistor)</td>
+<td>Feedback holds I = V<sub>ref</sub>/R<sub>sense</sub></td>
+<td>Flat, precise, adjustable</td>
+<td>MOSFET burns the spare voltage (safe operating area risk); a 40 A loop with wiring inductance can oscillate</td>
+<td>Precise, but riskier</td>
+</tr>
+<tr>
+<td>Switch-mode (buck) constant-current</td>
+<td>Inductor + fast switching</td>
+<td>Efficient for steady current</td>
+<td>Too slow to start and stop cleanly in 150 µs at 40 A</td>
+<td>Wrong tool</td>
+</tr>
+<tr>
+<td><strong>Capacitor discharge + switch</strong></td>
+<td>Bank voltage, through the LED's own I–V curve</td>
+<td>Simplest, fastest edges, cheapest</td>
+<td>Current isn't regulated; it drifts with LED temperature and bank droop</td>
+<td><strong>Chosen.</strong> With a big bank the drift is ~1.5%</td>
+</tr>
+</tbody>
+</table>
+<h3 id="why-the-switch-goes-on-the-low-side">Why the switch goes on the low side</h3>
+<p>The loop runs bank → LED → MOSFET → sense resistor → ground. An N-channel MOSFET turns on when its gate is ~10 V above its source. On the low side the source is near ground, so a 12 V gate driver referenced to ground works directly. On the high side the source would ride at ~28 V, and the gate would need ~40 V (a bootstrap or isolated driver). Low-side switching is the standard choice when the load can float, and an LED can.</p>
+<h2 id="step-3-the-capacitor-bank-and-charging-path">Step 3: the capacitor bank and charging path</h2>
+<h3 id="how-big-a-bank">How big a bank?</h3>
+<p>A capacitor delivering charge Q = I × t drops by ΔV = I × t / C. Pick the sag you can accept and solve for C:</p>
+<div class="eq">C ≥ I·t / ΔV = (40 × 150×10⁻⁶) / 0.3 = 20 mF</div>
+
+<p>0.3 V is about 1% of 28.5 V. Near the top of the range the LED current changes by ~2.5 A per volt, so 0.3 V of sag costs about 0.75 A (under 2%). The design uses <strong>2 × 12 mF = 24 mF</strong>, giving 0.25 V of sag. Simulation showed 0.248 V and a 1.45% current drop across the pulse. When the hand calculation and the simulation agree, that's your evidence the design is understood.</p>
+<p><strong>Check yourself:</strong> why two 12 mF capacitors instead of one 24 mF?</p>
+<p>Two in parallel halve the <strong>ESR</strong> and <strong>ESL</strong> and split the current. ESR matters as much as capacitance here: 40 A × 10.5 mΩ (two 21 mΩ caps in parallel) = <strong>0.42 V</strong> of instant drop, more than the 0.25 V of sag.</p>
+<p>Other checks for any capacitor:</p>
+<ul>
+<li><strong>Voltage rating:</strong> 63 V on a 29 V bus, about 2×. Electrolytics last much longer derated.</li>
+<li><strong>Ripple current:</strong> RMS = 40 A × √duty = 40 × √0.0015 = 1.55 A in total, against a 6.19 A rating per cap.</li>
+<li><strong>Stored energy:</strong> ½CV² = ½ × 0.024 × 28.5² ≈ <strong>10 J</strong>. Each pulse uses 0.17 J (under 2%), which is why the sag is small. 10 J is also enough to hurt, which is why there's a bleeder.</li>
+</ul>
+<h3 id="filling-the-bank-charge-resistor-and-blocking-diode">Filling the bank: charge resistor and blocking diode</h3>
+<ul>
+<li><strong>R<sub>chg</sub> (5 Ω, 10 W)</strong> limits charging current. An empty bank looks like a short, so without it the supply sees a huge inrush.</li>
+<li>Time constant τ = RC = 5 × 0.024 = <strong>0.12 s</strong>. At 10 Hz there are only 100 ms between pulses, less than one τ, so the bank doesn't fully refill and peak current falls slightly over a burst. At 1 Hz it refills completely. Smaller R refills faster but raises the inrush.</li>
+<li>Why 10 W: charging a capacitor through a resistor from a fixed voltage burns as much energy in the resistor as ends up stored (½CV²). That's ~10 J in R<sub>chg</sub> at every power-up.</li>
+<li><strong>A Schottky blocking diode</strong> lets current flow into the bank only, so the bank can't push current back into the supply when it's switched off or turned down. Schottky because its forward drop is low (~0.35 V).</li>
+</ul>
+<h3 id="emptying-the-bank-safely-the-bleeder">Emptying the bank safely: the bleeder</h3>
+<p><strong>R<sub>bleed</sub> (1 kΩ, 5 W)</strong> sits permanently across the bank. After power-off it drains the 10 J: τ = 1 kΩ × 24 mF = 24 s, so about 2 minutes (5τ) until it's safe to touch. While running it dissipates 29²/1000 = 0.84 W, so a 5 W part.</p>
+<h2 id="step-4-the-switch-and-the-gate-drive">Step 4: the switch and the gate drive</h2>
+<h3 id="picking-the-mosfet">Picking the MOSFET</h3>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Part used (80 V TO-220 N-channel)</th>
+<th>Requirement</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>V<sub>DS</sub> rating</td>
+<td>80 V</td>
+<td>Bus plus turn-off spikes, at least 2× margin</td>
+<td>Over-voltage destroys MOSFETs instantly</td>
+</tr>
+<tr>
+<td>R<sub>DS(on)</sub></td>
+<td>3.4 mΩ at V<sub>GS</sub> = 10 V</td>
+<td>Low</td>
+<td>Each mΩ costs 40 mV at 40 A and adds heat</td>
+</tr>
+<tr>
+<td>Current rating</td>
+<td>Far above 10 A per device</td>
+<td>40 A pulsed in total</td>
+<td>Margin</td>
+</tr>
+<tr>
+<td>Package</td>
+<td>TO-220 through-hole</td>
+<td>Easy to hand-solder</td>
+<td>A student prototype</td>
+</tr>
+</tbody>
+</table>
+<p>With four in parallel and 10 A in each, conduction loss = I²R = 10² × 3.4 mΩ = 0.34 W for 150 µs = <strong>51 µJ per pulse</strong>. At 10 Hz that's 0.5 mW per device, so no heatsink.</p>
+<p><strong>Check yourself:</strong> if one MOSFET could carry 40 A, why four?</p>
+<p>Margin and spreading, not necessity. Four in parallel quarter the on-resistance and split the switching energy. The cost is four times the gate charge and a layout that must be symmetric. Paralleling shares well in steady conduction because R<sub>DS(on)</sub> rises with temperature: a device that takes more current heats up and pushes current to the others. During fast edges, small threshold differences mean they don't share well, which is why each gets its own gate resistor and equal path lengths.</p>
+<h3 id="why-a-gate-driver-ic">Why a gate driver IC</h3>
+<p>A MOSFET gate is essentially a capacitor. Charging four gates to 12 V takes a few hundred nC (check Q<sub>g</sub> in the datasheet). Switching in ~50 ns needs I = Q/t ≈ 400 nC / 50 ns ≈ <strong>8 A</strong>.</p>
+<p><strong>Check yourself:</strong> a microcontroller pin sources about 20 mA. How long would turn-on take, and why is that dangerous?</p>
+<p>About 400 nC / 20 mA = 20 µs. For those 20 µs the MOSFETs are half on, with ~28 V across them and tens of amps through them: hundreds of watts in parts meant for one. A gate driver like the TC4452 sources and sinks 12 A peak and switches in tens of ns from a 12 V rail. 12 V suits a gate specified at 10 V with a ±20 V absolute maximum.</p>
+<p>A <strong>1 µF capacitor right at the driver</strong> supplies that 8 A burst locally, because the 12 V supply's wiring has too much inductance to deliver it in 50 ns.</p>
+<h3 id="gate-resistors-and-pulldowns">Gate resistors and pulldowns</h3>
+<ul>
+<li><strong>Gate resistors (4.7 Ω each)</strong> damp ringing between gate wiring inductance and gate capacitance, stop paralleled MOSFETs oscillating against each other, and set the switching speed. Bigger R gives slower edges: smaller spikes and less EMI, more switching loss.</li>
+<li><strong>Pulldowns (10 kΩ each)</strong> hold each gate at 0 V when nothing drives it, for example at power-up or with a broken wire. A floating gate can drift up and turn the LED on with no command. The rule: the absence of a signal must mean OFF.</li>
+</ul>
+<h2 id="step-5-current-sensing-and-protection">Step 5: current sensing and protection</h2>
+<p>Protection is designed from a <strong>failure list</strong>, not added piece by piece. List every way the driver could hurt something, then give each a detector and an action. That's an FMEA (failure modes and effects analysis), and each protection block is one row of it.</p>
+<h3 id="sensing-the-current">Sensing the current</h3>
+<p><strong>R<sub>sense</sub> (20 mΩ)</strong> sits between the MOSFET sources and ground: 0.8 V at 40 A.</p>
+<ul>
+<li><strong>Why 20 mΩ:</strong> bigger R gives a cleaner signal but wastes power and steals gate voltage (the source rises by I × R). Smaller R wastes less but gives a signal noise can swamp. At 40 A it burns 32 W for 150 µs (4.8 mJ per pulse).</li>
+<li><strong>Why low side:</strong> one end at ground means a plain comparator can read it. On the high side it would sit at ~28 V and need a differential amplifier.</li>
+</ul>
+<h3 id="the-failure-list">The failure list</h3>
+<table>
+<thead>
+<tr>
+<th>What goes wrong</th>
+<th>Likely cause</th>
+<th>Consequence</th>
+<th>Detector</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Too much current</td>
+<td>Shorted wires, LED fails short, bank set too high</td>
+<td>MOSFETs, LED or wiring destroyed in microseconds</td>
+<td>Sense resistor + fast comparator at ~45 A</td>
+<td>Cut the gate within ~1 µs, then latch</td>
+</tr>
+<tr>
+<td>Pulse too long</td>
+<td>Trigger stuck high, wrong generator setting</td>
+<td>LED overheats in one pulse</td>
+<td>One-shot timer, ~177 µs</td>
+<td>Cut the gate at the limit, then latch</td>
+</tr>
+<tr>
+<td>Bank undercharged</td>
+<td>Power-up, supply sag, firing faster than recharge</td>
+<td>Weak, inconsistent pulses</td>
+<td>Bank divider + comparator</td>
+<td>Block firing until recharged, no latch</td>
+</tr>
+<tr>
+<td>LED too hot</td>
+<td>High rep rate, poor heatsink contact</td>
+<td>LED degrades or fails</td>
+<td>NTC on the heatsink + comparator, ~70 °C</td>
+<td>Block firing, then latch</td>
+</tr>
+</tbody>
+</table>
+<h3 id="the-rules-behind-the-details">The rules behind the details</h3>
+<ul>
+<li><strong>Blanking.</strong> At turn-on, the current edge and the sense resistor's own inductance throw a spike that looks like overcurrent. A short one-shot (~5 µs) masks the comparator during that window, then arms it.</li>
+<li><strong>Latch the hard faults, auto-clear the soft ones.</strong> Overcurrent, timeout and over-temperature mean something is wrong, so a latch keeps the driver off until a human resets it. It can't hammer a short circuit 10 times a second. Undervoltage is a normal state (still charging), so it blocks firing and clears itself.</li>
+<li><strong>Reset interlock.</strong> Accept a reset only when the trigger is low and no fault is active, or a reset re-arms the driver straight into the problem.</li>
+<li><strong>Hysteresis.</strong> Comparators switch off at a slightly different point than they switch on, so noise near the threshold can't make them chatter.</li>
+<li><strong>Fail-safe defaults and independence.</strong> Every protection's "absent" state should mean OFF, and the last line of defense shouldn't depend on other blocks.</li>
+</ul>
+<h2 id="step-6-power-rails-parasitics-and-the-bridge-to-layout">Step 6: power rails, parasitics and the bridge to layout</h2>
+<h3 id="where-each-rail-comes-from">Where each rail comes from</h3>
+<table>
+<thead>
+<tr>
+<th>Rail</th>
+<th>Made by</th>
+<th>Feeds</th>
+<th>Why it's separate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>48 V</td>
+<td>60 W wall adapter, through a fuse and switch</td>
+<td>Everything below</td>
+<td>One input; the fuse protects the wiring</td>
+</tr>
+<tr>
+<td>~29 V adjustable</td>
+<td>Programmable buck converter</td>
+<td>Blocking diode → charge resistor → bank</td>
+<td>This is the current knob. Its current limit also softens power-up inrush</td>
+</tr>
+<tr>
+<td>12 V</td>
+<td>Isolated DC-DC</td>
+<td>Gate driver</td>
+<td>The driver pulls 8 A spikes, so it gets its own converter</td>
+</tr>
+<tr>
+<td>5 V / 3.3 V</td>
+<td>Linear regulator</td>
+<td>Logic and comparators</td>
+<td>A quiet rail for logic thresholds</td>
+</tr>
+</tbody>
+</table>
+<h3 id="every-wire-is-an-inductor">Every wire is an inductor</h3>
+<p>Any loop carrying current has inductance: roughly 1 nH per mm of loop for traces and 0.5 to 1 µH per metre for a wire pair. This circuit switches 40 A in tens of nanoseconds, so:</p>
+<div class="eq">V = L·di/dt = 150 nH × 40 A / 30 ns ≈ 200 V</div>
+
+<p>That's enough to avalanche an 80 V MOSFET. Two parts exist only to manage parasitics:</p>
+<ul>
+<li><strong>Snubber (0.22 Ω + 1 µF across the bank):</strong> a small, fast capacitor near the switching loop supplies edge current locally and damps ringing. The big electrolytics are too slow to help in nanoseconds because of their own ESL.</li>
+<li><strong>Freewheel diode across the LED leads:</strong> gives the wiring's stored energy a path when the MOSFETs open.</li>
+</ul>
+<h3 id="why-layout-is-part-of-the-design">Why layout is part of the design</h3>
+<p>The <strong>pulse loop</strong> (bank + → LED → drains → sources → sense resistor → bank −) has an inductance set almost entirely by its area, and area is decided in layout. So layout starts with a tight, symmetric pulse loop, with outgoing and return copper directly on top of each other on the two board layers. Opposite currents cancel each other's fields and the loop inductance collapses. The schematic sets what the circuit should do; the layout decides whether the parasitics let it.</p>
+<h2 id="telling-the-design-story">Telling the design story</h2>
+<p>Aim to explain it in two minutes without notes, then answer follow-ups with numbers:</p>
+<ul>
+<li>The load needs about 40 A at 27 V for 150 µs: 1.1 kW peak, under 2 W average.</li>
+<li>A 60 W supply can't deliver 1.1 kW, so a 24 mF bank charges slowly through a 5 Ω resistor and dumps through the LED when four parallel MOSFETs switch on. Plain capacitor discharge was chosen over a regulated sink for simplicity, and the current only drops ~1.5% over the pulse.</li>
+<li>The MOSFETs sit on the low side so a ground-referenced 12 V driver can switch them in tens of nanoseconds.</li>
+<li>Bank voltage is the current knob, through a programmable buck converter.</li>
+<li>Protection came from a failure list: overcurrent with blanking, a pulse timeout, undervoltage and LED temperature. Hard faults latch.</li>
+</ul>
+<p>Questions to be ready for: why not regulate the current; why four MOSFETs; what sets the pulse length (the trigger; the timeout is only a backstop); what limits the repetition rate (bank recharge and LED heating).</p>
+<h3 id="self-check">Self-check</h3>
+<ol>
+<li>Energy per pulse at 28.5 V, 40 A, 150 µs?</li>
+<li>Bank droop with only one 12 mF capacitor?</li>
+<li>If R<sub>chg</sub> were 10 Ω, what's τ, and does 10 Hz still work well?</li>
+<li>Gate drive current needed to move 400 nC in 100 ns?</li>
+<li>Shunt voltage at a 45 A overcurrent threshold with 20 mΩ?</li>
+</ol>
+<details>
+<summary>Answers</summary>
+<ol>
+<li>28.5 × 40 × 150 µs = 0.171 J.</li>
+<li>40 × 150 µs / 12 mF = 0.5 V, double the sag, about 3% current droop.</li>
+<li>τ = 10 × 0.024 = 0.24 s. In 100 ms the bank recovers only ~34% of its loss, so peak current sags over a burst. Better at 1 to 2 Hz.</li>
+<li>400 nC / 100 ns = 4 A.</li>
+<li>45 × 0.02 = 0.9 V.</li>
+</ol>
+</details>
+</article>
+  <p class="note-foot">Drafted with Claude from my own course and project notes, then checked by me. If you spot an error, <a href="mailto:shahprachi.sap@gmail.com?subject=Designing%20a%20pulsed%20high-current%20LED%20driver">email me</a>. <a href="notes.html">All notes</a></p>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="links">
+      <a href="mailto:shahprachi.sap@gmail.com">Email</a>
+      <a href="https://www.linkedin.com/in/prachixsh">LinkedIn</a>
+      <a href="https://github.com/PrachixShah">GitHub</a>
+      <a href="resume.html">Résumé</a>
+    </div>
+    <p>Built by hand, hosted on GitHub Pages. Last touched December 2026.</p>
+  </div>
+</footer>
+
+</body>
+</html>

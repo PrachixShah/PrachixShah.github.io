@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carbon nanotube bands from first principles — Prachi Shah</title>
+<meta name="description" content="Interactive derivation of carbon nanotube band structure: graphene tight binding, zone folding, the mod-3 rule, band gaps, conductance quanta and 5–7 junction defects. Pick a tube and every figure recomputes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>◐</text></svg>">
+<style>
+/* Interactive page with its own layout. Colours follow the site's sage palette. */
+:root{
+  --bg:#ECEFE5; --surface:#F5F7F0; --ink:#2E342A; --muted:#78806C; --line:#DBE0CF; --soft:#E2E7D6;
+  --semi:#3F6E8C; --metal:#B8642E; --defect:#B23A32; --accent:#5E6E4C;
+  --f-display:"Fraunces",Georgia,serif;
+  --f-body:"Newsreader",Georgia,serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#171A13; --surface:#1E2219; --ink:#E7EBDA; --muted:#8E9780; --line:#2A3022; --soft:#222821;
+  --semi:#7FB2D4; --metal:#E39A63; --defect:#E5726B; --accent:#9DB07E; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:18px;line-height:1.6;
+  padding:0 max(16px,env(safe-area-inset-left,0px)) 64px}
+.wrap{max-width:860px;margin:0 auto}
+h1,h2,h3{font-family:var(--f-display);font-weight:600;text-wrap:balance;line-height:1.15;margin:0}
+h1{font-size:clamp(30px,5vw,44px);letter-spacing:-.01em}
+h2{font-size:clamp(22px,3.2vw,28px)}
+p{margin:0;max-width:66ch}
+a{color:var(--accent)}
+.back{display:block;padding-top:22px;font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.back a{text-decoration:none}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+header{padding-block:28px 20px;display:grid;gap:14px}
+.lede{font-size:19px;color:var(--muted)}
+.inputs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:8px}
+.input{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px 14px;display:grid;gap:2px;min-width:0}
+.input b{font-family:var(--f-mono);font-weight:500;font-size:16px}
+.input span{font-size:14px;color:var(--muted)}
+@media (max-width:620px){.inputs{grid-template-columns:1fr}}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--line);padding-block:10px;margin-bottom:8px}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.bar label{font-size:14px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-family:var(--f-mono);font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:4px 10px;cursor:pointer}
+.chip[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.chip:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.nm{display:flex;gap:6px;align-items:center;font-family:var(--f-mono);font-size:13px}
+.nm input{width:52px;font:inherit;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)}
+.readout{font-family:var(--f-mono);font-size:13px;color:var(--muted);flex:1 1 260px;min-width:0}
+.readout .tag{font-weight:500}
+.tag.semi{color:var(--semi)} .tag.metal{color:var(--metal)}
+section{padding-block:36px;border-bottom:1px solid var(--line);display:grid;gap:16px}
+section > *{min-width:0}
+.step{font-family:var(--f-mono);font-size:12px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.eq{font-family:var(--f-mono);font-size:14px;background:var(--soft);border-left:3px solid var(--accent);padding:10px 14px;overflow-x:auto;white-space:nowrap}
+.eq .c{color:var(--muted)}
+.why{border-left:3px solid var(--line);padding-left:14px;color:var(--muted);font-size:17px;display:grid;gap:8px}
+.why b{color:var(--ink);font-weight:600}
+figure{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px;display:grid;gap:10px}
+figcaption{font-size:15px;color:var(--muted)}
+.fig2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media (max-width:700px){.fig2{grid-template-columns:1fr}}
+canvas,svg{display:block;width:100%;height:auto;max-width:100%}
+#lattice{max-height:560px}
+.stat{font-family:var(--f-mono);font-size:13px;display:flex;flex-wrap:wrap;gap:6px 18px}
+.stat span b{font-weight:500}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:14px;color:var(--muted)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:15px}
+input[type=range]{accent-color:var(--accent)}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:560px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500}
+td.v{font-family:var(--f-mono);font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.k{color:var(--muted)}
+.mono{font-family:var(--f-mono)}
+footer{padding-block:28px;color:var(--muted);font-size:15px;display:grid;gap:8px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="wrap back"><a href="notes.html">← Notes</a> · <a href="index.html">Prachi Shah</a></div>
+
+<header class="wrap">
+  <div class="eyebrow">Notes · nanoelectronics</div>
+  <h1>Carbon nanotube bands from first principles</h1>
+  <p class="lede">Whether a nanotube is a metal or a semiconductor, its band gap, and its best possible conductance all follow from three inputs. Pick a tube in the bar below and every figure on this page recomputes from them.</p>
+  <div class="inputs">
+    <div class="input"><b>a<sub>cc</sub> = 1.42 Å</b><span>C–C bond length in graphene (measured)</span></div>
+    <div class="input"><b>t = 2.7 eV</b><span>hopping energy between neighbouring p<sub>z</sub> orbitals (fitted)</span></div>
+    <div class="input"><b>k · C<sub>h</sub> = 2πq</b><span>the wavefunction must fit around the tube</span></div>
+  </div>
+</header>
+
+<div class="bar" role="region" aria-label="Tube selector">
+  <div class="wrap">
+    <label>Tube</label>
+    <div class="chips" id="presets">
+      <button class="chip" data-n="5" data-m="4">(5,4)</button>
+      <button class="chip" data-n="6" data-m="3">(6,3)</button>
+      <button class="chip" data-n="9" data-m="0">(9,0)</button>
+      <button class="chip" data-n="5" data-m="5">(5,5)</button>
+    </div>
+    <div class="nm"><label for="nIn">n</label><input id="nIn" type="number" min="1" max="10" value="5"><label for="mIn">m</label><input id="mIn" type="number" min="0" max="10" value="4"></div>
+    <div class="readout" id="readout"></div>
+  </div>
+</div>
+
+<main class="wrap">
+
+<section id="s1">
+  <div class="step">Step 1 · geometry</div>
+  <h2>A nanotube is a rolled-up strip of graphene</h2>
+  <p>Graphene's honeycomb has two atoms per unit cell, called A and B. Every bond joins an A to a B. The lattice repeats along two vectors a<sub>1</sub> and a<sub>2</sub> at 60° to each other, each of length a = √3·a<sub>cc</sub> = 2.46 Å.</p>
+  <p>Pick a lattice vector C<sub>h</sub> = n a<sub>1</sub> + m a<sub>2</sub> and roll the sheet so its head lands on its tail. That vector becomes the circumference. The shortest lattice vector perpendicular to it, T, is the tube's repeat length along the axis. The shaded rectangle is one unit cell of the tube.</p>
+  <figure>
+    <svg id="lattice" role="img" aria-label="Graphene lattice with chiral vector and tube unit cell"></svg>
+    <div class="legend"><span><i class="sw" style="background:var(--ink)"></i>A atom</span><span><i class="sw" style="border:1.5px solid var(--ink)"></i>B atom</span><span><i class="sw" style="background:var(--semi)"></i>C<sub>h</sub> (circumference)</span><span><i class="sw" style="background:var(--muted)"></i>T (tube axis)</span></div>
+  </figure>
+  <div class="eq">|C<sub>h</sub>|² = n²a² + m²a² + 2nm·a²cos60° = a²(n² + nm + m²) <span class="c">→</span> d = |C<sub>h</sub>|/π = a√(n² + nm + m²)/π</div>
+  <div class="stat" id="s1stat"></div>
+</section>
+
+<section id="s2">
+  <div class="step">Step 2 · graphene's bands</div>
+  <h2>Tight binding gives a cone at the K points</h2>
+  <p>Put one p<sub>z</sub> orbital on each carbon and let an electron hop to each of its three neighbours with energy −t. Because A only couples to B, the Bloch Hamiltonian is a 2×2 matrix with zeros on the diagonal:</p>
+  <div class="eq">H(k) = [[0, −t f(k)], [−t f*(k), 0]] &nbsp;<span class="c">→</span>&nbsp; E(k) = ±t |f(k)|, &nbsp; f(k) = 1 + e<sup>−ik·a₁</sup> + e<sup>−ik·a₂</sup></div>
+  <p>f is a sum of three unit phasors, one per neighbour. They cancel when the phases are 0, 2π/3 and −2π/3, which happens at the six corners of the Brillouin zone, the K and K′ points. There the two bands touch. Close to K, |f| grows linearly with distance q, so the bands form a cone.</p>
+  <div class="fig2">
+    <figure>
+      <canvas id="bz" aria-label="Map of graphene band energy over the Brillouin zone"></canvas>
+      <figcaption>Upper band energy t|f(k)| across k-space. Dark means low energy. The bands touch at the six corners: K (filled) and K′ (open).</figcaption>
+    </figure>
+    <figure>
+      <canvas id="path" aria-label="Graphene bands along Gamma, K, M, Gamma"></canvas>
+      <figcaption>Both bands along Γ → K → M → Γ. The bands are ±t|f|, mirror images about E = 0. At K they meet in a straight-sided V, the cone.</figcaption>
+    </figure>
+  </div>
+  <div class="why">
+    <p><b>Where ħv<sub>F</sub> comes from.</b> Expand f around K: |f| ≈ (√3a/2)|q|. So E = ±t(√3a/2)|q| = ±ħv<sub>F</sub>|q|, giving ħv<sub>F</sub> = (√3/2)a·t = (3/2)a<sub>cc</sub>·t = <span class="mono">5.75 eV·Å</span>, or v<sub>F</sub> ≈ 8.7 × 10⁵ m/s.</p>
+    <p><b>Why the bands are symmetric.</b> The zero diagonal is the sublattice symmetry. Every state at +E has a partner at −E. Step 8 shows what breaks it.</p>
+  </div>
+</section>
+
+<section id="s3">
+  <div class="step">Step 3 · rolling quantizes k</div>
+  <h2>Only lines in k-space survive, and the question is whether one hits K</h2>
+  <p>Around the circumference the wavefunction e<sup>ik·r</sup> has to come back to itself, so k·C<sub>h</sub> = 2πq. The allowed states lie on parallel lines perpendicular to C<sub>h</sub>, spaced 2π/|C<sub>h</sub>| = 2/d apart. Along each line, k is still continuous, because the tube is long.</p>
+  <div class="fig2">
+    <figure>
+      <canvas id="cut" aria-label="Allowed cutting lines over the graphene band map"></canvas>
+      <figcaption>Allowed lines for the selected tube over the band map from step 2.</figcaption>
+    </figure>
+    <figure>
+      <canvas id="zoom" aria-label="Zoom near one K point"></canvas>
+      <figcaption id="zoomcap">Zoom on one K point. The red segment is Δk, the distance from K to the nearest allowed line.</figcaption>
+    </figure>
+  </div>
+  <div class="eq">K · C<sub>h</sub> = n(2π/3) + m(−2π/3) = 2π (n − m)/3</div>
+  <div class="why">
+    <p><b>The mod-3 rule.</b> A line passes through K exactly when K·C<sub>h</sub> is a whole multiple of 2π, that is, when n − m is divisible by 3. Then the cone's tip is an allowed state, and the tube is a metal.</p>
+    <p><b>The gap.</b> Otherwise (n − m)/3 has a fractional part of 1/3 or 2/3, so the nearest line misses K by a third of the spacing: Δk = (1/3)(2/d) = 2/(3d). The lowest state on that line sits on the cone at height ħv<sub>F</sub>Δk, above and below zero:</p>
+  </div>
+  <div class="eq">E<sub>g</sub> = 2ħv<sub>F</sub>Δk = 2 · (3a<sub>cc</sub>t/2) · (2/3d) = 2a<sub>cc</sub>t/d = (0.767 eV·nm)/d</div>
+  <div class="stat" id="s3stat"></div>
+</section>
+
+<section id="s4">
+  <div class="step">Step 4 · the tube's own bands</div>
+  <h2>Each line is a 1D band, and 1D bands give spiky DOS</h2>
+  <p>Read the energy along every allowed line and you have the tube's band structure: one 1D subband per line. The exact gap comes from the lowest point of the lowest line. It differs slightly from the formula because the cone is only round close to K, and in a tube this thin Δk is not that small.</p>
+  <figure>
+    <canvas id="bands" aria-label="Nanotube band structure and density of states"></canvas>
+    <figcaption>Left: subbands E(κ) across the 1D Brillouin zone, −π/T to π/T. Right: density of states per atom. Every band edge gives a spike.</figcaption>
+  </figure>
+  <div class="why">
+    <p><b>Why the spikes.</b> Near the bottom of a 1D band, E ≈ E₀ + ħ²κ²/2m*. In one dimension the number of states per energy goes as dκ/dE ∝ 1/√(E − E₀), which diverges at every band edge. These are the van Hove singularities.</p>
+  </div>
+  <div class="stat" id="s4stat"></div>
+</section>
+
+<section id="s5">
+  <div class="step">Step 5 · conductance</div>
+  <h2>Count the channels, and you have the best possible conductance</h2>
+  <p>In the Landauer picture, conductance is the number of channels at the Fermi energy times how well each transmits, G = (2e²/h)·ΣT. In a perfect tube every band crossing energy E is one channel with T = 1. Count them and you get a staircase M(E).</p>
+  <figure>
+    <canvas id="modes" aria-label="Number of conducting channels versus energy"></canvas>
+    <figcaption>Channels M(E) of a perfect tube. This is the upper limit any transport calculation on the tube has to stay under.</figcaption>
+  </figure>
+  <div class="why">
+    <p><b>Why a metallic tube has exactly 2.</b> Both K and K′ sit on allowed lines, and each gives one band crossing E<sub>F</sub>. So M(E<sub>F</sub>) = 2.</p>
+    <p><b>Where 2e²/h comes from.</b> In 1D, a channel's current is (velocity) × (states per unit energy per length). The velocity and the 1D density of states cancel exactly, leaving e/h per unit energy per spin. Times 2 for spin gives G₀ = 2e²/h = <span class="mono">77.5 µS</span>.</p>
+    <p><b>Why 6.5 kΩ even without scattering.</b> Two perfect channels give G = 2G₀, so R = h/4e² = <span class="mono">6.45 kΩ</span>. This resistance sits at the contacts, where current from a metal with many modes is squeezed into two. No contact can beat it.</p>
+  </div>
+  <div class="stat" id="s5stat"></div>
+</section>
+
+<section id="s6">
+  <div class="step">Step 6 · a metal–semiconductor junction</div>
+  <h2>Why the barrier is E<sub>g</sub>/2</h2>
+  <p>The tight-binding Hamiltonian has no on-site energies, so every tube's bands are centred on E = 0. Joined together, the metal's Fermi level sits exactly at mid-gap of the semiconductor. An electron from the metal has to reach the conduction-band edge at +E<sub>g</sub>/2, and a hole the valence-band edge at −E<sub>g</sub>/2. Between them, T(E) = 0.</p>
+  <figure>
+    <svg id="align" role="img" aria-label="Band alignment of metallic and semiconducting tube"></svg>
+    <figcaption>Band alignment across a (6,3) | (5,4) junction, using the (5,4) gap computed in step 4. Inside the gap no electron can get through.</figcaption>
+  </figure>
+  <div class="why">
+    <p><b>Not a real Schottky barrier.</b> A real contact sets the barrier through work-function differences, charge transfer and band bending, which need a self-consistent electrostatic potential. This model has none, so its barrier is pure band alignment.</p>
+  </div>
+</section>
+
+<section id="s7">
+  <div class="step">Step 7 · joining two tubes</div>
+  <h2>Pentagons and heptagons, as angles and as a lattice offset</h2>
+  <p>In a flat sheet, the angles around each hexagon add to 6 × 60° = 360°. Build a ring with five sides and one 60° wedge is missing, so the sheet curls into a cone. Seven sides add an extra wedge, so it buckles into a saddle.</p>
+  <figure>
+    <svg id="wedges" role="img" aria-label="Hexagon, pentagon and heptagon angle sums"></svg>
+    <figcaption>Gauss–Bonnet: the total curvature of a surface equals the sum of these missing angles. A closed sphere needs 4π = 720° = 12 pentagons, which is C₆₀. A pentagon plus a heptagon adds to zero, so the tube neither closes nor flares.</figcaption>
+  </figure>
+  <p>A 5–7 pair still does something: it is an edge dislocation. Walk a loop of lattice steps around it and you end up one lattice vector short. That offset is the Burgers vector b. A loop around the whole tube is the circumference, so all the defects' Burgers vectors must add up to the change in chiral vector.</p>
+  <div class="ctl" id="junctionCtl">
+    <span>Junction</span>
+    <button class="chip" data-j="0" aria-pressed="true">(5,4) → (6,3)</button>
+    <button class="chip" data-j="1" aria-pressed="false">(9,0) → (5,5)</button>
+  </div>
+  <figure>
+    <svg id="burgers" role="img" aria-label="Chiral vectors of both tubes and their difference"></svg>
+    <figcaption id="burgcap"></figcaption>
+  </figure>
+  <div class="eq">Σ b = C<sub>h,2</sub> − C<sub>h,1</sub> = Δn·a<sub>1</sub> + Δm·a<sub>2</sub></div>
+  <div class="why">
+    <p><b>Straight or kinked.</b> Topology fixes only the total Burgers vector. Where the defects sit around the circumference decides the geometry: an unbalanced arrangement tilts the axis and kinks the tube, and spreading them around keeps it straight.</p>
+  </div>
+</section>
+
+<section id="s8">
+  <div class="step">Step 8 · odd rings</div>
+  <h2>Why pentagons make T(E) ≠ T(−E)</h2>
+  <p>Take N atoms in a ring with hopping −t. The energies are E<sub>j</sub> = −2t cos(2πj/N). Try colouring the atoms alternately A and B. With an even ring every bond joins A to B, and the energies come in ± pairs. With an odd ring one bond has to join two of the same colour, and the pairing breaks.</p>
+  <div class="ctl"><label for="ringN">Ring size N = <b id="ringNval">5</b></label><input id="ringN" type="range" min="3" max="10" value="5"></div>
+  <figure>
+    <svg id="ring" role="img" aria-label="Ring of atoms and its energy levels"></svg>
+    <figcaption id="ringcap"></figcaption>
+  </figure>
+  <div class="why">
+    <p><b>What this means at a junction.</b> Graphene's ± symmetry comes from being bipartite. Pentagons and heptagons are odd rings, so the seam breaks it. Electrons and holes then scatter differently, and the transmission is no longer symmetric about E<sub>F</sub>.</p>
+    <p><b>Seam states.</b> A state at an energy inside the semiconductor's gap has no propagating wave on that side, only one that decays exponentially. If such a state lives on the defects, it is trapped there: a molecular-scale quantum dot.</p>
+  </div>
+</section>
+
+<section id="s9">
+  <div class="step">Cheat sheet</div>
+  <h2>Every number on this page, and where it comes from</h2>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Quantity</th><th>Value</th><th>Where it comes from</th></tr></thead>
+      <tbody id="ledger"></tbody>
+    </table>
+  </div>
+</section>
+
+<footer>
+  <p>Sources for the derivations: Saito, Dresselhaus &amp; Dresselhaus, <i>Physical Properties of Carbon Nanotubes</i> (1998), ch. 2–4; Datta, <i>Quantum Transport: Atom to Transistor</i> (2005), ch. 1 and 9; Chico et al., Phys. Rev. Lett. 76, 971 (1996).</p>
+  <p>All figures are computed in your browser with a nearest-neighbour tight-binding model (t = 2.7 eV), the same model nanoHUB's CNT tools use.</p>
+  <p>Drafted with Claude from my own course notes, then checked by me. If you spot an error, <a href="mailto:shahprachi.sap@gmail.com?subject=Nanotube%20notes">email me</a>. <a href="notes.html">More notes →</a></p>
+</footer>
+</main>
+
+<script>
+(function(){
+const ACC=1.42, A=Math.sqrt(3)*ACC, TH=2.7, S3=Math.sqrt(3), PI=Math.PI;
+const a1=[A*S3/2, A/2], a2=[A*S3/2, -A/2];
+const b1=[2*PI/A/S3, 2*PI/A], b2=[2*PI/A/S3, -2*PI/A];
+const KR=4*PI/(3*A);
+function absf(kx,ky){const p1=kx*a1[0]+ky*a1[1],p2=kx*a2[0]+ky*a2[1];return Math.sqrt(Math.max(0,3+2*Math.cos(p1)+2*Math.cos(p2)+2*Math.cos(p1-p2)));}
+const gcd=(x,y)=>y?gcd(y,x%y):Math.abs(x);
+const cache={};
+function tube(n,m){
+  const key=n+','+m; if(cache[key]) return cache[key];
+  const L2=n*n+n*m+m*m, C=A*Math.sqrt(L2), d=C/PI, dR=gcd(2*m+n,2*n+m);
+  const t1=(2*m+n)/dR, t2=-(2*n+m)/dR;
+  const Ch=[n*a1[0]+m*a2[0], n*a1[1]+m*a2[1]];
+  const Tv=[t1*a1[0]+t2*a2[0], t1*a1[1]+t2*a2[1]], Tl=Math.hypot(Tv[0],Tv[1]), N=2*L2/dR;
+  const K1=[(-t2*b1[0]+t1*b2[0])/N,(-t2*b1[1]+t1*b2[1])/N];
+  const K2=[(m*b1[0]-n*b2[0])/N,(m*b1[1]-n*b2[1])/N], K2l=Math.hypot(K2[0],K2[1]), u=[K2[0]/K2l,K2[1]/K2l];
+  const nk=Math.max(240,Math.ceil(2*PI/Tl/0.0004));
+  const bands=[]; let mn=1e9;
+  for(let mu=0;mu<N;mu++){const arr=new Float32Array(nk);
+    for(let j=0;j<nk;j++){const kk=-PI/Tl+j*2*PI/Tl/nk;const f=TH*absf(mu*K1[0]+kk*u[0],mu*K1[1]+kk*u[1]);arr[j]=f;if(f<mn)mn=f;}
+    bands.push(arr);}
+  const metal=((n-m)%3+3)%3===0;
+  const r={n,m,L2,C,d,dR,t1,t2,Ch,Tv,Tl,N,nk,bands,metal,Eg:metal?0:2*mn,Egf:metal?0:2*ACC*TH/d,dk:metal?0:2/(3*d)};
+  cache[key]=r; return r;
+}
+function col(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+function fit(cv,aspect){const w=cv.clientWidth||cv.parentElement.clientWidth;const dpr=Math.min(2,window.devicePixelRatio||1);
+  const h=Math.round(w*aspect);cv.style.height=h+'px';cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);return {ctx,w,h};}
+const fmt=(x,p=2)=>Number(x).toFixed(p);
+
+let state={n:5,m:4,j:0,ring:5};
+
+/* ---------- lattice SVG (steps 1 and 7) ---------- */
+function latticeSVG(svg,vectors,cell){
+  const pts=[[0,0]];vectors.forEach(v=>pts.push(v.v));
+  if(cell){pts.push(cell[0],cell[1],[cell[0][0]+cell[1][0],cell[0][1]+cell[1][1]]);}
+  let x0=Math.min(...pts.map(p=>p[0]))-3, x1=Math.max(...pts.map(p=>p[0]))+3, y0=Math.min(...pts.map(p=>p[1]))-3, y1=Math.max(...pts.map(p=>p[1]))+3;
+  const minW=26; if(x1-x0<minW){const c=(x0+x1)/2;x0=c-minW/2;x1=c+minW/2;} if(y1-y0<12){const c=(y0+y1)/2;y0=c-6;y1=c+6;}
+  const W=x1-x0,H=y1-y0;
+  svg.setAttribute('viewBox',`${x0} ${-y1} ${W} ${H}`);
+  const det=a1[0]*a2[1]-a1[1]*a2[0];
+  const toIJ=(x,y)=>[(x*a2[1]-y*a2[0])/det,(a1[0]*y-a1[1]*x)/det];
+  const cs=[[x0,y0],[x0,y1],[x1,y0],[x1,y1]].map(p=>toIJ(...p));
+  const i0=Math.floor(Math.min(...cs.map(c=>c[0])))-1,i1=Math.ceil(Math.max(...cs.map(c=>c[0])))+1,j0=Math.floor(Math.min(...cs.map(c=>c[1])))-1,j1=Math.ceil(Math.max(...cs.map(c=>c[1])))+1;
+  const sc=Math.max(W,H)/40; const r=0.3*Math.min(1.4,Math.max(0.6,sc));
+  const d1=[ACC,0],d2=[ACC-a1[0],-a1[1]],d3=[ACC-a2[0],-a2[1]];
+  let bonds='',atomsA='',atomsB='';
+  const inb=(x,y)=>x>x0-1&&x<x1+1&&y>y0-1&&y<y1+1;
+  for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){
+    const ax=i*a1[0]+j*a2[0], ay=i*a1[1]+j*a2[1];
+    if(!inb(ax,ay)&&!inb(ax+ACC,ay)) continue;
+    for(const dd of [d1,d2,d3]){bonds+=`M${ax.toFixed(3)} ${(-ay).toFixed(3)}L${(ax+dd[0]).toFixed(3)} ${(-(ay+dd[1])).toFixed(3)}`;}
+    if(inb(ax,ay)) atomsA+=`<circle cx="${ax.toFixed(3)}" cy="${(-ay).toFixed(3)}" r="${r}"/>`;
+    if(inb(ax+ACC,ay)) atomsB+=`<circle cx="${(ax+ACC).toFixed(3)}" cy="${(-ay).toFixed(3)}" r="${r}"/>`;
+  }
+  const sw=0.09*Math.max(1,sc*0.9);
+  let out=`<rect x="${x0}" y="${-y1}" width="${W}" height="${H}" fill="var(--surface)"/>`;
+  if(cell){const c=cell, p=[[0,0],c[0],[c[0][0]+c[1][0],c[0][1]+c[1][1]],c[1]];
+    out+=`<polygon points="${p.map(q=>q[0]+','+(-q[1])).join(' ')}" fill="var(--semi)" fill-opacity="0.10" stroke="var(--semi)" stroke-opacity="0.5" stroke-width="${sw}" stroke-dasharray="${sw*4} ${sw*3}"/>`;}
+  out+=`<path d="${bonds}" stroke="var(--muted)" stroke-opacity="0.55" stroke-width="${sw}" fill="none"/>`;
+  out+=`<g fill="var(--ink)">${atomsA}</g><g fill="var(--surface)" stroke="var(--ink)" stroke-width="${sw}">${atomsB}</g>`;
+  const ah=0.9*Math.max(1,sc*0.8);
+  vectors.forEach(v=>{const [sx,sy]=v.from||[0,0];
+    const fx=sx, fy=sy, tx=v.v[0], ty=v.v[1];
+    const L=Math.hypot(tx-fx,ty-fy)||1, ux=(tx-fx)/L, uy=(ty-fy)/L;
+    const bx=tx-ux*ah, by=ty-uy*ah;
+    const w=v.w||0.22*Math.max(1,sc*0.8);
+    out+=`<line x1="${fx}" y1="${-fy}" x2="${bx}" y2="${-by}" stroke="${v.c}" stroke-width="${w}" stroke-linecap="round"/>`;
+    out+=`<polygon points="${tx},${-ty} ${bx-uy*ah*0.5},${-(by+ux*ah*0.5)} ${bx+uy*ah*0.5},${-(by-ux*ah*0.5)}" fill="${v.c}"/>`;
+    if(v.label){const lp=v.lp||0.5, sd=(v.side||1)*1.2*Math.max(1,sc*0.7);const lx=fx+(tx-fx)*lp+(-uy)*sd, ly=fy+(ty-fy)*lp+ux*sd;
+      out+=`<text x="${lx}" y="${-ly}" font-family="JetBrains Mono, monospace" font-size="${1.15*Math.max(1,sc*0.75)}" fill="${v.c}" text-anchor="middle" dominant-baseline="middle" paint-order="stroke" stroke="var(--surface)" stroke-width="${0.35*Math.max(1,sc*0.75)}">${v.label}</text>`;}
+  });
+  svg.innerHTML=out;
+}
+
+function drawS1(){
+  const t=tube(state.n,state.m);
+  latticeSVG(document.getElementById('lattice'),[
+    {v:a1,c:'var(--ink)',label:'a₁',w:0.16,side:1},{v:a2,c:'var(--ink)',label:'a₂',w:0.16,side:-1},
+    {v:t.Ch,c:'var(--semi)',label:`Cₕ = ${t.n}a₁ + ${t.m}a₂`},
+    {v:t.Tv,c:'var(--muted)',label:'T',side:-1,lp:0.6}],[t.Ch,t.Tv]);
+  document.getElementById('s1stat').innerHTML=
+    `<span>|Cₕ| = 2.46 × √${t.L2} = <b>${fmt(t.C)} Å</b></span><span>d = <b>${fmt(t.d)} Å</b></span><span>|T| = <b>${fmt(t.Tl)} Å</b></span><span>atoms per unit cell = 2N = <b>${2*t.N}</b></span>`;
+}
+
+/* ---------- band-energy heatmap ---------- */
+let heatCache=null;
+function heatColor(e){
+  const s=Math.min(1,e/8.1), g=Math.pow(s,0.6);
+  const c0=[22,30,20],c1=[70,104,74],c2=[236,239,229];
+  let r,gg,b; if(g<0.5){const q=g/0.5;r=c0[0]+(c1[0]-c0[0])*q;gg=c0[1]+(c1[1]-c0[1])*q;b=c0[2]+(c1[2]-c0[2])*q;}
+  else{const q=(g-0.5)/0.5;r=c1[0]+(c2[0]-c1[0])*q;gg=c1[1]+(c2[1]-c1[1])*q;b=c1[2]+(c2[2]-c1[2])*q;}
+  return [r,gg,b];
+}
+function heatImage(px,kx0,kx1,ky0,ky1){
+  const off=document.createElement('canvas');off.width=px;off.height=px;const c=off.getContext('2d');const img=c.createImageData(px,px);
+  for(let y=0;y<px;y++){const ky=ky1-(y+0.5)/px*(ky1-ky0);for(let x=0;x<px;x++){const kx=kx0+(x+0.5)/px*(kx1-kx0);
+    const [r,g,b]=heatColor(TH*absf(kx,ky));const i=(y*px+x)*4;img.data[i]=r;img.data[i+1]=g;img.data[i+2]=b;img.data[i+3]=255;}}
+  c.putImageData(img,0,0);return off;
+}
+const KV=[0,1,2,3,4,5].map(i=>{const th=(30+60*i)*PI/180;return {x:KR*Math.cos(th),y:KR*Math.sin(th),K:(i%2===1)};});
+const R0=2.75;
+function drawMap(id,withLines){
+  const cv=document.getElementById(id);const {ctx,w,h}=fit(cv,1);
+  if(!heatCache) heatCache=heatImage(420,-R0,R0,-R0,R0);
+  ctx.imageSmoothingEnabled=true;ctx.drawImage(heatCache,0,0,w,h);
+  const X=k=>(k+R0)/(2*R0)*w, Y=k=>(R0-k)/(2*R0)*h;
+  ctx.strokeStyle='rgba(255,255,255,0.55)';ctx.lineWidth=1;ctx.setLineDash([4,4]);ctx.beginPath();
+  KV.forEach((p,i)=>{i?ctx.lineTo(X(p.x),Y(p.y)):ctx.moveTo(X(p.x),Y(p.y));});ctx.closePath();ctx.stroke();ctx.setLineDash([]);
+  if(withLines){
+    const t=tube(state.n,state.m);const ux=t.Ch[0]/t.C,uy=t.Ch[1]/t.C,sp=2*PI/t.C;const qmax=Math.ceil(R0*1.5/sp);
+    ctx.strokeStyle=t.metal?'#f0b07a':'#a9d0ec';ctx.lineWidth=1.3;
+    for(let q=-qmax;q<=qmax;q++){const px=ux*sp*q,py=uy*sp*q;ctx.beginPath();ctx.moveTo(X(px-uy*8),Y(py+ux*8));ctx.lineTo(X(px+uy*8),Y(py-ux*8));ctx.stroke();}
+  }
+  KV.forEach(p=>{ctx.beginPath();ctx.arc(X(p.x),Y(p.y),5,0,2*PI);ctx.fillStyle=p.K?'#ffffff':'rgba(0,0,0,0)';ctx.fill();ctx.strokeStyle='#ffffff';ctx.lineWidth=2;ctx.stroke();});
+  ctx.font='500 12px JetBrains Mono, monospace';ctx.fillStyle='#ffffff';
+  ctx.fillText('K',X(KV[1].x)+8,Y(KV[1].y)+4);ctx.fillText("K′",X(KV[0].x)+8,Y(KV[0].y)-6);ctx.fillText('Γ',X(0)+6,Y(0)-6);
+  ctx.beginPath();ctx.arc(X(0),Y(0),3,0,2*PI);ctx.fill();
+}
+function drawZoom(){
+  const cv=document.getElementById('zoom');const {ctx,w,h}=fit(cv,1);const t=tube(state.n,state.m);
+  const Kx=0,Ky=KR,Z=0.42;
+  const img=heatImage(260,Kx-Z,Kx+Z,Ky-Z,Ky+Z);ctx.drawImage(img,0,0,w,h);
+  const X=k=>(k-(Kx-Z))/(2*Z)*w, Y=k=>((Ky+Z)-k)/(2*Z)*h;
+  const ux=t.Ch[0]/t.C,uy=t.Ch[1]/t.C,sp=2*PI/t.C;
+  const kc=(Kx*ux+Ky*uy);const qs=Math.round(kc/sp);
+  for(let q=qs-4;q<=qs+4;q++){const px=ux*sp*q,py=uy*sp*q;ctx.strokeStyle=t.metal?'#f0b07a':'#a9d0ec';ctx.lineWidth=q===qs?2.4:1.3;
+    ctx.beginPath();ctx.moveTo(X(px-uy*3),Y(py+ux*3));ctx.lineTo(X(px+uy*3),Y(py-ux*3));ctx.stroke();}
+  const off=kc-qs*sp; const fx=Kx-ux*off, fy=Ky-uy*off;
+  if(Math.abs(off)>1e-6){ctx.strokeStyle='#ff6a60';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(X(Kx),Y(Ky));ctx.lineTo(X(fx),Y(fy));ctx.stroke();}
+  ctx.beginPath();ctx.arc(X(Kx),Y(Ky),6,0,2*PI);ctx.fillStyle='#ffffff';ctx.fill();
+  ctx.font='500 13px JetBrains Mono, monospace';ctx.fillStyle='#ffffff';ctx.fillText('K',X(Kx)+9,Y(Ky)-9);
+  ctx.fillText(`spacing 2/d = ${fmt(2/t.d,3)} Å⁻¹`,10,h-12);
+  document.getElementById('zoomcap').textContent=t.metal?
+    `(${t.n},${t.m}): n − m = ${t.n-t.m}, divisible by 3, so a line runs straight through K. Δk = 0, no gap: metal.`:
+    `(${t.n},${t.m}): n − m = ${t.n-t.m}, not divisible by 3, so the nearest line misses K by Δk = 2/(3d) = ${fmt(t.dk,3)} Å⁻¹ (red).`;
+}
+function drawS3(){drawMap('cut',true);drawZoom();const t=tube(state.n,state.m);
+  document.getElementById('s3stat').innerHTML=t.metal?
+   `<span>(n − m) mod 3 = <b>0</b></span><span>Δk = <b>0</b></span><span>E<sub>g</sub> = <b>0</b> → metal</span>`:
+   `<span>(n − m) mod 3 = <b>${((t.n-t.m)%3+3)%3}</b></span><span>Δk = 2/(3 × ${fmt(t.d)} Å) = <b>${fmt(t.dk,4)} Å⁻¹</b></span><span>E<sub>g</sub> = 2 × 5.75 × ${fmt(t.dk,4)} = <b>${fmt(t.Egf)} eV</b></span>`;
+}
+
+/* ---------- step 2: bands along a path ---------- */
+function axes(ctx,L,Tp,W,H,ymin,ymax,yt,ylab){
+  ctx.strokeStyle=col('--line');ctx.lineWidth=1;ctx.fillStyle=col('--muted');ctx.font='11px JetBrains Mono, monospace';ctx.textAlign='right';ctx.textBaseline='middle';
+  const Y=e=>Tp+(ymax-e)/(ymax-ymin)*H;
+  yt.forEach(e=>{ctx.beginPath();ctx.moveTo(L,Y(e));ctx.lineTo(L+W,Y(e));ctx.stroke();ctx.fillText(e,L-6,Y(e));});
+  if(ylab){ctx.save();ctx.translate(12,Tp+H/2);ctx.rotate(-PI/2);ctx.textAlign='center';ctx.fillText(ylab,0,0);ctx.restore();}
+  return Y;
+}
+function drawPath(){
+  const cv=document.getElementById('path');const {ctx,w,h}=fit(cv,1);
+  const G=[0,0],K=[0,KR],K2=[KR*Math.cos(PI/6),KR*Math.sin(PI/6)],M=[(K[0]+K2[0])/2,(K[1]+K2[1])/2];
+  const segs=[[G,K],[K,M],[M,G]];const lens=segs.map(s=>Math.hypot(s[1][0]-s[0][0],s[1][1]-s[0][1]));const tot=lens.reduce((a,b)=>a+b);
+  const L=42,Tp=12,W=w-L-12,H=h-Tp-30;const Y=axes(ctx,L,Tp,W,H,-9,9,[-8,-4,0,4,8],'E (eV)');
+  ctx.lineWidth=2;
+  [1,-1].forEach(sg=>{ctx.strokeStyle=sg>0?col('--metal'):col('--semi');ctx.beginPath();let acc=0,first=true;
+    segs.forEach((s,i)=>{for(let j=0;j<=80;j++){const f=j/80;const kx=s[0][0]+(s[1][0]-s[0][0])*f,ky=s[0][1]+(s[1][1]-s[0][1])*f;
+      const x=L+(acc+lens[i]*f)/tot*W,y=Y(sg*TH*absf(kx,ky));first?ctx.moveTo(x,y):ctx.lineTo(x,y);first=false;}acc+=lens[i];});ctx.stroke();});
+  ctx.fillStyle=col('--ink');ctx.textAlign='center';ctx.textBaseline='top';ctx.font='12px JetBrains Mono, monospace';
+  let acc=0;['Γ','K','M','Γ'].forEach((lab,i)=>{const x=L+acc/tot*W;ctx.strokeStyle=col('--line');ctx.beginPath();ctx.moveTo(x,Tp);ctx.lineTo(x,Tp+H);ctx.stroke();ctx.fillText(lab,x,Tp+H+8);if(i<3)acc+=lens[i];});
+  ctx.fillStyle=col('--muted');ctx.textAlign='left';ctx.fillText('cone: E = ±ħv_F|q|',L+lens[0]/tot*W+8,Y(0)+6);
+}
+
+/* ---------- step 4: bands + DOS ---------- */
+function drawBands(){
+  const cv=document.getElementById('bands');const {ctx,w,h}=fit(cv,0.62);const t=tube(state.n,state.m);
+  const L=44,Tp=10,H=h-Tp-30,Wt=w-L-10,W1=Wt*0.68,gap=14,W2=Wt-W1-gap;const EM=3;
+  const Y=axes(ctx,L,Tp,W1,H,-EM,EM,[-3,-2,-1,0,1,2,3],'E − E_F (eV)');
+  const cMain=t.metal?col('--metal'):col('--semi');ctx.lineWidth=1.1;ctx.strokeStyle=cMain;
+  const step=Math.max(1,Math.floor(t.nk/400));
+  for(const arr of t.bands){[1,-1].forEach(sg=>{ctx.beginPath();let pen=false;
+    for(let j=0;j<t.nk;j+=step){const e=sg*arr[j];const x=L+j/(t.nk-1)*W1;if(Math.abs(e)>EM+0.3){pen=false;continue;}const y=Y(e);pen?ctx.lineTo(x,y):ctx.moveTo(x,y);pen=true;}ctx.stroke();});}
+  ctx.setLineDash([4,4]);ctx.strokeStyle=col('--muted');ctx.beginPath();ctx.moveTo(L,Y(0));ctx.lineTo(L+W1,Y(0));ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle=col('--muted');ctx.font='11px JetBrains Mono, monospace';ctx.textAlign='center';ctx.textBaseline='top';
+  ['−π/T','0','π/T'].forEach((s,i)=>ctx.fillText(s,L+i/2*W1,Tp+H+8));
+  if(!t.metal){ctx.strokeStyle=col('--defect');ctx.lineWidth=1.5;const x=L+W1*0.08;ctx.beginPath();ctx.moveTo(x,Y(t.Eg/2));ctx.lineTo(x,Y(-t.Eg/2));ctx.stroke();
+    ctx.fillStyle=col('--defect');ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(`E_g = ${fmt(t.Eg)} eV`,x+6,Y(0)-10);}
+  const NB=600,de=2*EM/NB,hist=new Float64Array(NB);
+  for(const arr of t.bands)for(let j=0;j<t.nk;j++){for(const e of [arr[j],-arr[j]]){const b=Math.floor((e+EM)/de);if(b>=0&&b<NB)hist[b]++;}}
+  const sig=3,ker=[];for(let k=-3*sig;k<=3*sig;k++)ker.push(Math.exp(-k*k/(2*sig*sig)));const ks=ker.reduce((a,b)=>a+b);
+  const dos=new Float64Array(NB);for(let i=0;i<NB;i++){let s=0;for(let k=0;k<ker.length;k++){const ii=i+k-3*sig;if(ii>=0&&ii<NB)s+=hist[ii]*ker[k];}dos[i]=s/ks/(2*t.N*t.nk*de);}
+  const dmax=0.25;const x0=L+W1+gap;
+  ctx.strokeStyle=col('--line');ctx.strokeRect(x0,Tp,W2,H);
+  ctx.strokeStyle=cMain;ctx.lineWidth=1.4;ctx.beginPath();for(let i=0;i<NB;i++){const x=x0+Math.min(1,dos[i]/dmax)*W2,y=Y(-EM+(i+0.5)*de);i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();
+  ctx.fillStyle=col('--muted');ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText('DOS (states/eV/atom)',x0+W2/2,Tp+H+8);
+  document.getElementById('s4stat').innerHTML=t.metal?
+    `<span>(${t.n},${t.m}): <b>${t.N}</b> subbands, two of them cross E<sub>F</sub> → metal</span>`:
+    `<span>exact tight-binding gap <b>${fmt(t.Eg,3)} eV</b></span><span>formula 0.767/d <b>${fmt(t.Egf,3)} eV</b></span><span>difference <b>${fmt(Math.abs(t.Eg-t.Egf)*1000,0)} meV</b></span>`;
+}
+
+/* ---------- step 5: channels ---------- */
+function modes(t,EM,NE){const de=2*EM/NE,diff=new Float64Array(NE+1);
+  const add=(lo,hi)=>{let i0=Math.ceil((lo+EM)/de-0.5),i1=Math.floor((hi+EM)/de-0.5);if(i1<0||i0>NE-1)return;i0=Math.max(0,i0);i1=Math.min(NE-1,i1);if(i1>=i0){diff[i0]++;diff[i1+1]--;}};
+  for(const arr of t.bands){for(let j=0;j<t.nk;j++){const e1=arr[j],e2=arr[(j+1)%t.nk];const lo=Math.min(e1,e2),hi=Math.max(e1,e2);add(lo,hi);add(-hi,-lo);}}
+  const R=new Float64Array(NE);let s=0;for(let i=0;i<NE;i++){s+=diff[i];R[i]=s/2;}const M=new Float64Array(NE);for(let i=0;i<NE;i++){const w=[];for(let k=-4;k<=4;k++){const ii=Math.min(NE-1,Math.max(0,i+k));w.push(R[ii]);}w.sort((x,y)=>x-y);M[i]=w[4];}return {M,de};}
+function drawModes(){
+  const cv=document.getElementById('modes');const {ctx,w,h}=fit(cv,0.45);const t=tube(state.n,state.m);
+  const EM=3,NE=600;const {M,de}=modes(t,EM,NE);const mmax=Math.max(4,Math.ceil(Math.max(...M)/2)*2);
+  const L=40,Tp=12,W=w-L-12,H=h-Tp-30;
+  ctx.strokeStyle=col('--line');ctx.fillStyle=col('--muted');ctx.font='11px JetBrains Mono, monospace';ctx.textAlign='right';ctx.textBaseline='middle';
+  const Y=v=>Tp+H-v/mmax*H, X=e=>L+(e+EM)/(2*EM)*W;
+  for(let v=0;v<=mmax;v+=2){ctx.beginPath();ctx.moveTo(L,Y(v));ctx.lineTo(L+W,Y(v));ctx.stroke();ctx.fillText(v,L-6,Y(v));}
+  ctx.textAlign='center';ctx.textBaseline='top';[-3,-2,-1,0,1,2,3].forEach(e=>ctx.fillText(e,X(e),Tp+H+6));
+  const c=t.metal?col('--metal'):col('--semi');ctx.fillStyle=c;ctx.globalAlpha=0.18;ctx.beginPath();ctx.moveTo(X(-EM),Y(0));
+  for(let i=0;i<NE;i++){ctx.lineTo(X(-EM+i*de),Y(M[i]));ctx.lineTo(X(-EM+(i+1)*de),Y(M[i]));}ctx.lineTo(X(EM),Y(0));ctx.closePath();ctx.fill();ctx.globalAlpha=1;
+  ctx.strokeStyle=c;ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<NE;i++){const x0=X(-EM+i*de),x1=X(-EM+(i+1)*de);i?ctx.lineTo(x0,Y(M[i])):ctx.moveTo(x0,Y(M[i]));ctx.lineTo(x1,Y(M[i]));}ctx.stroke();
+  ctx.setLineDash([4,4]);ctx.strokeStyle=col('--muted');ctx.beginPath();ctx.moveTo(X(0),Tp);ctx.lineTo(X(0),Tp+H);ctx.stroke();ctx.setLineDash([]);
+  const m0=M[Math.floor(NE/2)];
+  document.getElementById('s5stat').innerHTML=m0>0?
+   `<span>M(E<sub>F</sub>) = <b>${m0}</b></span><span>G = ${m0} × 77.5 µS = <b>${fmt(m0*77.48,0)} µS</b></span><span>R = 1/G = <b>${fmt(12.906/m0,2)} kΩ</b></span>`:
+   `<span>M(E<sub>F</sub>) = <b>0</b>: no channels in the gap</span><span>first channels open at <b>±${fmt(t.Eg/2)} eV</b></span>`;
+}
+
+/* ---------- step 6: band alignment ---------- */
+function drawAlign(){
+  const svg=document.getElementById('align');const Eg=tube(5,4).Eg;const W=640,H=270;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const Y=e=>135-e*85, mid=W/2, half=Eg/2;
+  let s=`<rect width="${W}" height="${H}" fill="var(--surface)"/>`;
+  s+=`<rect x="40" y="${Y(1.4)}" width="${mid-50}" height="${Y(0)-Y(1.4)}" fill="var(--metal)" fill-opacity="0.12"/>`;
+  s+=`<rect x="40" y="${Y(0)}" width="${mid-50}" height="${Y(-1.4)-Y(0)}" fill="var(--metal)" fill-opacity="0.38"/>`;
+  s+=`<rect x="${mid+10}" y="${Y(1.4)}" width="${W-mid-50}" height="${Y(half)-Y(1.4)}" fill="var(--semi)" fill-opacity="0.18"/>`;
+  s+=`<rect x="${mid+10}" y="${Y(-half)}" width="${W-mid-50}" height="${Y(-1.4)-Y(-half)}" fill="var(--semi)" fill-opacity="0.38"/>`;
+  s+=`<line x1="${mid+10}" y1="${Y(half)}" x2="${W-40}" y2="${Y(half)}" stroke="var(--semi)" stroke-width="2"/><line x1="${mid+10}" y1="${Y(-half)}" x2="${W-40}" y2="${Y(-half)}" stroke="var(--semi)" stroke-width="2"/>`;
+  s+=`<rect x="${mid-6}" y="${Y(1.4)}" width="12" height="${Y(-1.4)-Y(1.4)}" fill="var(--defect)" fill-opacity="0.35"/>`;
+  s+=`<line x1="30" y1="${Y(0)}" x2="${W-30}" y2="${Y(0)}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="6 5"/>`;
+  const bx=W-80;
+  s+=`<line x1="${bx}" y1="${Y(0)}" x2="${bx}" y2="${Y(half)+4}" stroke="var(--defect)" stroke-width="2"/><polygon points="${bx},${Y(half)} ${bx-5},${Y(half)+9} ${bx+5},${Y(half)+9}" fill="var(--defect)"/>`;
+  s+=`<line x1="${bx}" y1="${Y(0)}" x2="${bx}" y2="${Y(-half)-4}" stroke="var(--defect)" stroke-width="2"/><polygon points="${bx},${Y(-half)} ${bx-5},${Y(-half)-9} ${bx+5},${Y(-half)-9}" fill="var(--defect)"/>`;
+  const T=(x,y,t,c,a='start',fw=400)=>`<text x="${x}" y="${y}" fill="${c}" font-family="JetBrains Mono, monospace" font-size="13" text-anchor="${a}" font-weight="${fw}">${t}</text>`;
+  s+=T(bx-8,Y(half/2)+4,`+E<tspan baseline-shift="sub" font-size="10">g</tspan>/2 = ${fmt(half)} eV`,'var(--defect)','end',500);
+  s+=T(bx-8,Y(-half/2)+4,`−E<tspan baseline-shift="sub" font-size="10">g</tspan>/2`,'var(--defect)','end',500);
+  s+=T(48,Y(1.4)+18,'(6,3) metal','var(--metal)','start',500)+T(48,Y(-1.4)-10,'states filled up to E_F','var(--muted)');
+  s+=T(mid+18,Y(1.4)+18,'(5,4) semiconductor','var(--semi)','start',500)+T(mid+18,Y(half)-8,'conduction-band edge','var(--muted)')+T(mid+18,Y(-half)+18,'valence-band edge','var(--muted)');
+  s+=T(36,Y(0)-8,'E_F = 0','var(--ink)','start',500);
+  s+=T(mid,H-8,'5–7 seam','var(--defect)','middle');
+  svg.innerHTML=s;
+}
+
+/* ---------- step 7: wedges and Burgers vector ---------- */
+function drawWedges(){
+  const svg=document.getElementById('wedges');const W=640,H=230;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  let s=`<rect width="${W}" height="${H}" fill="var(--surface)"/>`;
+  const items=[{n:6,label:'hexagon',sum:'6 × 60° = 360°',note:'flat',c:'var(--muted)'},{n:5,label:'pentagon',sum:'5 × 60° = 300°',note:'60° missing → cone (+)',c:'var(--defect)'},{n:7,label:'heptagon',sum:'7 × 60° = 420°',note:'60° extra → saddle (−)',c:'var(--semi)'}];
+  items.forEach((it,k)=>{const cx=110+k*210,cy=90,R=62;
+    for(let i=0;i<6;i++){const a0=(-90+i*60)*PI/180,a1=(-90+(i+1)*60)*PI/180;
+      let fill='var(--soft)',stroke='var(--line)';
+      if(it.n===5&&i===5){fill='none';stroke='var(--defect)';}
+      s+=`<path d="M${cx} ${cy}L${cx+R*Math.cos(a0)} ${cy+R*Math.sin(a0)}A${R} ${R} 0 0 1 ${cx+R*Math.cos(a1)} ${cy+R*Math.sin(a1)}Z" fill="${fill}" stroke="${stroke}" stroke-width="1.2" ${it.n===5&&i===5?'stroke-dasharray="4 4"':''}/>`;}
+    if(it.n===7){const a0=(-90-60)*PI/180,a1=(-90)*PI/180,R2=R*0.92;
+      s+=`<path d="M${cx} ${cy}L${cx+R2*Math.cos(a0)} ${cy+R2*Math.sin(a0)}A${R2} ${R2} 0 0 1 ${cx+R2*Math.cos(a1)} ${cy+R2*Math.sin(a1)}Z" fill="var(--semi)" fill-opacity="0.35" stroke="var(--semi)" stroke-width="1.5"/>`;}
+    const pr=26;let pts=[];for(let i=0;i<it.n;i++){const a=(-90+i*360/it.n)*PI/180;pts.push((cx+pr*Math.cos(a)).toFixed(1)+','+(cy+pr*Math.sin(a)).toFixed(1));}
+    s+=`<polygon points="${pts.join(' ')}" fill="var(--surface)" stroke="${it.c}" stroke-width="2.2"/>`;
+    s+=`<text x="${cx}" y="${cy+R+24}" text-anchor="middle" font-family="Fraunces, serif" font-size="15" font-weight="600" fill="var(--ink)">${it.label}</text>`;
+    s+=`<text x="${cx}" y="${cy+R+42}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="var(--muted)">${it.sum}</text>`;
+    s+=`<text x="${cx}" y="${cy+R+58}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="${it.c}">${it.note}</text>`;
+  });
+  svg.innerHTML=s;
+}
+const JUNC=[[[5,4],[6,3]],[[9,0],[5,5]]];
+function drawBurgers(){
+  const [[n1,m1],[n2,m2]]=JUNC[state.j];const t1=tube(n1,m1),t2=tube(n2,m2);
+  const c1=t1.metal?'var(--metal)':'var(--semi)',c2=t2.metal?'var(--metal)':'var(--semi)';
+  const svg=document.getElementById('burgers');
+  latticeSVG(svg,[{v:t1.Ch,c:c1,label:`(${n1},${m1})`,side:-1,lp:0.45},{v:t2.Ch,c:c2,label:`(${n2},${m2})`,side:1,lp:0.45},{v:t2.Ch,from:t1.Ch,c:'var(--defect)',label:'Σb'}],null);
+  const dn=n2-n1,dm=m2-m1,len=Math.sqrt(dn*dn+dn*dm+dm*dm);
+  document.getElementById('burgcap').innerHTML=`Chiral vectors of (${n1},${m1}), |Cₕ| = ${fmt(t1.C)} Å, and (${n2},${m2}), |Cₕ| = ${fmt(t2.C)} Å. Red is the difference: Δ(n,m) = (${dn},${dm}), length ${len===1?'exactly one lattice constant, a = 2.46 Å':`√${dn*dn+dn*dm+dm*dm} a = ${fmt(len*A,1)} Å, more than one 5–7 pair can supply`}.`;
+}
+
+/* ---------- step 8: odd rings ---------- */
+function drawRing(){
+  const N=state.ring;document.getElementById('ringNval').textContent=N;
+  const svg=document.getElementById('ring');const W=640,H=260;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  let s=`<rect width="${W}" height="${H}" fill="var(--surface)"/>`;
+  const cx=140,cy=130,R=82;const P=[...Array(N)].map((_,i)=>{const a=(-90+i*360/N)*PI/180;return [cx+R*Math.cos(a),cy+R*Math.sin(a)];});
+  for(let i=0;i<N;i++){const j=(i+1)%N;const bad=(N%2===1)&&j===0;
+    s+=`<line x1="${P[i][0]}" y1="${P[i][1]}" x2="${P[j][0]}" y2="${P[j][1]}" stroke="${bad?'var(--defect)':'var(--muted)'}" stroke-width="${bad?4:2}"/>`;}
+  P.forEach((p,i)=>{const isA=i%2===0;s+=`<circle cx="${p[0]}" cy="${p[1]}" r="11" fill="${isA?'var(--ink)':'var(--surface)'}" stroke="var(--ink)" stroke-width="2"/>`;
+    s+=`<text x="${p[0]}" y="${p[1]+4}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="${isA?'var(--surface)':'var(--ink)'}">${isA?'A':'B'}</text>`;});
+  const E=[...Array(N)].map((_,j)=>-2*Math.cos(2*PI*j/N));const x0=330,Yl=e=>130-e*52;
+  s+=`<line x1="${x0}" y1="${Yl(0)}" x2="600" y2="${Yl(0)}" stroke="var(--line)" stroke-dasharray="5 4"/>`;
+  [-2,-1,0,1,2].forEach(e=>{s+=`<text x="${x0-8}" y="${Yl(e)+4}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" fill="var(--muted)">${e===0?'0':(e>0?'+':'−')+Math.abs(e)+'t'}</text>`;});
+  const nz=e=>(Math.abs(e)<1e-9?0:e).toFixed(4);const groups={};E.forEach(e=>{const k=nz(e);groups[k]=(groups[k]||0)+1;});
+  const xa=x0+30,xb=x0+150;
+  s+=`<text x="${xa+40}" y="18" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="var(--muted)">levels E</text>`;
+  s+=`<text x="${xb+40}" y="18" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="var(--muted)">mirrored −E</text>`;
+  Object.entries(groups).forEach(([k,c])=>{const e=parseFloat(k);for(let i=0;i<c;i++){const off=i*44;
+    s+=`<line x1="${xa+off}" y1="${Yl(e)}" x2="${xa+off+36}" y2="${Yl(e)}" stroke="var(--semi)" stroke-width="3" stroke-linecap="round"/>`;
+    const has=groups[nz(-e)];
+    s+=`<line x1="${xb+off}" y1="${Yl(-e)}" x2="${xb+off+36}" y2="${Yl(-e)}" stroke="${has?'var(--semi)':'var(--defect)'}" stroke-width="3" stroke-linecap="round" ${has?'stroke-opacity="0.45"':''}/>`;}});
+  svg.innerHTML=s;
+  document.getElementById('ringcap').textContent=N%2===0?
+    `N = ${N} is even: the colouring works, and every level at E has a partner at −E. The mirrored column matches.`:
+    `N = ${N} is odd: the red bond joins two atoms of the same colour, and the mirrored levels (red) land where there are no real levels. No ± symmetry.`;
+}
+
+/* ---------- cheat sheet ---------- */
+function ledger(){
+  const t54=tube(5,4);
+  const rows=[
+    ['a<sub>cc</sub>','1.42 Å','Measured C–C bond length in graphene. Input.'],
+    ['a = |a₁| = |a₂|','2.46 Å','√3 · a<sub>cc</sub>: distance between atoms of the same sublattice.'],
+    ['t','2.7 eV','Fitted nearest-neighbour hopping (literature range 2.5–3.0 eV). Input.'],
+    ['d','(5,4) 6.11 · (6,3) 6.21 · (9,0) 7.05 · (5,5) 6.78 Å','a√(n² + nm + m²)/π, from the length of C<sub>h</sub>.'],
+    ['Metal or semiconductor','(n − m) mod 3','K·C<sub>h</sub> = 2π(n − m)/3: a line hits K only when this is a multiple of 2π.'],
+    ['Line spacing','2/d','Allowed k satisfy k·C<sub>h</sub> = 2πq, so lines are 2π/|C<sub>h</sub>| = 2/d apart.'],
+    ['Δk','2/(3d)','For a semiconductor, K sits a third of the way between lines.'],
+    ['ħv<sub>F</sub>','5.75 eV·Å','(3/2)a<sub>cc</sub>t, from expanding |f| near K. v<sub>F</sub> ≈ 8.7 × 10⁵ m/s.'],
+    ['0.77 eV·nm','2a<sub>cc</sub>t','E<sub>g</sub> = 2ħv<sub>F</sub>Δk = 2a<sub>cc</sub>t/d = (0.767 eV·nm)/d.'],
+    ['E<sub>g</sub> of (5,4)',`${fmt(t54.Eg,2)} eV (exact) · ${fmt(t54.Egf,2)} eV (formula)`,'Exact: lowest point of the nearest line. The formula assumes a perfect cone.'],
+    ['Barrier','≈ E<sub>g</sub>/2 = '+fmt(t54.Eg/2)+' eV','Metal E<sub>F</sub> at E = 0, which is mid-gap. Band alignment only, no band bending.'],
+    ['Channels in a metal','2','One band through K and one through K′ (valley degeneracy).'],
+    ['G₀','2e²/h = 77.5 µS','Current per 1D channel per unit energy is e/h; ×2 for spin.'],
+    ['Ideal contact','h/4e² = 6.45 kΩ','1/(2G₀): two perfect channels. Set by the contacts, not by scattering.'],
+    ['Pentagon / heptagon','+60° / −60°','Missing or extra wedge. 12 pentagons = 720° = 4π closes a sphere.'],
+    ['Δ(n,m), (5,4) → (6,3)','(1, −1), |b| = a','One lattice vector: a single dislocation is enough topologically.'],
+    ['Δ(n,m), (9,0) → (5,5)','(−4, 5), √21 a = 11.3 Å','Several defect pairs must add up to this.'],
+  ];
+  document.getElementById('ledger').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td class="v">${r[1]}</td><td class="k">${r[2]}</td></tr>`).join('');
+}
+
+/* ---------- wiring ---------- */
+function readout(){const t=tube(state.n,state.m);
+  document.getElementById('readout').innerHTML=`d = ${fmt(t.d)} Å · n − m = ${t.n-t.m} → <span class="tag ${t.metal?'metal':'semi'}">${t.metal?'metal':'semiconductor'}</span>${t.metal?'':` · E<sub>g</sub> = ${fmt(t.Eg)} eV`}`;
+  document.querySelectorAll('#presets .chip').forEach(b=>b.setAttribute('aria-pressed',(+b.dataset.n===state.n&&+b.dataset.m===state.m)?'true':'false'));
+  document.getElementById('nIn').value=state.n;document.getElementById('mIn').value=state.m;}
+function drawTube(){readout();drawS1();drawS3();drawBands();drawModes();}
+function drawAll(){drawTube();drawMap('bz',false);drawPath();drawAlign();drawWedges();drawBurgers();drawRing();}
+
+document.querySelectorAll('#presets .chip').forEach(b=>b.addEventListener('click',()=>{state.n=+b.dataset.n;state.m=+b.dataset.m;drawTube();}));
+function fromInputs(){let n=Math.round(+document.getElementById('nIn').value),m=Math.round(+document.getElementById('mIn').value);
+  if(!isFinite(n)||!isFinite(m))return;n=Math.max(1,Math.min(10,n));m=Math.max(0,Math.min(10,m));if(m>n){const x=n;n=m;m=x;}state.n=n;state.m=m;drawTube();}
+document.getElementById('nIn').addEventListener('change',fromInputs);document.getElementById('mIn').addEventListener('change',fromInputs);
+document.querySelectorAll('#junctionCtl .chip').forEach(b=>b.addEventListener('click',()=>{state.j=+b.dataset.j;
+  document.querySelectorAll('#junctionCtl .chip').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));drawBurgers();}));
+document.getElementById('ringN').addEventListener('input',e=>{state.ring=+e.target.value;drawRing();});
+let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{drawTube();drawMap('bz',false);drawPath();},150);});
+const mq=window.matchMedia('(prefers-color-scheme: dark)');mq.addEventListener&&mq.addEventListener('change',()=>drawAll());
+ledger();
+drawAll();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{drawTube();drawPath();});
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preparing for new-grad hardware interviews — Prachi Shah</title>
+<meta name="description" content="Notes for new-grad electrical hardware interviews: reading the posting, screening questions, board bring-up, signal integrity, high-speed interfaces and questions to ask.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=20261123">
+<link rel="stylesheet" href="assets/notes.css?v=20261215">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>◐</text></svg>">
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <a class="wordmark" href="index.html">Prachi Shah<span>.</span></a>
+    <nav class="nav">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="projects.html" aria-current="page">Lab &amp; Projects</a>
+      <a href="resume.html">Résumé</a>
+      <a href="log.html">The Log</a>
+      <a href="bucketlist.html">Bucket List</a>
+      <a href="photos.html">Photos</a>
+      <a href="ethos.html">Ethos</a>
+      <a href="fun.html">Fun</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section class="wrap page-head">
+  <p class="meta">Notes · Careers</p>
+  <h1>Preparing for new-grad hardware interviews</h1>
+  <div class="rule"></div>
+  <p class="lede">What I prepared for new-grad board design, embedded and test interviews: the technical topics that came up and how I practised answering them.</p>
+</section>
+
+<section class="wrap">
+<article class="note prose">
+  <ul class="note-toc">
+    <li><a href="#what-a-hardware-job-description-is-screening-for">What a hardware job description is screening for</a></li>
+    <li><a href="#if-your-degree-isnt-called-electrical-or-computer">If your degree isn't called Electrical or Computer</a></li>
+    <li><a href="#screening-questions-answer-them-out-loud-first">Screening questions: answer them out loud first</a></li>
+    <li><a href="#technical-vocabulary-worth-having">Technical vocabulary worth having</a></li>
+    <li><a href="#behavioural-questions">Behavioural questions</a></li>
+    <li><a href="#logistics-questions">Logistics questions</a></li>
+    <li><a href="#questions-to-ask-them">Questions to ask them</a></li>
+    <li><a href="#the-night-before">The night before</a></li>
+  </ul>
+<p>These are the notes I put together while interviewing for new-grad electrical hardware roles: board design, embedded and test. They assume you've done some schematic, PCB and bench work through courses, co-ops or design teams, and want to talk about it clearly.</p>
+<h2 id="what-a-hardware-job-description-is-screening-for">What a hardware job description is screening for</h2>
+<p>Strip the jargon out of most junior hardware postings and they want someone who can:</p>
+<ul>
+<li>read a schematic and a datasheet;</li>
+<li>do schematic capture and PCB layout, select parts and build a BOM;</li>
+<li>sit at a bench and bring a board up with a scope and multimeter;</li>
+<li>talk sensibly about FPGAs, processors, power, clocks, reset and high-speed interfaces.</li>
+</ul>
+<p>Anything marked "beneficial but not required" (a defence standard, a specific bus) is something they expect to teach. The bar is fundamentals plus hands-on bench instinct plus a willingness to learn, not prior knowledge of their niche.</p>
+<p>Read the subtext too. Contract length, onsite days, security screening and citizenship requirements are hard gates, and they're usually checked in the first call because a candidate who can't clear them wastes everyone's time. The first conversation is often a recruiter screen: fit, logistics, motivation, and a sanity check of your technical claims. The deep technical interview usually comes next, with engineers.</p>
+<h2 id="if-your-degree-isnt-called-electrical-or-computer">If your degree isn't called Electrical or Computer</h2>
+<p>Expect "your degree is X, why are you applying for an electrical role?" Have a calm, rehearsed answer.</p>
+<ul>
+<li><strong>Name the overlap.</strong> List the courses that match the posting almost word for word (digital logic, computer structures and real-time systems, electronic circuits, RF and microwave circuits, semiconductor physics). If you took some as electives outside your core program, say so: it shows you chose the hardware depth on purpose.</li>
+<li><strong>Pivot to proof.</strong> "More than the degree name, look at what I've built": schematic capture, a two-layer PCB through DRC to Gerbers, board bring-up, firmware in C, RTL on an FPGA. Whatever you've actually done.</li>
+<li><strong>Say what your background adds.</strong> A physics- or materials-heavy degree helps you understand where a device's behaviour comes from, not just its datasheet numbers. Keep this specific and modest.</li>
+<li><strong>Don't</strong> apologize for the degree, overclaim experience you don't have, or let them think the role is a fallback.</li>
+</ul>
+<h2 id="screening-questions-answer-them-out-loud-first">Screening questions: answer them out loud first</h2>
+<p>Many applications ask short technical screening questions, and the interviewer has your written answers in front of them. Expect to expand on each one. Have a 30 to 60 second spoken version ready.</p>
+<p><strong>PCB layout tools and concepts.</strong> Name the tool, the board and the steps: schematic capture, part selection and BOM, placement, routing, planes, DRC, Gerbers and drill files. Then name the concepts you understand (controlled impedance, differential pairs, return paths, decoupling). If you haven't used the tool they use (Altium, Cadence), say so and say the concepts transfer.</p>
+<p><strong>Bench work and bring-up.</strong> Describe a time you powered something up and debugged it: what instrument, what you measured, what was wrong. If you haven't used an instrument they list (a logic analyzer is common), don't claim it. Say what it's for (capturing digital bus timing like SPI or I2C) and that you pick up instruments quickly. Overclaiming a tool is the fastest way to lose credibility with an engineer.</p>
+<p><strong>FPGAs, processors and embedded.</strong> Name the board, the language and the depth: VHDL or SystemVerilog on a specific FPGA, C on a specific microcontroller, and what you built (a scheduler, a driver, a state machine). Be clear if it was coursework scale.</p>
+<h3 id="a-rule-for-every-claim">A rule for every claim</h3>
+<p>For each item on your résumé, know the one-line "why this matters for the role" and be ready to go two questions deep. Interviewers probe what's on the page, so don't list anything you can't defend. Things that aren't finished (a board not yet fabricated, a design only simulated) get stated as "next step", never as done.</p>
+<h2 id="technical-vocabulary-worth-having">Technical vocabulary worth having</h2>
+<p>Aim to understand and define these, not master them. If they go deeper than you know, say "I haven't worked with that directly, here's my understanding" and reason from fundamentals.</p>
+<h3 id="rugged-embedded-computing-vpx-and-mezzanines">Rugged embedded computing (VPX and mezzanines)</h3>
+<ul>
+<li><strong>VPX / OpenVPX (VITA 46 / VITA 65):</strong> a rugged backplane-and-board standard for defence and aerospace computing. Boards come in 3U and 6U sizes and plug into a backplane through high-speed connectors. Instead of a shared parallel bus, VPX uses point-to-point serial links ("fabrics") such as PCIe and Ethernet. OpenVPX defines standard slot and module profiles so boards from different vendors interoperate, and separates the data, control and management planes.</li>
+<li><strong>Carrier boards and mezzanines:</strong> a carrier is the main board that hosts smaller mezzanine modules and routes their I/O. <strong>XMC (VITA 42)</strong> mezzanines carry PCIe; <strong>FMC (VITA 57)</strong> carries FPGA I/O. A carrier distributes power, routes lanes, assigns connector pins, and manages clocks and resets to the modules.</li>
+</ul>
+<h3 id="pcie">PCIe</h3>
+<p>Point-to-point serial, organized in <strong>lanes</strong> (x1, x4, x8, x16). Each lane is a differential TX pair and RX pair, AC-coupled with series capacitors on the TX side, routed as controlled-impedance differential pairs (85 to 100 Ω). It needs a <strong>100 MHz reference clock</strong>. Links <strong>train</strong> to negotiate width and speed. Worth knowing: lane reversal, polarity inversion, why length matching within a pair matters (skew), and that it's a layered protocol (physical, data link, transaction).</p>
+<h3 id="signal-integrity">Signal integrity</h3>
+<ul>
+<li><strong>Controlled impedance:</strong> trace geometry and dielectric set 50 Ω single-ended or 85 to 100 Ω differential.</li>
+<li><strong>Matched-length differential pairs.</strong></li>
+<li><strong>Continuous reference planes and return paths:</strong> a signal's return current flows in the plane directly under it, so a plane split under a high-speed trace is a classic bug.</li>
+<li><strong>Crosstalk, via stubs and back-drilling</strong> on fast links.</li>
+<li><strong>Decoupling capacitors</strong> for a low-impedance power delivery network.</li>
+</ul>
+<p>RF experience helps here: parasitics and return paths are the same physics at higher frequency.</p>
+<h3 id="fpgas">FPGAs</h3>
+<p>Configuration and bitstream loading (from flash or JTAG); <strong>I/O banks and I/O standards</strong> (LVCMOS, LVDS); <strong>high-speed transceivers</strong> for the serial fabrics; <strong>power sequencing</strong> (core, auxiliary and I/O rails come up in a defined order); transceiver reference clocks. A Zynq-style SoC is FPGA fabric plus ARM cores on one chip.</p>
+<h3 id="power-clocks-and-reset">Power, clocks and reset</h3>
+<ul>
+<li><strong>Power:</strong> a board has a <strong>power tree</strong> of DC-DC regulators and point-of-load converters stepping the input down to each rail. <strong>Sequencing</strong> controls the order they come up.</li>
+<li><strong>Clocks:</strong> generated by oscillators and fanned out by clock buffers. Jitter matters most for transceiver reference clocks.</li>
+<li><strong>Reset:</strong> supervisors and power-on reset hold the system in reset until rails are stable, often through a reset tree with a defined release order.</li>
+</ul>
+<h3 id="serial-interfaces-one-line-each">Serial interfaces, one line each</h3>
+<table>
+<thead>
+<tr>
+<th>Interface</th>
+<th>What it is, where it's used</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PCIe</td>
+<td>High-speed serial fabric; board-to-board and module I/O</td>
+</tr>
+<tr>
+<td>Ethernet</td>
+<td>Networking; RGMII or SGMII between MAC and PHY</td>
+</tr>
+<tr>
+<td>SPI</td>
+<td>Fast, short-range, full duplex; flash, configuration, sensors</td>
+</tr>
+<tr>
+<td>I2C</td>
+<td>Two-wire, addressable, multi-device; low-speed management and configuration</td>
+</tr>
+<tr>
+<td>UART</td>
+<td>Simple asynchronous serial; consoles and debug</td>
+</tr>
+<tr>
+<td>IPMI / VITA 46.11</td>
+<td>Board health and management in a chassis</td>
+</tr>
+</tbody>
+</table>
+<h3 id="board-bring-up-sequence">Board bring-up sequence</h3>
+<p>Be able to walk through this. Inspect the board, then power it from a current-limited supply. <strong>Check every rail in sequence</strong> with a multimeter and scope. Confirm clocks are present and clean. Confirm resets release. Program the FPGA or processor. Then bring up interfaces <strong>one at a time</strong>, lowest risk first (I2C and UART, then SPI, then Ethernet, then PCIe), checking each before moving on. Isolate faults by bisecting the signal chain with the scope and multimeter.</p>
+<h3 id="rugged-and-environmental">Rugged and environmental</h3>
+<p>MIL-STD-810 (shock, vibration, temperature), DO-160 for airborne equipment, conformal coating, and thermal management for sealed boxes (conduction-cooled boards, wedge-locks).</p>
+<h2 id="behavioural-questions">Behavioural questions</h2>
+<p>Use <strong>STAR</strong> (situation, task, action, result) and keep each story to about 90 seconds. Prepare five or six flexible stories you can re-angle to whatever they ask.</p>
+<p><strong>"Tell me about yourself"</strong> (about 60 seconds, present, then past, then future): what you study and what you focus on; the hardware loop you've done (schematic, layout, bring-up) and one concrete recent example; then why this role is the direction you want to go.</p>
+<p><strong>"Why this company?"</strong> Three notes: the work (what they build, in your own words), the environment (team size, how much a new grad owns), and the mission. If you met them at a career fair, say what you talked about. Specific beats enthusiastic.</p>
+<p><strong>Stories worth having:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Theme</th>
+<th>A good story shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Troubleshooting</td>
+<td>Methodical fault isolation on real hardware, and what fixed it</td>
+</tr>
+<tr>
+<td>First-principles problem solving</td>
+<td>Modelling a problem from physics when the usual method didn't work</td>
+</tr>
+<tr>
+<td>Teamwork or leadership</td>
+<td>Owning an interface between subsystems, running a design review</td>
+</tr>
+<tr>
+<td>Initiative</td>
+<td>Automating something tedious without being asked</td>
+</tr>
+<tr>
+<td>Learning fast</td>
+<td>Shipping working code or hardware in an unfamiliar tool</td>
+</tr>
+<tr>
+<td>Conflicting requirements</td>
+<td>Getting different people to agree on one spec</td>
+</tr>
+<tr>
+<td>Attention to detail</td>
+<td>An error budget, a tolerance analysis, a check that caught something</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Weakness:</strong> pick a real gap you're closing. For a new grad, "I've mostly worked on two-layer boards and simulation-stage designs, so multilayer high-speed layout is something I haven't done hands-on yet; here's how I'm closing that" is honest and specific.</p>
+<p><strong>Failure or mistake:</strong> a real one you caught and fixed, such as a measurement assumption you had to revise. Focus on what you changed.</p>
+<h2 id="logistics-questions">Logistics questions</h2>
+<p>These are near certain in a first screen and are pass/fail for the employer. Answer each cleanly.</p>
+<ul>
+<li><strong>Eligibility and security screening:</strong> know your status and any past clearances, and have the documents ready.</li>
+<li><strong>Onsite and location:</strong> if you're willing to relocate, say so plainly.</li>
+<li><strong>Contract roles:</strong> if you're comfortable with a fixed term, say so and say why the timing works.</li>
+<li><strong>Start date:</strong> give one consistent date (usually right after graduation), and ask whether that fits their timeline if the posting says "existing vacancy".</li>
+<li><strong>Salary:</strong> if the posting gives a range, anchor inside it and say you're open to discussing the full package. Don't name a figure below or above their range.</li>
+</ul>
+<h2 id="questions-to-ask-them">Questions to ask them</h2>
+<p>Match the question to who's in the room.</p>
+<p><strong>Recruiter or HR:</strong> What does the process look like after this, and what's the timeline? What does success look like in the first 6 to 12 months? Who would I work with day to day, and how big is the hardware team?</p>
+<p><strong>Engineers or the hiring manager:</strong> What would a junior engineer own first? Which FPGA families and PCB tools does the team use day to day? How much of the work is new design versus bring-up and validation? How does the team run design reviews? What's the hardest part of designing for your environment?</p>
+<p>Skip time off, remote work and "what does the company do" in a first screen.</p>
+<h2 id="the-night-before">The night before</h2>
+<ul>
+<li>Re-read the résumé version you sent. You'll be asked about anything on it.</li>
+<li>Re-skim the company's products.</li>
+<li>Say "tell me about yourself" and "why this company" out loud, timed.</li>
+<li>Say each of your top STAR stories out loud once.</li>
+<li>Review the vocabulary above.</li>
+<li>Prepare three or four questions to ask.</li>
+<li>Confirm the time, format, interviewer's name and link.</li>
+</ul>
+<p>During the interview, lead with hands-on proof and be concrete (tools, parts, measurements). Pair every gap with how you're closing it. Reason from fundamentals when you don't know something. Afterwards, send a short thank-you within a day or two that mentions one specific thing from the conversation.</p>
+</article>
+  <p class="note-foot">Drafted with Claude from my own course and project notes, then checked by me. If you spot an error, <a href="mailto:shahprachi.sap@gmail.com?subject=Preparing%20for%20new-grad%20hardware%20interviews">email me</a>. <a href="notes.html">All notes</a></p>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="links">
+      <a href="mailto:shahprachi.sap@gmail.com">Email</a>
+      <a href="https://www.linkedin.com/in/prachixsh">LinkedIn</a>
+      <a href="https://github.com/PrachixShah">GitHub</a>
+      <a href="resume.html">Résumé</a>
+    </div>
+    <p>Built by hand, hosted on GitHub Pages. Last touched December 2026.</p>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -80,6 +80,17 @@ dialog::backdrop{background:rgba(52,16,43,.62)}
 dialog[open] .slip{animation:unroll .4s ease-out}
 @keyframes unroll{from{clip-path:inset(-50px 0 85% 0)}to{clip-path:inset(-50px 0 0 0)}}
 
+/* what kind of day */
+#day{max-width:22rem;margin:0 auto 1.4rem;text-align:center}
+#day h2{font-size:1.6rem;margin-bottom:.7rem}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;border:0;padding:0;margin:.6rem 0}
+#day .chips{justify-content:center}
+.chips button{border:3px solid var(--ink);background:var(--white);border-radius:999px;min-height:44px;padding:.3rem 1rem;font-weight:600}
+.chips button:hover,.chips button[aria-pressed=true]{background:var(--butter)}
+#day p{margin:.6rem 0 0}
+.slip.plain{padding-top:1.6rem;margin-top:0;border-radius:26px}
+.slip .voice{background:var(--pink);margin:1rem 0 1.4rem}
+
 /* voice notes */
 #voices{width:320px;max-width:100%;margin-top:1.4rem}
 #voices h2{font-size:1.6rem;text-align:center;margin-bottom:.7rem}
@@ -131,6 +142,7 @@ dialog[open] .slip{animation:unroll .4s ease-out}
 
 <main class="stage" id="machine" hidden>
   <h1 id="hello" tabindex="-1"></h1>
+  <section id="day" hidden><h2>What kind of day did you have?</h2><div class="chips" id="days"></div><p id="d-say" role="status"></p></section>
   <div class="rig">
     <canvas id="globe" width="600" height="600" aria-hidden="true"></canvas>
     <div class="body">
@@ -174,11 +186,27 @@ dialog[open] .slip{animation:unroll .4s ease-out}
       <div id="ready" hidden>
         <audio id="hear" controls></audio>
         <label>Name it <input id="v-title" maxlength="60" placeholder="For when you wake up"></label>
+        <p>What's it for? Leave these blank and she sees it right away.</p>
+        <div class="chips" id="v-tags"></div>
         <button class="solid" id="send">Send it</button>
       </div>
       <p id="v-say" role="status"></p>
-      <div id="mine"></div>
     </div>
+    <div class="plate">
+      <h2>Write her a note</h2>
+      <label>Title <input id="l-title" maxlength="60" placeholder="Read this one slowly"></label>
+      <label>Note <textarea id="l-text" rows="5"></textarea></label>
+      <p>Pick at least one kind of day.</p>
+      <div class="chips" id="l-tags"></div>
+      <button class="solid" id="l-send">Save the note</button> <span id="l-say" role="status"></span>
+    </div>
+    <div class="plate">
+      <h2>What kind of day did you have?</h2>
+      <p>When this is on, her page asks the question and pulls something you tagged for her answer. Tagged things wait until then.</p>
+      <p><button class="solid" id="d-switch"></button> <span id="s-say" role="status"></span></p>
+      <p id="count"></p>
+    </div>
+    <div class="plate"><h2>Everything you've left</h2><p id="m-say" role="status"></p><div id="mine"></div></div>
     <h2>What's in the balls</h2>
     <label>Heading on the machine <input id="e-hello"></label>
     <div id="rows"></div>
@@ -189,7 +217,7 @@ dialog[open] .slip{animation:unroll .4s ease-out}
 </section>
 
 <dialog id="slip" aria-labelledby="t">
-  <div class="slip"><div class="num" id="num"></div><h2 id="t"></h2><p id="x"></p><button class="solid" id="keep">Keep it</button></div>
+  <div class="slip" id="paper"><div class="num" id="num"></div><h2 id="t"></h2><p id="x"></p><div id="slot"></div><button class="solid" id="keep">Keep it</button> <button class="line" id="more" hidden>Another one</button></div>
 </dialog>
 
 <script>
@@ -207,6 +235,8 @@ const hash = new URLSearchParams(location.hash.slice(1)), editing = hash.has('ed
 let secret = hash.get('box') || '';
 try { if (secret) localStorage.setItem('ks-box', secret); else secret = localStorage.getItem('ks-box') || ''; } catch {}
 addEventListener('hashchange', () => location.reload());
+// Kinds of day: change the words on the right, keep the short names on the left.
+const DAYS = {good:'A good one', hard:'A hard one', miss:'I miss you', tired:"I'm worn out", because:'Just because'};
 let data, word, opened = [], dropped = null, busy = false;
 
 async function keyFor(w, salt){
@@ -246,7 +276,7 @@ function start(){
   try { opened = JSON.parse(localStorage.getItem('ks-opened')) || []; } catch {}
   opened = opened.filter(n => data.balls[n - 1]);
   $('hello').textContent = data.hello; $('hello').focus({preventScroll:true});
-  fill(); kept(); prompt(); voices(); frame();
+  fill(); kept(); prompt(); voices(); day(); frame();
 }
 function prompt(){
   const left = data.balls.length - opened.length;
@@ -263,9 +293,9 @@ function kept(){
   $('reset').hidden = !opened.length;
 }
 function show(n){
-  const b = data.balls[n - 1];
+  const b = data.balls[n - 1]; plain(false);
   $('num').textContent = n; $('num').style.background = colour(n);
-  $('t').textContent = b.title; $('x').textContent = b.text; $('slip').showModal();
+  $('t').textContent = b.title; $('x').hidden = false; $('x').textContent = b.text; $('slip').showModal();
 }
 function take(n){
   if (!opened.includes(n)) { opened.push(n); remember(); }
@@ -293,10 +323,11 @@ $('knob').onclick = () => {
 $('real').onsubmit = e => {
   e.preventDefault(); if (busy) return;
   const n = Number($('n').value);
-  if (!Number.isInteger(n) || !data.balls[n - 1]) { $('say').textContent = `The balls go from 1 to ${data.balls.length}.`; return; }
+  if (!Number.isInteger(n) || !data.balls[n - 1]) { $('say').textContent = n > data.balls.length && n <= 75 ? `That one's for playing bingo. Prizes are on 1 to ${data.balls.length}.` : `Prizes are on balls 1 to ${data.balls.length}.`; return; }
   $('n').value = ''; $('n').blur(); take(n); if (still) draw();
 };
 $('keep').onclick = () => $('slip').close();
+$('slip').onclose = () => { if (playing?.closest('dialog')) player.pause(); };
 $('slip').onclick = e => { if (e.target === $('slip')) $('slip').close(); };
 $('reset').onclick = () => {
   if (busy) return;
@@ -368,9 +399,11 @@ const player = new Audio(), sounds = {};
 let playing = null, heard = [];
 try { heard = JSON.parse(localStorage.getItem('ks-heard')) || []; } catch {}
 function voices(){
-  const list = data.voices || [];
+  const list = (data.voices || []).filter(v => !v.tags?.length);
   $('voices').hidden = !list.length;
-  $('vlist').replaceChildren(...list.slice().reverse().map(v => {
+  $('vlist').replaceChildren(...list.slice().reverse().map(row));
+}
+function row(v){
     const b = document.createElement('button'), s = document.createElement('span'), m = document.createElement('small');
     b.className = 'voice'; b.append(document.createElement('i'));
     s.textContent = v.title;
@@ -378,7 +411,6 @@ function voices(){
     s.append(m); b.append(s);
     if (!heard.includes(v.id)) { const e = document.createElement('em'); e.textContent = 'New'; b.append(e); }
     b.append(document.createElement('u')); b.onclick = () => play(v, b, m); return b;
-  }));
 }
 async function play(v, b, m){
   if (playing === b) { player.paused ? player.play() : player.pause(); return; }
@@ -404,6 +436,31 @@ player.onplay = () => playing?.classList.add('on');
 player.onpause = player.onended = () => playing?.classList.remove('on');
 player.ontimeupdate = () => { if (playing && isFinite(player.duration)) playing.querySelector('u').style.transform = `scaleX(${player.currentTime / player.duration})`; };
 
+/* ---------- what kind of day ---------- */
+let seen = [], lastDay;
+try { seen = JSON.parse(localStorage.getItem('ks-seen')) || []; } catch {}
+const tagged = t => [...(data.voices || []), ...(data.letters || [])].filter(v => v.tags?.includes(t));
+function plain(on){ $('paper').classList.toggle('plain', on); $('num').hidden = on; $('more').hidden = !on; $('slot').replaceChildren(); }
+function day(){
+  $('day').hidden = !data.askDay;
+  $('days').replaceChildren(...Object.entries(DAYS).map(([k, label]) => {
+    const b = document.createElement('button'); b.textContent = label; b.onclick = () => pull(k); return b;
+  }));
+}
+function pull(k){
+  const all = tagged(k); $('d-say').textContent = '';
+  if (!all.length) { $('d-say').textContent = "There's nothing saved for that one yet. Text me instead, I want to hear about it."; return; }
+  let pool = all.filter(v => !seen.includes(v.id));
+  if (!pool.length) { seen = seen.filter(id => !all.some(v => v.id === id) || (all.length > 1 && id === seen.at(-1))); pool = all.filter(v => !seen.includes(v.id)); }
+  const v = pool[Math.floor(Math.random() * pool.length)];
+  seen.push(v.id); try { localStorage.setItem('ks-seen', JSON.stringify(seen)); } catch {}
+  lastDay = k; player.pause(); plain(true); $('more').hidden = all.length < 2;
+  $('t').textContent = v.title; $('x').textContent = v.text || ''; $('x').hidden = !v.text;
+  if (!v.text) $('slot').append(row(v));
+  if (!$('slip').open) $('slip').showModal();
+}
+$('more').onclick = () => pull(lastDay);
+
 /* ---------- your side ---------- */
 const API = 'https://api.github.com/repos/PrachixShah/PrachixShah.github.io/contents/ks/';
 let token = '', clip = null, saving = false;
@@ -418,7 +475,7 @@ async function gh(path, method = 'GET', body){
 }
 async function latest(){
   const f = await gh('notes.json'), d = await unlock(JSON.parse(atob(f.content.replace(/\s/g, ''))), word);
-  d.voices ||= []; return {d, sha:f.sha};
+  d.voices ||= []; d.letters ||= []; return {d, sha:f.sha};
 }
 async function change(fn, w = word){
   const {d, sha} = await latest(); fn(d);
@@ -436,19 +493,33 @@ async function edit(){
     f.innerHTML = `<legend>Ball ${i + 1}</legend><b>${i + 1}</b><input aria-label="Ball ${i + 1} title"><textarea rows="3" aria-label="Ball ${i + 1} note"></textarea>`;
     f.querySelector('input').value = b.title; f.querySelector('textarea').value = b.text; return f;
   }));
-  mine();
+  chips('v-tags'); chips('l-tags'); mine();
 }
+function chips(id){
+  $(id).replaceChildren(...Object.entries(DAYS).map(([k, label]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.dataset.k = k;
+    b.setAttribute('aria-pressed', 'false');
+    b.onclick = () => b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); return b;
+  }));
+}
+const picked = id => [...$(id).querySelectorAll('[aria-pressed=true]')].map(b => b.dataset.k);
 function mine(){
-  $('mine').replaceChildren(...data.voices.slice().reverse().map(v => {
+  $('d-switch').textContent = data.askDay ? 'Turn it off' : 'Turn it on';
+  $('count').textContent = 'Saved so far: ' + Object.entries(DAYS).map(([k, l]) => l + ' ' + tagged(k).length).join(', ') + '.';
+  const all = [...data.voices, ...data.letters].sort((a, b) => b.at - a.at);
+  if (!all.length) $('mine').textContent = 'Nothing yet. Record or write the first one above.';
+  else $('mine').replaceChildren(...all.map(v => {
     const d = document.createElement('div'), s = document.createElement('span'), b = document.createElement('button');
-    d.className = 'mine'; s.textContent = v.title; b.className = 'line'; b.textContent = 'Remove';
+    d.className = 'mine'; s.textContent = v.title + ' (' + (v.text ? 'note' : 'voice') + (v.tags?.length ? ', ' + v.tags.map(t => DAYS[t] || t).join(', ') : '') + ')'; b.className = 'line'; b.textContent = 'Remove';
     b.onclick = () => {
       if (b.textContent === 'Remove') { b.textContent = 'Tap again to remove'; return; }
-      guard('v-say', async () => {
-        $('v-say').textContent = 'Removing…';
-        await change(x => { x.voices = x.voices.filter(y => y.id !== v.id); }); mine();
+      guard('m-say', async () => {
+        $('m-say').textContent = 'Removing…';
+        await change(x => { x.voices = x.voices.filter(y => y.id !== v.id); x.letters = x.letters.filter(y => y.id !== v.id); }); mine();
+        if (!v.text) {
         const f = await gh('voice/' + v.id + '.bin'); await gh('voice/' + v.id + '.bin', 'DELETE', {message:'Update ks', sha:f.sha});
-        $('v-say').textContent = 'Removed.';
+        }
+        $('m-say').textContent = 'Removed.';
       });
     };
     d.append(s, b); return d;
@@ -474,6 +545,21 @@ $('save').onclick = () => guard('saved', async () => {
     d.balls = [...$('rows').children].map(f => ({title:f.querySelector('input').value, text:f.querySelector('textarea').value}));
   }, w);
   $('saved').textContent = 'Saved. It shows up in a minute or two.';
+});
+
+const newId = () => [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(16).padStart(2, '0')).join('');
+$('l-send').onclick = () => guard('l-say', async () => {
+  const text = $('l-text').value.trim(), tags = picked('l-tags');
+  if (!text || !tags.length) { $('l-say').textContent = text ? 'Pick at least one kind of day.' : 'Write the note first.'; return; }
+  $('l-say').textContent = 'Saving…';
+  const l = {id:newId(), title:$('l-title').value.trim() || 'A note for you', text, tags, at:Date.now()};
+  await change(d => { d.letters.push(l); });
+  $('l-title').value = $('l-text').value = ''; chips('l-tags'); mine(); $('l-say').textContent = 'Saved.';
+});
+$('d-switch').onclick = () => guard('s-say', async () => {
+  const on = !data.askDay; $('s-say').textContent = 'Saving…';
+  await change(d => { d.askDay = on; }); mine();
+  $('s-say').textContent = on ? 'On. Her page asks in a minute or two.' : 'Off.';
 });
 
 let mic = null, tick;
@@ -507,15 +593,15 @@ $('send').onclick = () => guard('v-say', async () => {
   if (!clip) return;
   $('send').disabled = true; $('v-say').textContent = 'Sending…';
   try {
-    const id = [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(16).padStart(2, '0')).join('');
+    const id = newId();
     const iv = crypto.getRandomValues(new Uint8Array(12));
     const box = new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM', iv}, await audioKey(), await clip.blob.arrayBuffer()));
     const all = new Uint8Array(12 + box.length); all.set(iv); all.set(box, 12);
     await gh('voice/' + id + '.bin', 'PUT', {message:'Update ks', content:b64(all)});
-    const v = {id, title:$('v-title').value.trim() || 'A voice note', at:Date.now(), secs:Math.round(clip.secs), type:clip.blob.type || 'audio/mp4'};
+    const v = {id, title:$('v-title').value.trim() || 'A voice note', at:Date.now(), secs:Math.round(clip.secs), type:clip.blob.type || 'audio/mp4', tags:picked('v-tags')};
     await change(d => { d.voices.push(v); });
-    clip = null; $('ready').hidden = true; $('v-title').value = ''; $('file').value = ''; mine();
-    $('v-say').textContent = 'Sent. It shows up in her box in a minute or two.';
+    clip = null; $('ready').hidden = true; $('v-title').value = ''; $('file').value = ''; chips('v-tags'); mine();
+    $('v-say').textContent = v.tags.length ? 'Saved for that kind of day.' : 'Sent. It shows up in her box in a minute or two.';
   } finally { $('send').disabled = false; }
 });
 </script>

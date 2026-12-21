@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#FF9CC0">
+<title>A box with your name on it</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Gabarito:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Colours come from bingo daubers. Change them here. */
+:root{
+  --pink:#FF9CC0; --red:#D9263A; --red-dark:#A81629; --blue:#2347C5;
+  --butter:#FFE48A; --ink:#34102B; --white:#FFF8FB;
+  --display:"Bagel Fat One","Arial Rounded MT Bold",system-ui,sans-serif;
+  --body:"Gabarito",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--pink);color:var(--ink);font:400 1.125rem/1.5 var(--body);overflow-x:hidden}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+h1,h2{font-family:var(--display);font-weight:400;line-height:1.05;margin:0}
+.stage{min-height:100svh;display:grid;place-items:center;align-content:center;padding:1.5rem 1rem}
+
+/* the gift box */
+.gift{position:relative;width:min(330px,86vw);height:300px;margin-top:3rem}
+.lid,.base{position:absolute;left:0;right:0;transition:transform .8s cubic-bezier(.3,1.3,.5,1),opacity .5s}
+.lid{top:28px;height:68px;margin:0 -10px;background:var(--red);border-radius:10px;z-index:2}
+.base{top:90px;bottom:0;background:var(--red-dark);border-radius:0 0 14px 14px}
+.lid::before,.base::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:44px;margin-left:-22px;background:var(--butter)}
+.bow{position:absolute;left:50%;top:-50px;width:150px;margin-left:-75px}
+.tag{position:absolute;z-index:3;left:50%;top:124px;width:246px;margin-left:-123px;background:var(--white);border-radius:14px;padding:1rem 1.1rem 1.1rem;transform:rotate(-3deg);transition:transform .5s,opacity .3s}
+.tag::before{content:"";position:absolute;left:50%;top:9px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--red-dark)}
+.tag label{display:block;font:400 1.35rem/1.1 var(--display);margin:.7rem 0 .5rem}
+.tag .row{display:flex;gap:.5rem}
+.tag input{flex:1;min-width:0;border:0;border-bottom:3px solid var(--ink);background:none;border-radius:0;font-size:1.25rem;padding:.2rem 0}
+.solid{border:0;border-radius:999px;background:var(--blue);color:#fff;font-weight:600;padding:.6rem 1.15rem;min-height:44px}
+.solid:hover{background:#19359A}
+.tag p{margin:.5rem 0 0;font-size:.98rem;line-height:1.3;min-height:1.3em}
+.opening .lid{transform:translateY(-120vh) rotate(-24deg)}
+.opening .tag{transform:translateY(30px) rotate(8deg);opacity:0}
+.opening .base{transform:translateY(100vh);transition-delay:.45s}
+
+/* the machine */
+#machine{padding-top:1.2rem;align-content:start}
+#machine h1{font-size:clamp(2.1rem,9vw,3.4rem);text-align:center;margin-bottom:.8rem;text-wrap:balance}
+.rig{width:320px;max-width:100%;animation:rise .8s cubic-bezier(.3,1.25,.5,1)}
+@keyframes rise{from{transform:translateY(70vh)}}
+.rig canvas{display:block;width:300px;height:300px;margin:0 auto -26px}
+.body{position:relative;height:178px;background:var(--red);border-radius:26px 26px 12px 12px}
+.body::before{content:"";position:absolute;left:14px;right:14px;top:-9px;height:20px;background:var(--red-dark);border-radius:10px}
+.knob{position:absolute;left:32px;top:42px;width:104px;height:104px;border-radius:50%;border:0;background:var(--butter);padding:0;transition:transform .7s cubic-bezier(.4,0,.3,1)}
+.knob::before{content:"";position:absolute;left:12px;right:12px;top:50%;height:28px;margin-top:-14px;border-radius:14px;background:var(--ink)}
+.knob:disabled{cursor:default}
+.chute{position:absolute;right:28px;top:42px;width:124px;height:104px;border-radius:62px 62px 14px 14px;background:var(--ink);overflow:hidden}
+.foot{height:18px;margin:0 -8px;background:var(--red-dark);border-radius:0 0 14px 14px}
+.drop{position:absolute;left:50%;top:26px;width:68px;height:68px;margin-left:-34px;border:0;border-radius:50%;font:400 1.7rem/1 var(--display);color:var(--ink)}
+.drop.in{animation:fall .7s cubic-bezier(.4,0,.6,1)}
+@keyframes fall{0%{transform:translateY(-110px) rotate(-200deg)}65%{transform:none}80%{transform:translateY(-14px)}100%{transform:none}}
+#say{text-align:center;margin:1rem auto .4rem;font-size:1.2rem;font-weight:500;min-height:1.5em;max-width:22rem}
+.real{display:flex;gap:.6rem;align-items:center;justify-content:center;flex-wrap:wrap;margin:.6rem 0 0}
+.real input{width:4.2rem;text-align:center;border:3px solid var(--ink);background:var(--white);border-radius:12px;min-height:44px;font-weight:600}
+.line{border:0;background:none;text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:0 .4rem;font-weight:500}
+.kept{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;max-width:22rem;margin:1rem auto 0}
+.kept button{width:44px;height:44px;border:0;border-radius:50%;font:400 1.05rem/1 var(--display);color:var(--ink)}
+
+/* what was inside */
+dialog{border:0;padding:0;background:none;max-width:min(400px,92vw);width:100%;color:inherit;overflow:visible}
+dialog::backdrop{background:rgba(52,16,43,.62)}
+.slip{background:var(--white);border-radius:6px 6px 26px 26px;padding:3.2rem 1.5rem 1.5rem;position:relative;margin-top:46px}
+.slip .num{position:absolute;top:-46px;left:1.4rem;width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font:400 2.2rem/1 var(--display)}
+.slip h2{font-size:2rem;text-wrap:balance}
+.slip p{margin:.7rem 0 1.4rem;font-size:1.2rem;white-space:pre-line}
+dialog[open] .slip{animation:unroll .4s ease-out}
+@keyframes unroll{from{clip-path:inset(-50px 0 85% 0)}to{clip-path:inset(-50px 0 0 0)}}
+
+/* edit mode, at /ks/#edit */
+#edit{max-width:44rem;margin:0 auto;padding:2rem 1rem 4rem}
+#edit h1{font-size:2.2rem}
+#edit fieldset{border:0;padding:0;margin:1.2rem 0;display:grid;grid-template-columns:2.6rem 1fr;gap:.4rem .7rem;align-items:start}
+#edit legend{display:none}
+#edit b{font:400 1.6rem/1.6 var(--display)}
+#edit input,#edit textarea{width:100%;border:2px solid var(--ink);background:var(--white);border-radius:10px;padding:.55rem .7rem}
+#edit fieldset textarea{grid-column:2}
+#out{height:8rem;font-size:.85rem;margin-top:1rem}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important}}
+</style>
+</head>
+<body>
+
+<main class="stage" id="gate">
+  <div class="gift" id="gift">
+    <div class="lid">
+      <svg class="bow" viewBox="0 0 150 60" aria-hidden="true"><g fill="#FFE48A"><path d="M72 50C50 8 12-4 8 18s34 38 64 36z"/><path d="M78 50C100 8 138-4 142 18s-34 38-64 36z"/></g><circle cx="75" cy="48" r="12" fill="#EDC64F"/></svg>
+    </div>
+    <div class="base"></div>
+    <form class="tag" id="login" autocomplete="off">
+      <label for="who">Who is this for?</label>
+      <div class="row"><input id="who" name="who" autocapitalize="characters" spellcheck="false" required><button class="solid">Open</button></div>
+      <p id="nope" role="status"></p>
+    </form>
+  </div>
+</main>
+
+<main class="stage" id="machine" hidden>
+  <h1 id="hello" tabindex="-1"></h1>
+  <div class="rig">
+    <canvas id="globe" width="600" height="600" aria-hidden="true"></canvas>
+    <div class="body">
+      <button class="knob" id="knob" aria-label="Twist the knob"></button>
+      <div class="chute" id="chute"></div>
+    </div>
+    <div class="foot"></div>
+  </div>
+  <p id="say" role="status"></p>
+  <form class="real" id="real">
+    <label for="n">Got a ball in your hand?</label>
+    <input id="n" inputmode="numeric" maxlength="2" placeholder="No." required>
+    <button class="solid">Open it</button>
+  </form>
+  <div class="kept" id="kept"></div>
+  <button class="line" id="reset" hidden>Put all the balls back</button>
+</main>
+
+<section id="edit" hidden>
+  <h1>Edit what's in the balls</h1>
+  <p>Change anything, then press the button and paste the result over everything in <strong>ks/notes.json</strong> on GitHub.</p>
+  <label>Heading on the machine <input id="e-hello"></label>
+  <div id="rows"></div>
+  <label>Word that opens the box (upper or lower case both work) <input id="e-word"></label>
+  <p><button class="solid" id="save">Copy the new notes</button> <span id="saved" role="status"></span></p>
+  <textarea id="out" readonly aria-label="New contents for notes.json"></textarea>
+</section>
+
+<dialog id="slip" aria-labelledby="t">
+  <div class="slip"><div class="num" id="num"></div><h2 id="t"></h2><p id="x"></p><button class="solid" id="keep">Keep it</button></div>
+</dialog>
+
+<script>
+/* The notes sit scrambled in notes.json and the name on the tag unscrambles them.
+   To change them, open /ks/#edit and sign in. */
+const $ = id => document.getElementById(id);
+const COLORS = ['#FFE48A','#7FD6C2','#FFB061','#A9B9FF','#FFF8FB','#FF7F9F'];
+const colour = n => COLORS[(n - 1) % COLORS.length];
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clean = s => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+const b64 = u => { let s = ''; for (const b of u) s += String.fromCharCode(b); return btoa(s); };
+const un64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+let data, word, opened = [], dropped = null, busy = false;
+
+async function keyFor(w, salt){
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(clean(w)), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2', hash:'SHA-256', salt, iterations:600000}, k, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
+}
+async function lock(obj, w){
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const box = await crypto.subtle.encrypt({name:'AES-GCM', iv}, await keyFor(w, salt), new TextEncoder().encode(JSON.stringify(obj)));
+  return JSON.stringify({salt:b64(salt), iv:b64(iv), box:b64(new Uint8Array(box))});
+}
+async function unlock(j, w){
+  const raw = await crypto.subtle.decrypt({name:'AES-GCM', iv:un64(j.iv)}, await keyFor(w, un64(j.salt)), un64(j.box));
+  return JSON.parse(new TextDecoder().decode(raw));
+}
+
+$('login').onsubmit = async e => {
+  e.preventDefault();
+  if (busy) return;
+  busy = true; $('nope').textContent = 'Checking the tag…';
+  let j;
+  try { const r = await fetch('notes.json', {cache:'no-store'}); if (!r.ok) throw 0; j = await r.json(); }
+  catch { $('nope').textContent = "The box didn't load. Check your connection and try again."; busy = false; return; }
+  try { data = await unlock(j, $('who').value); }
+  catch { $('nope').textContent = "That's not the name on the box. Try your initials."; $('who').select(); busy = false; return; }
+  word = $('who').value; busy = false;
+  if (location.hash === '#edit') { $('gate').hidden = true; return edit(); }
+  $('gift').classList.add('opening');
+  setTimeout(start, still ? 0 : 1050);
+};
+
+/* ---------- machine ---------- */
+const remember = () => { try { localStorage.setItem('ks-opened', JSON.stringify(opened)); } catch {} };
+function start(){
+  $('gate').hidden = true; $('machine').hidden = false; scrollTo(0, 0);
+  try { opened = JSON.parse(localStorage.getItem('ks-opened')) || []; } catch {}
+  opened = opened.filter(n => data.balls[n - 1]);
+  $('hello').textContent = data.hello; $('hello').focus({preventScroll:true});
+  fill(); kept(); prompt(); frame();
+}
+function prompt(){
+  const left = data.balls.length - opened.length;
+  $('knob').disabled = !left && !dropped;
+  $('say').textContent = dropped ? 'Tap the ball to open it.' : left ? 'Twist the knob.' : "That's all of them. Tap any ball below to read it again.";
+}
+function kept(){
+  $('kept').replaceChildren(...opened.map(n => {
+    const b = document.createElement('button');
+    b.textContent = n; b.style.background = colour(n);
+    b.setAttribute('aria-label', 'Read ball ' + n + ' again'); b.onclick = () => show(n);
+    return b;
+  }));
+  $('reset').hidden = !opened.length;
+}
+function show(n){
+  const b = data.balls[n - 1];
+  $('num').textContent = n; $('num').style.background = colour(n);
+  $('t').textContent = b.title; $('x').textContent = b.text; $('slip').showModal();
+}
+function take(n){
+  if (!opened.includes(n)) { opened.push(n); remember(); }
+  balls = balls.filter(b => b.n !== n);
+  if (dropped === n) { dropped = null; $('chute').replaceChildren(); }
+  kept(); prompt(); show(n);
+}
+let turns = 0;
+$('knob').onclick = () => {
+  if (busy) return;
+  if (dropped) { $('say').textContent = 'Open the one in the tray first.'; return; }
+  const pool = balls.map(b => b.n); if (!pool.length) return;
+  busy = true; turns++; $('knob').style.transform = `rotate(${turns * 180}deg)`;
+  $('say').textContent = 'Here it comes…'; stir = 45;
+  setTimeout(() => {
+    const n = pool[Math.floor(Math.random() * pool.length)];
+    balls = balls.filter(b => b.n !== n); dropped = n; busy = false;
+    const d = document.createElement('button');
+    d.className = 'drop in'; d.textContent = n; d.style.background = colour(n);
+    d.setAttribute('aria-label', 'Open ball ' + n); d.onclick = () => take(n);
+    $('chute').replaceChildren(d); prompt();
+    if (still) draw();
+  }, still ? 0 : 850);
+};
+$('real').onsubmit = e => {
+  e.preventDefault(); if (busy) return;
+  const n = Number($('n').value);
+  if (!Number.isInteger(n) || !data.balls[n - 1]) { $('say').textContent = `The balls go from 1 to ${data.balls.length}.`; return; }
+  $('n').value = ''; $('n').blur(); take(n); if (still) draw();
+};
+$('keep').onclick = () => $('slip').close();
+$('slip').onclick = e => { if (e.target === $('slip')) $('slip').close(); };
+$('reset').onclick = () => {
+  if (busy) return;
+  opened = []; dropped = null; $('chute').replaceChildren(); remember(); fill(); kept(); prompt();
+  if (still) { settle(); draw(); }
+};
+
+/* balls in the globe: circles that fall, bump and stay inside a bigger circle */
+const c = $('globe').getContext('2d'), R = 278, r = 48;
+let balls = [], stir = 0;
+function fill(){
+  balls = data.balls.map((_, i) => i + 1).filter(n => !opened.includes(n))
+    .map((n, i) => ({n, x:170 + (i % 4) * 88, y:130 + Math.floor(i / 4) * 95, vx:Math.random() * 4 - 2, vy:0, a:Math.random() - .5}));
+}
+function step(){
+  for (const b of balls) {
+    b.vy += .55;
+    if (stir > 0) { b.vx += (Math.random() - .5) * 7; b.vy -= Math.random() * 3.2; }
+    b.vx *= .985; b.vy *= .985; b.x += b.vx; b.y += b.vy; b.a += b.vx / r;
+  }
+  if (stir > 0) stir--;
+  for (let k = 0; k < 5; k++) {
+    for (let i = 0; i < balls.length; i++) for (let j = i + 1; j < balls.length; j++) {
+      const p = balls[i], q = balls[j], dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1;
+      if (d < 2 * r) {
+        const nx = dx / d, ny = dy / d, o = (2 * r - d) / 2;
+        p.x -= nx * o; p.y -= ny * o; q.x += nx * o; q.y += ny * o;
+        const v = (q.vx - p.vx) * nx + (q.vy - p.vy) * ny;
+        if (v < 0) { p.vx += nx * v * .6; p.vy += ny * v * .6; q.vx -= nx * v * .6; q.vy -= ny * v * .6; }
+      }
+    }
+    for (const b of balls) {
+      const dx = b.x - 300, dy = b.y - 300, d = Math.hypot(dx, dy), m = R - r - 6;
+      if (d > m) {
+        const nx = dx / d, ny = dy / d, v = b.vx * nx + b.vy * ny;
+        b.x = 300 + nx * m; b.y = 300 + ny * m;
+        if (v > 0) { b.vx -= nx * v * 1.3; b.vy -= ny * v * 1.3; }
+      }
+    }
+  }
+}
+function settle(){ for (let i = 0; i < 400; i++) step(); }
+function draw(){
+  c.clearRect(0, 0, 600, 600);
+  c.fillStyle = '#FFD3E3'; c.beginPath(); c.arc(300, 300, R, 0, 7); c.fill();
+  c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '46px "Bagel Fat One",sans-serif';
+  for (const b of balls) {
+    c.save(); c.translate(b.x, b.y); c.rotate(b.a);
+    c.fillStyle = colour(b.n); c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill();
+    c.fillStyle = '#34102B'; c.fillText(b.n, 0, 3); c.restore();
+  }
+  c.strokeStyle = '#FFF8FB'; c.lineWidth = 12; c.beginPath(); c.arc(300, 300, R, 0, 7); c.stroke();
+  c.lineCap = 'round'; c.lineWidth = 16; c.beginPath(); c.arc(300, 300, R - 36, 3.6, 4.25); c.stroke();
+}
+function frame(){
+  if (still) { settle(); draw(); document.fonts.ready.then(draw); return; }
+  let last = 0, owed = 0;
+  requestAnimationFrame(function go(t){
+    owed = Math.min(owed + (last ? t - last : 16.7), 50); last = t;
+    while (owed >= 16.7) { step(); owed -= 16.7; }
+    draw(); requestAnimationFrame(go);
+  });
+}
+
+/* ---------- edit ---------- */
+function edit(){
+  $('edit').hidden = false; $('e-hello').value = data.hello; $('e-word').value = word;
+  $('rows').replaceChildren(...data.balls.map((b, i) => {
+    const f = document.createElement('fieldset');
+    f.innerHTML = `<legend>Ball ${i + 1}</legend><b>${i + 1}</b><input aria-label="Ball ${i + 1} title"><textarea rows="3" aria-label="Ball ${i + 1} note"></textarea>`;
+    f.querySelector('input').value = b.title; f.querySelector('textarea').value = b.text; return f;
+  }));
+}
+$('save').onclick = async () => {
+  if (!clean($('e-word').value)) { $('saved').textContent = 'Add a word that opens the box.'; return; }
+  const next = {hello:$('e-hello').value, balls:[...$('rows').children].map(f => ({title:f.querySelector('input').value, text:f.querySelector('textarea').value}))};
+  $('out').value = await lock(next, $('e-word').value);
+  try { await navigator.clipboard.writeText($('out').value); $('saved').textContent = 'Copied. Paste it into ks/notes.json.'; }
+  catch { $('out').select(); $('saved').textContent = 'Copy the text below into ks/notes.json.'; }
+};
+</script>
+</body>
+</html>

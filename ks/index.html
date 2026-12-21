@@ -65,7 +65,7 @@ h1,h2{font-family:var(--display);font-weight:400;line-height:1.05;margin:0}
 @keyframes fall{0%{transform:translateY(-110px) rotate(-200deg)}65%{transform:none}80%{transform:translateY(-14px)}100%{transform:none}}
 #say{text-align:center;margin:1rem auto .4rem;font-size:1.2rem;font-weight:500;min-height:1.5em;max-width:22rem}
 .real{display:flex;gap:.6rem;align-items:center;justify-content:center;flex-wrap:wrap;margin:.6rem 0 0}
-.real input{width:4.2rem;text-align:center;border:3px solid var(--ink);background:var(--white);border-radius:12px;min-height:44px;font-weight:600}
+.real input{width:6rem;text-align:center;border:3px solid var(--ink);background:var(--white);border-radius:12px;min-height:44px;font-weight:600}
 .line{border:0;background:none;text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:0 .4rem;font-weight:500}
 .kept{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;max-width:22rem;margin:1rem auto 0}
 .kept button{width:44px;height:44px;border:0;border-radius:50%;font:400 1.05rem/1 var(--display);color:var(--ink)}
@@ -79,6 +79,26 @@ dialog::backdrop{background:rgba(52,16,43,.62)}
 .slip p{margin:.7rem 0 1.4rem;font-size:1.2rem;white-space:pre-line}
 dialog[open] .slip{animation:unroll .4s ease-out}
 @keyframes unroll{from{clip-path:inset(-50px 0 85% 0)}to{clip-path:inset(-50px 0 0 0)}}
+
+/* choosing, and bingo */
+#pick h1{font-size:clamp(2.4rem,11vw,4rem);text-align:center;text-wrap:balance;margin-bottom:1.6rem}
+.big{display:flex;align-items:center;gap:1rem;width:min(330px,88vw);border:0;border-radius:26px;background:var(--red);color:#fff;font:400 1.6rem/1.1 var(--display);padding:1rem 1.2rem;margin-bottom:.9rem;text-align:left}
+.big:hover{background:var(--red-dark)}
+.big b{flex:none;width:60px;height:60px;border-radius:50%;background:var(--butter);color:var(--ink);display:grid;place-items:center;font-weight:400}
+.big.b2{background:var(--blue)}.big.b2:hover{background:#19359A}
+#bingo{align-content:start}
+#bingo h1{font-size:clamp(2.1rem,9vw,3rem)}
+#bingo>p{max-width:22rem;text-align:center;margin:.5rem 0 1rem}
+#card{border-collapse:separate;border-spacing:4px;background:var(--red);border-radius:18px;padding:6px;width:min(360px,94vw);table-layout:fixed}
+#card th{font:400 1.8rem/1.4 var(--display);color:var(--butter)}
+#card td{padding:0}
+#card button{display:grid;place-items:center;width:100%;aspect-ratio:1;border:0;background:var(--white);border-radius:6px;font-weight:600;font-size:1.35rem;padding:0;position:relative;touch-action:manipulation}
+#card .free{font-size:1rem}
+#card [aria-pressed=true]::after{content:"";position:absolute;inset:7%;border-radius:50%;background:var(--blue);opacity:.42;transform:translate(var(--dx),var(--dy))}
+#card .hit{background:var(--butter)}
+#won{background:var(--white);border-radius:22px;padding:1.1rem 1.2rem;margin-top:1rem;width:min(360px,94vw);text-align:center}
+#won h2{font-size:2.2rem}#won p{margin:.4rem 0 .8rem}
+#won strong{display:block;font:400 2.4rem/1.2 var(--display);letter-spacing:.08em}
 
 /* what kind of day */
 #day{max-width:22rem;margin:0 auto 1.4rem;text-align:center}
@@ -111,6 +131,7 @@ dialog[open] .slip{animation:unroll .4s ease-out}
 #edit b{font:400 1.6rem/1.6 var(--display)}
 #edit input,#edit textarea{width:100%;border:2px solid var(--ink);background:var(--white);border-radius:10px;padding:.55rem .7rem}
 #edit fieldset textarea{grid-column:2}
+#wins fieldset{grid-template-columns:4.6rem 1fr!important}
 #edit h2{font-size:1.6rem;margin:2.4rem 0 .5rem}
 #edit label{display:block;margin:.8rem 0}
 #edit .plate{background:var(--white);border-radius:18px;padding:1rem 1.1rem 1.2rem;margin:1.2rem 0}
@@ -140,6 +161,22 @@ dialog[open] .slip{animation:unroll .4s ease-out}
   </div>
 </main>
 
+<main class="stage" id="pick" hidden>
+  <h1 id="hi" tabindex="-1"></h1>
+  <button class="big" id="go-open"><b>7</b>Open something</button>
+  <button class="big b2" id="go-bingo"><b>B</b>Play bingo</button>
+</main>
+
+<main class="stage" id="bingo" hidden>
+  <h1 id="b-head" tabindex="-1">Bingo for two</h1>
+  <p>Open this on both phones. One of you spins and calls, and you both dab. First full line wins a code.</p>
+  <table id="card"></table>
+  <div id="won" hidden><h2>Bingo!</h2><p id="w-line"></p><p>Your code</p><strong id="w-code"></strong><button class="solid" id="w-go">Use the code</button></div>
+  <p id="b-say" role="status"></p>
+  <button class="solid" id="fresh">New card</button>
+  <button class="line" id="to-open">Go to the ball machine</button>
+</main>
+
 <main class="stage" id="machine" hidden>
   <h1 id="hello" tabindex="-1"></h1>
   <section id="day" hidden><h2>What kind of day did you have?</h2><div class="chips" id="days"></div><p id="d-say" role="status"></p></section>
@@ -154,12 +191,13 @@ dialog[open] .slip{animation:unroll .4s ease-out}
   <p id="say" role="status"></p>
   <section id="voices" hidden><h2>Voice notes</h2><div id="vlist"></div></section>
   <form class="real" id="real">
-    <label for="n">Got a ball in your hand?</label>
-    <input id="n" inputmode="numeric" maxlength="2" placeholder="No." required>
+    <label for="n">Got a ball or a code?</label>
+    <input id="n" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
     <button class="solid">Open it</button>
   </form>
   <div class="kept" id="kept"></div>
   <button class="line" id="reset" hidden>Put all the balls back</button>
+  <button class="line" id="to-bingo">Play bingo</button>
 </main>
 
 <section id="edit" hidden>
@@ -210,8 +248,11 @@ dialog[open] .slip{animation:unroll .4s ease-out}
     <h2>What's in the balls</h2>
     <label>Heading on the machine <input id="e-hello"></label>
     <div id="rows"></div>
+    <h2>Bingo wins</h2>
+    <p>Either of you can win these, so write them for "the winner".</p>
+    <div id="wins"></div>
     <label>Name that opens the box <input id="e-word"></label>
-    <p><button class="solid" id="save">Save the balls</button> <span id="saved" role="status"></span></p>
+    <p><button class="solid" id="save">Save the balls and wins</button> <span id="saved" role="status"></span></p>
     <button class="line" id="forget">Disconnect this phone</button>
   </div>
 </section>
@@ -269,13 +310,20 @@ $('login').onsubmit = async e => {
   setTimeout(start, still ? 0 : 1050);
 };
 
+const FOCUS = {pick:'hi', machine:'hello', bingo:'b-head'};
+function go(id){
+  for (const k in FOCUS) $(k).hidden = k !== id;
+  if (id === 'bingo') deal(false);
+  player.pause(); scrollTo(0, 0); $(FOCUS[id]).focus({preventScroll:true});
+}
+
 /* ---------- machine ---------- */
 const remember = () => { try { localStorage.setItem('ks-opened', JSON.stringify(opened)); } catch {} };
 function start(){
-  $('gate').hidden = true; $('machine').hidden = false; scrollTo(0, 0);
+  $('gate').hidden = true; $('hi').textContent = data.hello; go('pick');
   try { opened = JSON.parse(localStorage.getItem('ks-opened')) || []; } catch {}
   opened = opened.filter(n => data.balls[n - 1]);
-  $('hello').textContent = data.hello; $('hello').focus({preventScroll:true});
+  $('hello').textContent = data.hello;
   fill(); kept(); prompt(); voices(); day(); frame();
 }
 function prompt(){
@@ -322,7 +370,13 @@ $('knob').onclick = () => {
 };
 $('real').onsubmit = e => {
   e.preventDefault(); if (busy) return;
+  const win = (data.wins || []).find(w => clean(w.code) === clean($('n').value));
+  if (win) {
+    $('n').value = ''; $('n').blur(); plain(true); $('more').hidden = true; $('t').textContent = win.title;
+    $('x').hidden = false; $('x').textContent = win.text; $('slip').showModal(); return;
+  }
   const n = Number($('n').value);
+  if (Number.isNaN(n)) { $('say').textContent = "That code doesn't open anything. Check the letters."; return; }
   if (!Number.isInteger(n) || !data.balls[n - 1]) { $('say').textContent = n > data.balls.length && n <= 75 ? `That one's for playing bingo. Prizes are on 1 to ${data.balls.length}.` : `Prizes are on balls 1 to ${data.balls.length}.`; return; }
   $('n').value = ''; $('n').blur(); take(n); if (still) draw();
 };
@@ -385,12 +439,65 @@ function draw(){
 function frame(){
   if (still) { settle(); draw(); document.fonts.ready.then(draw); return; }
   let last = 0, owed = 0;
-  requestAnimationFrame(function go(t){
+  requestAnimationFrame(function turn(t){
     owed = Math.min(owed + (last ? t - last : 16.7), 50); last = t;
     while (owed >= 16.7) { step(); owed -= 16.7; }
-    draw(); requestAnimationFrame(go);
+    if (!$('machine').hidden) draw();
+    requestAnimationFrame(turn);
   });
 }
+
+/* ---------- bingo ---------- */
+let card = null;
+try { card = JSON.parse(localStorage.getItem('ks-card')); } catch {}
+const LINES = [...Array(5).keys()].flatMap(i => [[0,1,2,3,4].map(j => i * 5 + j), [0,1,2,3,4].map(j => j * 5 + i)]).concat([[0,6,12,18,24], [4,8,12,16,20]]);
+const keepCard = () => { try { localStorage.setItem('ks-card', JSON.stringify(card)); } catch {} };
+function rand(n){ return crypto.getRandomValues(new Uint32Array(1))[0] % n; }
+function deal(fresh){
+  if (fresh || !card) {
+    const cols = [0,1,2,3,4].map(c => { const p = Array.from({length:15}, (_, i) => c * 15 + i + 1); return [0,1,2,3,4].map(() => p.splice(rand(p.length), 1)[0]); });
+    card = {nums:Array.from({length:25}, (_, i) => i === 12 ? 0 : cols[i % 5][Math.floor(i / 5)]), on:[12], code:''}; keepCard();
+  }
+  const head = document.createElement('tr');
+  head.append(...'BINGO'.split('').map(l => { const h = document.createElement('th'); h.scope = 'col'; h.textContent = l; return h; }));
+  $('card').replaceChildren(head, ...[0,1,2,3,4].map(y => {
+    const tr = document.createElement('tr');
+    tr.append(...[0,1,2,3,4].map(x => {
+      const i = y * 5 + x, td = document.createElement('td'), b = document.createElement('button');
+      b.textContent = card.nums[i] || 'Free'; if (i === 12) b.className = 'free';
+      b.setAttribute('aria-label', card.nums[i] ? 'BINGO'[x] + ' ' + card.nums[i] : 'Free space');
+      b.style.setProperty('--dx', (i * 7 % 5 - 2) + 'px'); b.style.setProperty('--dy', (i * 3 % 5 - 2) + 'px');
+      b.onclick = () => dab(i); td.append(b); return td;
+    })); return tr;
+  }));
+  paint();
+}
+function dab(i){
+  if (i === 12 || card.code) return;
+  card.on = card.on.includes(i) ? card.on.filter(k => k !== i) : [...card.on, i];
+  if (LINES.some(l => l.every(k => card.on.includes(k)))) {
+    const w = data.wins || []; card.code = w.length ? w[rand(w.length)].code : '-';
+  }
+  sure = false; $('b-say').textContent = ''; $('fresh').textContent = 'New card'; keepCard(); paint();
+  if (card.code) $('won').scrollIntoView({behavior:still ? 'auto' : 'smooth', block:'nearest'});
+}
+function paint(){
+  const line = LINES.find(l => l.every(k => card.on.includes(k)));
+  $('card').querySelectorAll('button').forEach((b, i) => { b.setAttribute('aria-pressed', card.on.includes(i)); b.classList.toggle('hit', !!line && line.includes(i)); });
+  $('won').hidden = !card.code;
+  if (card.code && line) {
+    $('w-line').textContent = 'Read these back to check: ' + line.map(i => i === 12 ? 'free' : 'BINGO'[i % 5] + card.nums[i]).join(', ') + '.';
+    $('w-code').textContent = card.code;
+  }
+}
+let sure = false;
+$('fresh').onclick = () => {
+  if (card.on.length > 1 && !card.code && !sure) { sure = true; $('fresh').textContent = 'Tap again to swap it'; $('b-say').textContent = 'Your dabs on this card will be gone.'; return; }
+  sure = false; $('fresh').textContent = 'New card'; $('b-say').textContent = ''; deal(true);
+};
+$('w-go').onclick = () => { go('machine'); $('n').value = ''; $('n').focus(); $('say').textContent = 'Type your code: ' + card.code; };
+$('go-open').onclick = $('to-open').onclick = () => go('machine');
+$('go-bingo').onclick = $('to-bingo').onclick = () => go('bingo');
 
 /* ---------- voice notes ---------- */
 const audioKey = () => crypto.subtle.importKey('raw', un64(data.audioKey), 'AES-GCM', false, ['encrypt','decrypt']);
@@ -493,6 +600,12 @@ async function edit(){
     f.innerHTML = `<legend>Ball ${i + 1}</legend><b>${i + 1}</b><input aria-label="Ball ${i + 1} title"><textarea rows="3" aria-label="Ball ${i + 1} note"></textarea>`;
     f.querySelector('input').value = b.title; f.querySelector('textarea').value = b.text; return f;
   }));
+  $('wins').replaceChildren(...(data.wins || []).map(w => {
+    const f = document.createElement('fieldset'); f.dataset.code = w.code;
+    f.innerHTML = '<legend></legend><b></b><input aria-label="Win title"><textarea rows="2" aria-label="What the winner gets"></textarea>';
+    f.querySelector('legend').textContent = f.querySelector('b').textContent = w.code;
+    f.querySelector('input').value = w.title; f.querySelector('textarea').value = w.text; return f;
+  }));
   chips('v-tags'); chips('l-tags'); mine();
 }
 function chips(id){
@@ -542,6 +655,7 @@ $('save').onclick = () => guard('saved', async () => {
   $('saved').textContent = 'Saving…';
   await change(d => {
     d.hello = $('e-hello').value;
+    d.wins = [...$('wins').children].map(f => ({code:f.dataset.code, title:f.querySelector('input').value, text:f.querySelector('textarea').value}));
     d.balls = [...$('rows').children].map(f => ({title:f.querySelector('input').value, text:f.querySelector('textarea').value}));
   }, w);
   $('saved').textContent = 'Saved. It shows up in a minute or two.';

@@ -96,6 +96,9 @@ dialog[open] .slip{animation:unroll .4s ease-out}
 #card .free{font-size:1rem}
 #card [aria-pressed=true]::after{content:"";position:absolute;inset:7%;border-radius:50%;background:var(--blue);opacity:.42;transform:translate(var(--dx),var(--dy))}
 #card .hit{background:var(--butter)}
+#caller{width:min(360px,94vw);text-align:center;margin-top:1rem}
+#caller strong{display:block;font:400 3.4rem/1.1 var(--display)}
+#caller p{margin:.3rem 0 .8rem;font-weight:500;overflow-wrap:anywhere}
 #won{background:var(--white);border-radius:22px;padding:1.1rem 1.2rem;margin-top:1rem;width:min(360px,94vw);text-align:center}
 #won h2{font-size:2.2rem}#won p{margin:.4rem 0 .8rem}
 #won strong{display:block;font:400 2.4rem/1.2 var(--display);letter-spacing:.08em}
@@ -169,9 +172,10 @@ dialog[open] .slip{animation:unroll .4s ease-out}
 
 <main class="stage" id="bingo" hidden>
   <h1 id="b-head" tabindex="-1">Bingo for two</h1>
-  <p>Open this on both phones. One of you spins and calls, and you both dab. First full line wins a code.</p>
+  <p>Open this on both phones. One of you draws and calls, and you both dab. First full line wins a code.</p>
   <table id="card"></table>
   <div id="won" hidden><h2>Bingo!</h2><p id="w-line"></p><p>Your code</p><strong id="w-code"></strong><button class="solid" id="w-go">Use the code</button></div>
+  <section id="caller"><strong id="c-now" role="status"></strong><p id="c-old"></p><button class="solid red" id="draw">Draw a number</button> <button class="line" id="c-new" hidden>Start over</button></section>
   <p id="b-say" role="status"></p>
   <button class="solid" id="fresh">New card</button>
   <button class="line" id="to-open">Go to the ball machine</button>
@@ -451,6 +455,17 @@ function frame(){
 let card = null;
 try { card = JSON.parse(localStorage.getItem('ks-card')); } catch {}
 const LINES = [...Array(5).keys()].flatMap(i => [[0,1,2,3,4].map(j => i * 5 + j), [0,1,2,3,4].map(j => j * 5 + i)]).concat([[0,6,12,18,24], [4,8,12,16,20]]);
+let called = [];
+try { called = JSON.parse(localStorage.getItem('ks-called')) || []; } catch {}
+const ball = n => 'BINGO'[Math.floor((n - 1) / 15)] + n;
+function caller(){
+  try { localStorage.setItem('ks-called', JSON.stringify(called)); } catch {}
+  $('c-now').textContent = called.length ? ball(called.at(-1)) : '';
+  $('c-old').textContent = called.length > 1 ? 'Before that: ' + called.slice(0, -1).reverse().map(ball).join(', ') : called.length ? '' : 'Only the person calling needs this button.';
+  $('draw').disabled = called.length > 74; $('c-new').hidden = !called.length;
+}
+$('draw').onclick = () => { const left = Array.from({length:75}, (_, i) => i + 1).filter(n => !called.includes(n)); called.push(left[rand(left.length)]); caller(); };
+$('c-new').onclick = () => { called = []; caller(); };
 const keepCard = () => { try { localStorage.setItem('ks-card', JSON.stringify(card)); } catch {} };
 function rand(n){ return crypto.getRandomValues(new Uint32Array(1))[0] % n; }
 function deal(fresh){
@@ -470,7 +485,7 @@ function deal(fresh){
       b.onclick = () => dab(i); td.append(b); return td;
     })); return tr;
   }));
-  paint();
+  paint(); caller();
 }
 function dab(i){
   if (i === 12 || card.code) return;

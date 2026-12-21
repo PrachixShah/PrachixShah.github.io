@@ -80,7 +80,19 @@ dialog::backdrop{background:rgba(52,16,43,.62)}
 dialog[open] .slip{animation:unroll .4s ease-out}
 @keyframes unroll{from{clip-path:inset(-50px 0 85% 0)}to{clip-path:inset(-50px 0 0 0)}}
 
-/* edit mode, at /ks/#edit */
+/* voice notes */
+#voices{width:320px;max-width:100%;margin-top:1.4rem}
+#voices h2{font-size:1.6rem;text-align:center;margin-bottom:.7rem}
+.voice{display:flex;align-items:center;gap:.8rem;width:100%;text-align:left;border:0;background:var(--white);border-radius:18px;padding:.6rem .9rem .6rem .6rem;margin-bottom:.6rem;position:relative;overflow:hidden}
+.voice i{flex:none;width:48px;height:48px;border-radius:50%;background:var(--blue);display:grid;place-items:center}
+.voice i::before{content:"";border-left:16px solid #fff;border-top:10px solid transparent;border-bottom:10px solid transparent;margin-left:4px}
+.voice.on i::before{border:0;width:16px;height:18px;margin:0;border-left:5px solid #fff;border-right:5px solid #fff}
+.voice span{flex:1;min-width:0;line-height:1.25;font-weight:600;overflow-wrap:anywhere}
+.voice small{display:block;font-weight:400;font-size:.95rem}
+.voice em{font-style:normal;font-weight:600;background:var(--butter);border-radius:999px;padding:.1rem .6rem}
+.voice u{position:absolute;left:0;bottom:0;height:4px;width:100%;background:var(--blue);transform:scaleX(0);transform-origin:left}
+
+/* edit mode: the link with &edit on the end */
 #edit{max-width:44rem;margin:0 auto;padding:2rem 1rem 4rem}
 #edit h1{font-size:2.2rem}
 #edit fieldset{border:0;padding:0;margin:1.2rem 0;display:grid;grid-template-columns:2.6rem 1fr;gap:.4rem .7rem;align-items:start}
@@ -88,7 +100,16 @@ dialog[open] .slip{animation:unroll .4s ease-out}
 #edit b{font:400 1.6rem/1.6 var(--display)}
 #edit input,#edit textarea{width:100%;border:2px solid var(--ink);background:var(--white);border-radius:10px;padding:.55rem .7rem}
 #edit fieldset textarea{grid-column:2}
-#out{height:8rem;font-size:.85rem;margin-top:1rem}
+#edit h2{font-size:1.6rem;margin:2.4rem 0 .5rem}
+#edit label{display:block;margin:.8rem 0}
+#edit .plate{background:var(--white);border-radius:18px;padding:1rem 1.1rem 1.2rem;margin:1.2rem 0}
+#edit .plate h2{margin-top:0}
+#edit audio{width:100%;margin:.6rem 0}
+#edit ol{padding-left:1.2rem}#edit li{margin:.35rem 0}
+#edit a{color:inherit}
+.red{background:var(--red)}.red:hover{background:var(--red-dark)}
+.solid:disabled{opacity:.5;cursor:default}
+.mine{display:flex;gap:.6rem;align-items:center;justify-content:space-between}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important}}
 </style>
 </head>
@@ -119,6 +140,7 @@ dialog[open] .slip{animation:unroll .4s ease-out}
     <div class="foot"></div>
   </div>
   <p id="say" role="status"></p>
+  <section id="voices" hidden><h2>Voice notes</h2><div id="vlist"></div></section>
   <form class="real" id="real">
     <label for="n">Got a ball in your hand?</label>
     <input id="n" inputmode="numeric" maxlength="2" placeholder="No." required>
@@ -129,13 +151,41 @@ dialog[open] .slip{animation:unroll .4s ease-out}
 </main>
 
 <section id="edit" hidden>
-  <h1>Edit what's in the balls</h1>
-  <p>Change anything, then press the button and paste the result over everything in <strong>ks/notes.json</strong> on GitHub.</p>
-  <label>Heading on the machine <input id="e-hello"></label>
-  <div id="rows"></div>
-  <label>Word that opens the box (upper or lower case both work) <input id="e-word"></label>
-  <p><button class="solid" id="save">Copy the new notes</button> <span id="saved" role="status"></span></p>
-  <textarea id="out" readonly aria-label="New contents for notes.json"></textarea>
+  <h1>Your side of the box</h1>
+
+  <div class="plate" id="setup">
+    <h2>Connect this phone, once</h2>
+    <p>This lets the page save to your GitHub. The key stays in this browser.</p>
+    <ol>
+      <li><a href="https://github.com/settings/personal-access-tokens/new?name=ks%20box&contents=write" target="_blank" rel="noopener noreferrer">Make a GitHub token</a>.</li>
+      <li>Under Repository access, choose Only select repositories, then PrachixShah.github.io.</li>
+      <li>Under Permissions, set Contents to Read and write.</li>
+      <li>Generate it, copy it and paste it here.</li>
+    </ol>
+    <label>GitHub token <input id="token" type="password" autocomplete="off"></label>
+    <button class="solid" id="connect">Connect</button> <span id="c-say" role="status"></span>
+  </div>
+
+  <div id="tools" hidden>
+    <div class="plate">
+      <h2>Leave a voice note</h2>
+      <p><button class="solid red" id="rec">Record</button> <span id="r-say" role="status"></span></p>
+      <label>Or pick a recording you already have <input id="file" type="file" accept="audio/*"></label>
+      <div id="ready" hidden>
+        <audio id="hear" controls></audio>
+        <label>Name it <input id="v-title" maxlength="60" placeholder="For when you wake up"></label>
+        <button class="solid" id="send">Send it</button>
+      </div>
+      <p id="v-say" role="status"></p>
+      <div id="mine"></div>
+    </div>
+    <h2>What's in the balls</h2>
+    <label>Heading on the machine <input id="e-hello"></label>
+    <div id="rows"></div>
+    <label>Name that opens the box <input id="e-word"></label>
+    <p><button class="solid" id="save">Save the balls</button> <span id="saved" role="status"></span></p>
+    <button class="line" id="forget">Disconnect this phone</button>
+  </div>
 </section>
 
 <dialog id="slip" aria-labelledby="t">
@@ -143,8 +193,9 @@ dialog[open] .slip{animation:unroll .4s ease-out}
 </dialog>
 
 <script>
-/* The notes sit scrambled in notes.json and the name on the tag unscrambles them.
-   To change them, open /ks/#edit and sign in. */
+/* Notes and voice notes are encrypted before they reach GitHub. Opening them takes the
+   long secret in the link (after #box=) plus the name on the tag. Never commit the secret.
+   To add or change things, open the same link with &edit on the end. */
 const $ = id => document.getElementById(id);
 const COLORS = ['#FFE48A','#7FD6C2','#FFB061','#A9B9FF','#FFF8FB','#FF7F9F'];
 const colour = n => COLORS[(n - 1) % COLORS.length];
@@ -152,10 +203,14 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clean = s => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 const b64 = u => { let s = ''; for (const b of u) s += String.fromCharCode(b); return btoa(s); };
 const un64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const hash = new URLSearchParams(location.hash.slice(1)), editing = hash.has('edit');
+let secret = hash.get('box') || '';
+try { if (secret) localStorage.setItem('ks-box', secret); else secret = localStorage.getItem('ks-box') || ''; } catch {}
+addEventListener('hashchange', () => location.reload());
 let data, word, opened = [], dropped = null, busy = false;
 
 async function keyFor(w, salt){
-  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(clean(w)), 'PBKDF2', false, ['deriveKey']);
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(clean(w) + '|' + secret), 'PBKDF2', false, ['deriveKey']);
   return crypto.subtle.deriveKey({name:'PBKDF2', hash:'SHA-256', salt, iterations:600000}, k, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
 }
 async function lock(obj, w){
@@ -171,6 +226,7 @@ async function unlock(j, w){
 $('login').onsubmit = async e => {
   e.preventDefault();
   if (busy) return;
+  if (!secret) { $('nope').textContent = 'This box only opens from the link you were sent.'; return; }
   busy = true; $('nope').textContent = 'Checking the tag…';
   let j;
   try { const r = await fetch('notes.json', {cache:'no-store'}); if (!r.ok) throw 0; j = await r.json(); }
@@ -178,7 +234,7 @@ $('login').onsubmit = async e => {
   try { data = await unlock(j, $('who').value); }
   catch { $('nope').textContent = "That's not the name on the box. Try your initials."; $('who').select(); busy = false; return; }
   word = $('who').value; busy = false;
-  if (location.hash === '#edit') { $('gate').hidden = true; return edit(); }
+  if (editing) { $('gate').hidden = true; return edit(); }
   $('gift').classList.add('opening');
   setTimeout(start, still ? 0 : 1050);
 };
@@ -190,7 +246,7 @@ function start(){
   try { opened = JSON.parse(localStorage.getItem('ks-opened')) || []; } catch {}
   opened = opened.filter(n => data.balls[n - 1]);
   $('hello').textContent = data.hello; $('hello').focus({preventScroll:true});
-  fill(); kept(); prompt(); frame();
+  fill(); kept(); prompt(); voices(); frame();
 }
 function prompt(){
   const left = data.balls.length - opened.length;
@@ -305,22 +361,163 @@ function frame(){
   });
 }
 
-/* ---------- edit ---------- */
-function edit(){
-  $('edit').hidden = false; $('e-hello').value = data.hello; $('e-word').value = word;
+/* ---------- voice notes ---------- */
+const audioKey = () => crypto.subtle.importKey('raw', un64(data.audioKey), 'AES-GCM', false, ['encrypt','decrypt']);
+const mmss = t => Math.floor(t / 60) + ':' + String(Math.round(t % 60)).padStart(2, '0');
+const player = new Audio(), sounds = {};
+let playing = null, heard = [];
+try { heard = JSON.parse(localStorage.getItem('ks-heard')) || []; } catch {}
+function voices(){
+  const list = data.voices || [];
+  $('voices').hidden = !list.length;
+  $('vlist').replaceChildren(...list.slice().reverse().map(v => {
+    const b = document.createElement('button'), s = document.createElement('span'), m = document.createElement('small');
+    b.className = 'voice'; b.append(document.createElement('i'));
+    s.textContent = v.title;
+    m.textContent = new Date(v.at).toLocaleDateString(undefined, {month:'long', day:'numeric'}) + (v.secs ? ', ' + mmss(v.secs) : '');
+    s.append(m); b.append(s);
+    if (!heard.includes(v.id)) { const e = document.createElement('em'); e.textContent = 'New'; b.append(e); }
+    b.append(document.createElement('u')); b.onclick = () => play(v, b, m); return b;
+  }));
+}
+async function play(v, b, m){
+  if (playing === b) { player.paused ? player.play() : player.pause(); return; }
+  player.pause(); if (playing) { playing.classList.remove('on'); playing.querySelector('u').style.transform = ''; }
+  playing = b;
+  try {
+    if (!sounds[v.id]) {
+      m.textContent = 'Loading…';
+      const r = await fetch('voice/' + v.id + '.bin'); if (!r.ok) throw 0;
+      const u = new Uint8Array(await r.arrayBuffer());
+      const raw = await crypto.subtle.decrypt({name:'AES-GCM', iv:u.slice(0, 12)}, await audioKey(), u.slice(12));
+      sounds[v.id] = URL.createObjectURL(new Blob([raw], {type:v.type}));
+    }
+  } catch { m.textContent = "This one didn't load. Try again in a minute."; if (playing === b) playing = null; return; }
+  if (playing !== b) return;
+  m.textContent = v.secs ? mmss(v.secs) : 'Playing';
+  player.src = sounds[v.id];
+  try { await player.play(); }
+  catch (e) { if (e.name === 'AbortError') return; m.textContent = e.name === 'NotAllowedError' ? 'Ready. Tap again to play.' : "This phone can't play this recording."; return; }
+  if (!heard.includes(v.id)) { heard.push(v.id); try { localStorage.setItem('ks-heard', JSON.stringify(heard)); } catch {} b.querySelector('em')?.remove(); }
+}
+player.onplay = () => playing?.classList.add('on');
+player.onpause = player.onended = () => playing?.classList.remove('on');
+player.ontimeupdate = () => { if (playing && isFinite(player.duration)) playing.querySelector('u').style.transform = `scaleX(${player.currentTime / player.duration})`; };
+
+/* ---------- your side ---------- */
+const API = 'https://api.github.com/repos/PrachixShah/PrachixShah.github.io/contents/ks/';
+let token = '', clip = null, saving = false;
+try { token = localStorage.getItem('ks-token') || ''; } catch {}
+async function gh(path, method = 'GET', body){
+  const r = await fetch(API + path + (method === 'GET' ? '?t=' + Date.now() : ''), {method, cache:'no-store',
+    headers:{Authorization:'Bearer ' + token, Accept:'application/vnd.github+json'}, body:body && JSON.stringify(body)});
+  if (r.ok) return r.json();
+  throw Error(r.status === 401 ? "GitHub didn't accept that token. Make a new one and connect again."
+    : r.status === 403 || r.status === 404 ? 'That token can\'t save to this repository. Check the repository and the Contents permission.'
+    : r.status === 409 ? 'Something else was saving at the same time. Try again.' : 'GitHub had a problem (' + r.status + '). Try again.');
+}
+async function latest(){
+  const f = await gh('notes.json'), d = await unlock(JSON.parse(atob(f.content.replace(/\s/g, ''))), word);
+  d.voices ||= []; return {d, sha:f.sha};
+}
+async function change(fn, w = word){
+  const {d, sha} = await latest(); fn(d);
+  await gh('notes.json', 'PUT', {message:'Update ks', sha, content:btoa(await lock(d, w))});
+  data = d; word = w;
+}
+const why = e => e instanceof TypeError ? "Couldn't reach GitHub. Check your connection and try again." : e.message || 'That didn\'t work. Try again.';
+async function edit(){
+  $('edit').hidden = false; $('setup').hidden = !!token; $('tools').hidden = !token;
+  if (!token) return;
+  try { data = (await latest()).d; } catch (e) { $('setup').hidden = false; $('tools').hidden = true; $('c-say').textContent = why(e); return; }
+  $('e-hello').value = data.hello; $('e-word').value = word;
   $('rows').replaceChildren(...data.balls.map((b, i) => {
     const f = document.createElement('fieldset');
     f.innerHTML = `<legend>Ball ${i + 1}</legend><b>${i + 1}</b><input aria-label="Ball ${i + 1} title"><textarea rows="3" aria-label="Ball ${i + 1} note"></textarea>`;
     f.querySelector('input').value = b.title; f.querySelector('textarea').value = b.text; return f;
   }));
+  mine();
 }
-$('save').onclick = async () => {
-  if (!clean($('e-word').value)) { $('saved').textContent = 'Add a word that opens the box.'; return; }
-  const next = {hello:$('e-hello').value, balls:[...$('rows').children].map(f => ({title:f.querySelector('input').value, text:f.querySelector('textarea').value}))};
-  $('out').value = await lock(next, $('e-word').value);
-  try { await navigator.clipboard.writeText($('out').value); $('saved').textContent = 'Copied. Paste it into ks/notes.json.'; }
-  catch { $('out').select(); $('saved').textContent = 'Copy the text below into ks/notes.json.'; }
+function mine(){
+  $('mine').replaceChildren(...data.voices.slice().reverse().map(v => {
+    const d = document.createElement('div'), s = document.createElement('span'), b = document.createElement('button');
+    d.className = 'mine'; s.textContent = v.title; b.className = 'line'; b.textContent = 'Remove';
+    b.onclick = () => {
+      if (b.textContent === 'Remove') { b.textContent = 'Tap again to remove'; return; }
+      guard('v-say', async () => {
+        $('v-say').textContent = 'Removing…';
+        await change(x => { x.voices = x.voices.filter(y => y.id !== v.id); }); mine();
+        const f = await gh('voice/' + v.id + '.bin'); await gh('voice/' + v.id + '.bin', 'DELETE', {message:'Update ks', sha:f.sha});
+        $('v-say').textContent = 'Removed.';
+      });
+    };
+    d.append(s, b); return d;
+  }));
+}
+async function guard(where, fn){
+  if (saving) return; saving = true;
+  try { await fn(); } catch (e) { $(where).textContent = why(e); }
+  saving = false;
+}
+$('connect').onclick = async () => {
+  token = $('token').value.trim(); if (!token) return;
+  $('c-say').textContent = 'Connecting…'; await edit();
+  if (!$('tools').hidden) { $('token').value = ''; $('c-say').textContent = ''; try { localStorage.setItem('ks-token', token); } catch {} } else token = '';
 };
+$('forget').onclick = () => { try { localStorage.removeItem('ks-token'); } catch {} token = ''; edit(); };
+$('save').onclick = () => guard('saved', async () => {
+  const w = $('e-word').value;
+  if (!clean(w)) { $('saved').textContent = 'Add a name that opens the box.'; return; }
+  $('saved').textContent = 'Saving…';
+  await change(d => {
+    d.hello = $('e-hello').value;
+    d.balls = [...$('rows').children].map(f => ({title:f.querySelector('input').value, text:f.querySelector('textarea').value}));
+  }, w);
+  $('saved').textContent = 'Saved. It shows up in a minute or two.';
+});
+
+let mic = null, tick;
+const LIMIT = 300;
+function ready(blob, secs){
+  if (blob.size > 15e6) { $('r-say').textContent = 'That one is too big. Keep it under 15 MB.'; return; }
+  if (clip) URL.revokeObjectURL($('hear').src);
+  clip = {blob, secs}; $('hear').src = URL.createObjectURL(blob); $('ready').hidden = false; $('v-say').textContent = '';
+}
+$('rec').onclick = async () => {
+  if (mic) { mic.stop(); return; }
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({audio:true}); }
+  catch { $('r-say').textContent = 'Allow the microphone for this page, then tap Record again.'; return; }
+  const type = ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/webm;codecs=opus'].find(t => MediaRecorder.isTypeSupported(t));
+  const bits = [], t0 = Date.now(), secs = () => (Date.now() - t0) / 1000;
+  mic = new MediaRecorder(stream, {...(type && {mimeType:type}), audioBitsPerSecond:64000});
+  mic.ondataavailable = e => bits.push(e.data);
+  mic.onstop = () => {
+    clearInterval(tick); stream.getTracks().forEach(t => t.stop());
+    const len = secs(), kind = (mic.mimeType || type || 'audio/mp4').split(';')[0]; mic = null;
+    $('rec').textContent = 'Record again'; $('r-say').textContent = ''; ready(new Blob(bits, {type:kind}), len);
+  };
+  mic.start(); $('rec').textContent = 'Stop'; $('ready').hidden = true;
+  $('r-say').textContent = '0:00';
+  tick = setInterval(() => { $('r-say').textContent = mmss(Math.floor(secs())); if (secs() >= LIMIT) mic?.stop(); }, 250);
+};
+$('file').onchange = () => { const f = $('file').files[0]; if (f) ready(f, 0); };
+$('hear').onloadedmetadata = () => { if (clip && !clip.secs && isFinite($('hear').duration)) clip.secs = $('hear').duration; };
+$('send').onclick = () => guard('v-say', async () => {
+  if (!clip) return;
+  $('send').disabled = true; $('v-say').textContent = 'Sending…';
+  try {
+    const id = [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(16).padStart(2, '0')).join('');
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const box = new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM', iv}, await audioKey(), await clip.blob.arrayBuffer()));
+    const all = new Uint8Array(12 + box.length); all.set(iv); all.set(box, 12);
+    await gh('voice/' + id + '.bin', 'PUT', {message:'Update ks', content:b64(all)});
+    const v = {id, title:$('v-title').value.trim() || 'A voice note', at:Date.now(), secs:Math.round(clip.secs), type:clip.blob.type || 'audio/mp4'};
+    await change(d => { d.voices.push(v); });
+    clip = null; $('ready').hidden = true; $('v-title').value = ''; $('file').value = ''; mine();
+    $('v-say').textContent = 'Sent. It shows up in her box in a minute or two.';
+  } finally { $('send').disabled = false; }
+});
 </script>
 </body>
 </html>

@@ -22,7 +22,9 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .intro{margin:.8rem 0 1.6rem;font-size:1.2rem}
 fieldset{border:0;padding:0;margin:0}legend{padding:0;margin-bottom:.7rem;font:400 1.5rem/1.1 var(--display)}
-.pick{display:block;width:100%;text-align:left;border:3px solid var(--ink);background:var(--white);border-radius:16px;padding:.65rem 1rem;margin-bottom:.5rem;font-weight:600;min-height:48px}
+h3{font:400 1.25rem/1.2 var(--display);margin:1.2rem 0 .55rem}
+.pills{display:flex;flex-wrap:wrap;gap:.5rem}
+.pick{text-align:left;line-height:1.25;border:3px solid var(--ink);background:var(--white);border-radius:20px;padding:.45rem .9rem;font-weight:600;min-height:46px}
 .pick:hover,.pick[aria-pressed=true]{background:var(--butter)}
 .paper{background:var(--white);border-radius:22px;padding:1.2rem;margin-top:1.4rem}
 .paper p{margin:.4rem 0 .9rem}
@@ -42,8 +44,8 @@ audio{width:100%;margin-top:.7rem}
 
 <main id="form" hidden>
   <h1>Leave her something nice</h1>
-  <p class="intro">Prachi is making a birthday box full of notes from people who love her. Yours goes in it. It's a surprise, so please don't tell her!</p>
-  <fieldset><legend>What do you want to leave?</legend><div id="picks"></div></fieldset>
+  <p class="intro">Prachi is making a birthday box full of notes from people who love her. Pick a prompt below, or sign her yearbook if you shared a last term with her. It's a surprise, so please don't tell her!</p>
+  <fieldset><legend>Pick one. You can do more after.</legend><div id="picks"></div></fieldset>
   <form class="paper" id="paper" hidden>
     <h2 id="p-title" tabindex="-1"></h2><p id="p-help"></p>
     <label>Write it <textarea id="text" rows="6"></textarea></label>
@@ -65,13 +67,30 @@ audio{width:100%;margin-top:.7rem}
 
 <script>
 /* What friends send is locked so that only Prachi's side of the box can open it. */
-const PROMPTS = [
-  {t:'A funny story', h:"Something you did together, or something she did that you still laugh about.", k:[]},
-  {t:'Something I love about her', h:"One specific thing is better than a list. When did you notice it?", k:[]},
-  {t:'For a hard day', h:"She'll open this one when things aren't going well. What would you tell her?", k:['hard']},
-  {t:'A favourite memory', h:"Where were you, and what do you remember most?", k:[]},
-  {t:'Something she taught me', h:"Big or tiny. Recipes count.", k:[]},
-  {t:'Just a nice note', h:"Anything you want her to have.", k:[]}
+const GROUPS = [
+  ['Sign her yearbook', [
+    {t:'Most likely to…', h:"Give her a superlative and tell her why she won it."},
+    {t:'My yearbook message', h:"What would you write across a whole page of hers?"},
+    {t:"I'll never forget when…", h:"The class, the trip, the 2 am thing. Tell it like she's forgotten it."},
+    {t:'If this was our last term together', h:"What do you want her to know before you're in different places?"},
+    {t:'What I\'ll miss about her', h:"Small everyday things count the most."},
+    {t:'My first impression of her', h:"What did you think when you met, and were you right?"},
+    {t:'Where she\'ll be in ten years', h:"Make a prediction. She can check it later."},
+    {t:'Our inside joke', h:"No need to explain it. She'll know."}
+  ]],
+  ['Tell her something', [
+    {t:'A funny story', h:"Something you did together, or something she did that you still laugh about."},
+    {t:'Something I love about her', h:"One specific thing is better than a list. When did you notice it?"},
+    {t:'A favourite memory', h:"Where were you, and what do you remember most?"},
+    {t:'Something she taught me', h:"Big or tiny. Recipes count."},
+    {t:'A time she really helped me', h:"She might not know it mattered."},
+    {t:'A song that reminds me of her', h:"Name the song and say why."}
+  ]],
+  ['For later', [
+    {t:'For a hard day', h:"She'll open this one when things aren't going well. What would you tell her?", k:['hard']},
+    {t:'Next time we hang out', h:"Make a plan or a promise she can hold you to."},
+    {t:'Just a nice note', h:"Anything you want her to have."}
+  ]]
 ];
 const API = 'https://api.github.com/repos/PrachixShah/ks-inbox/contents/inbox/', LIMIT = 180, MAX = 8e6;
 const $ = id => document.getElementById(id);
@@ -92,12 +111,16 @@ let token, pub, prompt, clip = null, mic = null, tick;
     $('closed').hidden = false; return;
   }
   $('form').hidden = false;
-  $('picks').append(...PROMPTS.map(p => {
+  $('picks').append(...GROUPS.map(([name, list]) => {
+    const g = document.createElement('div'), h = document.createElement('h3'), w = document.createElement('div');
+    h.textContent = name; w.className = 'pills'; g.append(h, w);
+    w.append(...list.map(p => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'pick'; b.textContent = p.t; b.setAttribute('aria-pressed', 'false');
     b.onclick = () => {
       prompt = p; $('picks').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
       $('p-title').textContent = p.t; $('p-help').textContent = p.h; $('paper').hidden = false; $('p-title').focus(); $('paper').scrollIntoView({block:'start'});
     }; return b;
+    })); return g;
   }));
 })();
 addEventListener('hashchange', () => location.reload());
@@ -144,7 +167,7 @@ $('paper').onsubmit = async e => {
   if (!text && !clip) { $('say').textContent = 'Write something or record it first.'; return; }
   $('send').disabled = true; $('say').textContent = 'Sending…';
   try {
-    const note = {from:$('name').value.trim(), title:prompt.t, tags:prompt.k, text, at:Date.now()};
+    const note = {from:$('name').value.trim(), title:prompt.t, tags:prompt.k || [], text, at:Date.now()};
     if (clip) Object.assign(note, {audio:b64(new Uint8Array(await clip.blob.arrayBuffer())), type:clip.blob.type || 'audio/mp4', secs:Math.round(clip.secs || 0)});
     const content = b64(await seal(note)), name = Date.now() + '-' + crypto.randomUUID().slice(0, 8) + '.bin';
     let r;

@@ -28,6 +28,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .track i.in{border:0;background:var(--orange);color:var(--ink)}.track i.b{background:var(--mint)}.track i.c{background:var(--lilac)}
 .track svg{position:absolute;left:-4%;bottom:4%;width:108%}
 .track p{margin:0;align-self:center;color:var(--card);font:400 1.2rem/1.1 var(--display)}
+.lead{margin:-.6rem 0 1.5rem;color:var(--card)}.lead b{font-weight:600;overflow-wrap:anywhere}.lead button{border:0;background:none;color:var(--mint);text-decoration:underline;text-underline-offset:4px;font-weight:600;min-height:44px;padding:0 .2rem}
 fieldset{border:0;padding:0;margin:0;min-width:0}legend{padding:0;font:400 1.7rem/1.1 var(--display);color:var(--card)}
 .deck{margin-top:1.1rem;--c:var(--orange)}.deck:nth-child(2){--c:var(--mint)}.deck:nth-child(3){--c:var(--lilac)}
 .deck h3{font-size:1.2rem;margin-bottom:.5rem;color:var(--c)}
@@ -79,8 +80,9 @@ audio{width:100%;margin-top:.7rem}[role=status]{font-weight:500}
 
 <main id="form" hidden>
   <h1 id="head"></h1>
-  <p class="intro"><span id="who"></span> is turning 22, so we're putting a gift together: a box full of stories and funny things from her friends. Everything you leave gets you a share, and there's no limit. (It's a surprise, no insider trading!)</p>
+  <p class="intro"><span id="who"></span> is turning 22, so we're putting a gift together: a box full of stories and funny things from her friends. Everything you leave gets you a share, no limit, and whoever owns the most is Chair of the Board. (It's a surprise, no insider trading!)</p>
   <div class="track" id="track"></div>
+  <p class="lead" id="lead" hidden></p>
   <fieldset><legend>What are you leaving her?</legend><div id="picks"></div></fieldset>
   <dialog id="sheet" aria-labelledby="p-title"><form class="paper" id="paper">
     <div class="top"><h2 id="p-title" tabindex="-1"></h2><button type="button" class="x" id="close" aria-label="Close">×</button></div><p id="p-help"></p>
@@ -137,8 +139,10 @@ const $ = id => document.getElementById(id);
 const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
 const un64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 const BOARD = 'https://api.github.com/repos/PrachixShah/ks-inbox/contents/board', START = 12; // 12 prizes were already in the box
-const RANKS = [[7, 'Chair of the board'], [5, 'Director'], [3, 'Associate'], [2, 'Analyst'], [1, 'Intern']];
+const RANKS = [[5, 'Director'], [3, 'Associate'], [2, 'Analyst'], [1, 'Intern']];
 const rank = n => RANKS.find(([k]) => n >= k)[1];
+const leaders = () => { const all = [...people.values()], m = Math.max(0, ...all.map(p => p.c)); return m > 1 ? all.filter(p => p.c === m) : []; };
+const title = p => { const l = leaders(); return l.includes(p) ? (l.length > 1 ? 'Co-chair of the Board' : 'Chair of the Board') : rank(p.c); };
 const params = new URLSearchParams(location.hash.slice(1)), her = (params.get('n') || '').slice(0, 30);
 let token, pub, prompt, clip = null, mic = null, tick;
 
@@ -200,12 +204,19 @@ async function board(){
       const p = people.get(n.toLowerCase()) || {n, c:0}; p.c++; people.set(n.toLowerCase(), p);
     }
     showTrack(START + files.length);
+    const lead = leaders(), first = document.createElement('b'), see = document.createElement('button');
+    if (lead.length) {
+      first.textContent = lead.length > 2 ? lead.length + ' people' : lead.map(p => p.n).join(' and ');
+      see.type = 'button'; see.textContent = 'See the shareholders'; see.onclick = () => $('board').scrollIntoView({block:'start'});
+      $('lead').replaceChildren(first, lead.length > 1 ? ` are tied for Chair with ${lead[0].c} shares each. ` : ` is Chair right now with ${lead[0].c} shares. `, see);
+    } else $('lead').textContent = "Nobody's Chair of the Board yet. Two shares gets you the seat.";
+    $('lead').hidden = false;
     const top = [...people.values()].sort((a, b) => b.c - a.c).slice(0, 8);
     for (const id of ['board', 'board2']) {
       const h = document.createElement('h2'), ol = document.createElement('ol'); h.textContent = 'Shareholders';
       ol.append(...top.map(p => {
         const li = document.createElement('li'), s = document.createElement('span'), m = document.createElement('small'), c = document.createElement('span');
-        s.textContent = p.n; m.textContent = rank(p.c); s.append(m); c.textContent = p.c + (p.c === 1 ? ' share' : ' shares'); li.append(s, c); return li;
+        s.textContent = p.n; m.textContent = title(p); s.append(m); c.textContent = p.c + (p.c === 1 ? ' share' : ' shares'); li.append(s, c); return li;
       }));
       $(id).replaceChildren(h, ol); $(id).hidden = !top.length;
     }
@@ -268,8 +279,10 @@ $('paper').onsubmit = async e => {
     const name1 = $('show').checked ? note.from : '';
     try { await fetch(BOARD + '/' + enc(name1) + '~' + crypto.randomUUID().slice(0, 8), {method:'PUT', headers:{Authorization:'Bearer ' + token, Accept:'application/vnd.github+json'}, body:JSON.stringify({message:'Board', content:'MQ=='})}); } catch {}
     await board();
-    const mine = name1 && people.get(name1.toLowerCase()), next = mine && [...RANKS].reverse().find(([k]) => k > mine.c);
-    $('d-text').textContent = mine ? `You own ${mine.c} ${mine.c === 1 ? 'share' : 'shares'}. Your title: ${rank(mine.c)}.` + (next ? ` ${next[0] - mine.c} more and you make ${next[1]}.` : ' You run this place now, so keep going.') : 'Thanks! Your share is in, and your name stays off the list.';
+    const mine = name1 && people.get(name1.toLowerCase());
+const chair = leaders(), most = chair.length ? chair[0].c : 1, need = mine && Math.max(2, most + 1) - mine.c;
+    $('d-text').textContent = !mine ? 'Thanks! Your share is in, and your name stays off the list.'
+      : `You own ${mine.c} ${mine.c === 1 ? 'share' : 'shares'}. ` + (chair.includes(mine) ? (chair.length > 1 ? "You're tied for Chair of the Board. One more and it's all yours." : "You're Chair of the Board! Someone will come for that seat.") : `You're ${/^[AEIOU]/.test(rank(mine.c)) ? 'an' : 'a'} ${rank(mine.c)}. ${need} more and you're Chair of the Board.`);
     clear(); $('text').value = ''; $('say').textContent = ''; $('r-say').textContent = ''; $('sheet').close();
     $('picks').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', 'false'));
     $('form').hidden = true; $('done').hidden = false; scrollTo(0, 0); $('d-head').focus();

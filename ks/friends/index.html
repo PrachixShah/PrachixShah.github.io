@@ -5,68 +5,80 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#FF9CC0">
-<title>Leave her something nice</title>
+<meta name="theme-color" content="#FFD04A">
+<title>Sign the birthday yearbook</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Gabarito:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--pink:#FF9CC0;--red:#D9263A;--red-dark:#A81629;--blue:#2347C5;--butter:#FFE48A;--ink:#34102B;--white:#FFF8FB;
+:root{--cover:#FFD04A;--rec:#B8401A;--rec-dark:#8F2F10;--navy:#1B3A6B;--mint:#A9E3CF;--ink:#14233F;--white:#FFFDF6;
   --display:"Bagel Fat One","Arial Rounded MT Bold",system-ui,sans-serif;--body:"Gabarito",system-ui,sans-serif}
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--pink);color:var(--ink);font:400 1.125rem/1.5 var(--body)}
+body{margin:0;background:var(--cover);color:var(--ink);font:400 1.125rem/1.5 var(--body)}
 main{max-width:34rem;margin:0 auto;padding:2.2rem 1rem 4rem}
 h1,h2{font-family:var(--display);font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
 h1{font-size:clamp(2.4rem,11vw,3.6rem)}h2{font-size:1.6rem}
 button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
-:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+:focus-visible{outline:3px solid var(--navy);outline-offset:3px}
 .intro{margin:.8rem 0 1.6rem;font-size:1.2rem}
 fieldset{border:0;padding:0;margin:0}legend{padding:0;margin-bottom:.7rem;font:400 1.5rem/1.1 var(--display)}
 h3{font:400 1.25rem/1.2 var(--display);margin:1.2rem 0 .55rem}
 .pills{display:flex;flex-wrap:wrap;gap:.5rem}
 .pick{text-align:left;line-height:1.25;border:3px solid var(--ink);background:var(--white);border-radius:20px;padding:.45rem .9rem;font-weight:600;min-height:46px}
-.pick:hover,.pick[aria-pressed=true]{background:var(--butter)}
+.pick:hover,.pick[aria-pressed=true]{background:var(--mint)}
 .paper{background:var(--white);border-radius:22px;padding:1.2rem;margin-top:1.4rem}
 .paper p{margin:.4rem 0 .9rem}
 label{display:block;margin:.9rem 0;font-weight:500}
 input:not([type=file]),textarea{display:block;width:100%;border:2px solid var(--ink);background:#fff;border-radius:10px;padding:.6rem .7rem;margin-top:.25rem;font-weight:400}
 input[type=file]{display:block;margin-top:.3rem;max-width:100%}
-.solid{border:0;border-radius:999px;background:var(--blue);color:#fff;font-weight:600;padding:.6rem 1.25rem;min-height:46px}
-.solid:hover{background:#19359A}.solid:disabled{opacity:.5;cursor:default}
-.red{background:var(--red)}.red:hover{background:var(--red-dark)}
+.solid{border:0;border-radius:999px;background:var(--navy);color:#fff;font-weight:600;padding:.6rem 1.25rem;min-height:46px}
+.solid:hover{background:#122A50}.solid:disabled{opacity:.5;cursor:default}
+.red{background:var(--rec)}.red:hover{background:var(--rec-dark)}
 .line{border:0;background:none;text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:0 .4rem;font-weight:500}
 audio{width:100%;margin-top:.7rem}
 [role=status]{font-weight:500}
+.count{display:flex;align-items:center;gap:.9rem;margin:0 0 1.5rem;font-weight:500}
+.count b{font:400 3.4rem/1 var(--display)}
+.board{background:var(--white);border-radius:22px;padding:1.2rem;margin-top:1.6rem}
+.board ol{list-style:none;margin:.7rem 0 0;padding:0}
+.board li{display:flex;gap:.8rem;justify-content:space-between;align-items:baseline;padding:.45rem 0;font-weight:600;overflow-wrap:anywhere}
+.board li+li{border-top:2px solid var(--cover)}
+.board small{display:block;font-weight:400;font-size:1rem}
+.check{display:flex;gap:.6rem;align-items:center}.check input{display:inline;width:22px;height:22px;margin:0;flex:none}
 </style>
 </head>
 <body>
 <main id="closed" hidden><h1>This link isn't complete</h1><p class="intro" id="why">Ask Prachi to send you the full link again.</p></main>
 
 <main id="form" hidden>
-  <h1>Leave her something nice</h1>
-  <p class="intro">Prachi is making a birthday box full of notes from people who love her. Pick a prompt below, or sign her yearbook if you shared a last term with her. It's a surprise, so please don't tell her!</p>
+  <h1 id="head"></h1>
+  <p class="intro">We're putting together a birthday yearbook <span id="who"></span> and everyone gets a page. Want to add something? It takes two minutes, and it's a surprise, so keep it quiet!</p>
+  <p class="count" id="count" hidden><b id="total"></b><span>things in the gift so far. Add yours!</span></p>
   <fieldset><legend>Pick one. You can do more after.</legend><div id="picks"></div></fieldset>
   <form class="paper" id="paper" hidden>
     <h2 id="p-title" tabindex="-1"></h2><p id="p-help"></p>
     <label>Write it <textarea id="text" rows="6"></textarea></label>
-    <p>Or say it out loud. Hearing your voice would make her day.</p>
+    <p>Or say it out loud. Voice messages are the most fun to open.</p>
     <button type="button" class="solid red" id="rec">Record</button> <span id="r-say" role="status"></span>
     <label>Or pick a voice memo <input id="file" type="file" accept="audio/*"></label>
     <div id="ready" hidden><audio id="hear" controls></audio><button type="button" class="line" id="drop">Remove the recording</button></div>
     <label>Your name <input id="name" maxlength="40" autocomplete="name" required></label>
-    <button class="solid" id="send">Send it to her box</button>
+    <label class="check"><input type="checkbox" id="show" checked> Show my name on the contributor board</label>
+    <button class="solid" id="send">Add it to the yearbook</button>
     <p id="say" role="status"></p>
   </form>
+  <section class="board" id="board" hidden></section>
 </main>
 
 <main id="done" hidden>
   <h1 id="d-head" tabindex="-1">It's in!</h1>
-  <p class="intro">Thank you. Prachi will add it to the box before she opens it.</p>
-  <button class="solid" id="again">Leave another one</button>
+  <p class="intro" id="d-text"></p>
+  <button class="solid" id="again">Add another one</button>
+  <section class="board" id="board2" hidden></section>
 </main>
 
 <script>
-/* What friends send is locked so that only Prachi's side of the box can open it. */
+/* What friends send is locked so that only the person collecting them can open it. */
 const GROUPS = [
   ['Sign her yearbook', [
     {t:'Most likely to…', h:"Give her a superlative and tell her why she won it."},
@@ -80,7 +92,7 @@ const GROUPS = [
   ]],
   ['Tell her something', [
     {t:'A funny story', h:"Something you did together, or something she did that you still laugh about."},
-    {t:'Something I love about her', h:"One specific thing is better than a list. When did you notice it?"},
+    {t:'Something great about her', h:"One specific thing is better than a list. When did you notice it?"},
     {t:'A favourite memory', h:"Where were you, and what do you remember most?"},
     {t:'Something she taught me', h:"Big or tiny. Recipes count."},
     {t:'A time she really helped me', h:"She might not know it mattered."},
@@ -96,10 +108,14 @@ const API = 'https://api.github.com/repos/PrachixShah/ks-inbox/contents/inbox/',
 const $ = id => document.getElementById(id);
 const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
 const un64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+const BOARD = 'https://api.github.com/repos/PrachixShah/ks-inbox/contents/board', START = 12; // 12 prizes were already in the box
+const RANKS = [[7, 'Editor in chief'], [5, 'Head of the yearbook committee'], [3, 'Has a whole page'], [2, 'Came back for more'], [1, 'Signed it']];
+const rank = n => RANKS.find(([k]) => n >= k)[1];
+const params = new URLSearchParams(location.hash.slice(1)), her = (params.get('n') || '').slice(0, 30);
 let token, pub, prompt, clip = null, mic = null, tick;
 
 (async () => {
-  const k = new URLSearchParams(location.hash.slice(1)).get('k');
+  const k = params.get('k');
   try {
     const r = await fetch('../friends.json', {cache:'no-store'});
     if (r.status === 404 || !k) throw 0;
@@ -110,7 +126,8 @@ let token, pub, prompt, clip = null, mic = null, tick;
     if (e instanceof TypeError) $('why').textContent = "The page didn't load. Check your connection and refresh.";
     $('closed').hidden = false; return;
   }
-  $('form').hidden = false;
+  $('head').textContent = her ? `Sign ${her}'s birthday yearbook` : 'Sign the birthday yearbook'; $('who').textContent = her ? 'for ' + her : 'for a friend';
+  $('form').hidden = false; board();
   $('picks').append(...GROUPS.map(([name, list]) => {
     const g = document.createElement('div'), h = document.createElement('h3'), w = document.createElement('div');
     h.textContent = name; w.className = 'pills'; g.append(h, w);
@@ -125,6 +142,31 @@ let token, pub, prompt, clip = null, mic = null, tick;
 })();
 addEventListener('hashchange', () => location.reload());
 
+const enc = t => b64(new TextEncoder().encode(t)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const dec = t => { try { return new TextDecoder().decode(un64(t)); } catch { return ''; } };
+let people = new Map();
+// each contribution leaves one tiny file whose name holds the contributor's name, so nobody can overwrite anyone
+async function board(){
+  try {
+    const r = await fetch(BOARD + '?t=' + Date.now(), {cache:'no-store', headers:{Authorization:'Bearer ' + token, Accept:'application/vnd.github+json'}});
+    if (!r.ok && r.status !== 404) return;
+    const files = r.ok ? await r.json() : []; people = new Map();
+    for (const f of files) {
+      const n = dec(f.name.split('~')[0]).trim().slice(0, 40); if (!n) continue;
+      const p = people.get(n.toLowerCase()) || {n, c:0}; p.c++; people.set(n.toLowerCase(), p);
+    }
+    $('total').textContent = START + files.length; $('count').hidden = false;
+    const top = [...people.values()].sort((a, b) => b.c - a.c).slice(0, 8);
+    for (const id of ['board', 'board2']) {
+      const h = document.createElement('h2'), ol = document.createElement('ol'); h.textContent = 'Top contributors';
+      ol.append(...top.map(p => {
+        const li = document.createElement('li'), s = document.createElement('span'), m = document.createElement('small'), c = document.createElement('span');
+        s.textContent = p.n; m.textContent = rank(p.c); s.append(m); c.textContent = p.c; li.append(s, c); return li;
+      }));
+      $(id).replaceChildren(h, ol); $(id).hidden = !top.length;
+    }
+  } catch {}
+}
 const mmss = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
 function clear(){ if (clip) URL.revokeObjectURL($('hear').src); clip = null; $('hear').removeAttribute('src'); $('ready').hidden = true; $('file').value = ''; $('rec').textContent = 'Record'; }
 function ready(blob, secs){
@@ -176,6 +218,11 @@ $('paper').onsubmit = async e => {
       if (r.status !== 409) break; await new Promise(f => setTimeout(f, 600 + Math.random() * 1200));
     }
     if (!r.ok) throw Error(r.status);
+    const name1 = $('show').checked ? note.from : '';
+    try { await fetch(BOARD + '/' + enc(name1) + '~' + crypto.randomUUID().slice(0, 8), {method:'PUT', headers:{Authorization:'Bearer ' + token, Accept:'application/vnd.github+json'}, body:JSON.stringify({message:'Board', content:'MQ=='})}); } catch {}
+    await board();
+    const mine = name1 && people.get(name1.toLowerCase()), next = mine && [...RANKS].reverse().find(([k]) => k > mine.c);
+    $('d-text').textContent = mine ? `You've added ${mine.c}, so you're now "${rank(mine.c)}".` + (next ? ` ${next[0] - mine.c} more and you're "${next[1]}".` : ' Nobody ranks higher.') : 'Thank you for adding to it.';
     clear(); $('text').value = ''; $('say').textContent = ''; $('r-say').textContent = ''; $('paper').hidden = true;
     $('picks').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', 'false'));
     $('form').hidden = true; $('done').hidden = false; scrollTo(0, 0); $('d-head').focus();

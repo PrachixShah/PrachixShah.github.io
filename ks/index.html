@@ -240,6 +240,9 @@ dialog[open] .slip{animation:unroll .4s ease-out}
         <p>Send this link to friends. Everything they send waits here until you add it. Notes with a kind of day picked stay hidden until you turn that question on.</p>
         <p><button class="solid" id="f-copy">Copy the friends link</button> <button class="line" id="f-look">Check for new notes</button></p>
         <div id="inbox"></div>
+        <label>Name friends see on the form <input id="f-name" maxlength="30"></label>
+        <button class="line" id="f-rename">Save that name</button>
+        <div id="f-board"></div>
       </div>
       <p id="f-say" role="status"></p>
     </div>
@@ -716,7 +719,8 @@ async function putVoice(bytes){
 }
 
 /* ---------- notes from friends ---------- */
-const friendsLink = () => location.origin + location.pathname.replace(/index\.html$/, '') + 'friends/#k=' + data.friendKey;
+const BOARD = 'https://api.github.com/repos/PrachixShah/ks-inbox/contents/board';
+const friendsLink = () => location.origin + location.pathname.replace(/index\.html$/, '') + 'friends/#k=' + data.friendKey + (data.friendName ? '&n=' + encodeURIComponent(data.friendName) : '');
 function friends(){
   $('f-setup').hidden = !!data.friendKey; $('f-ready').hidden = !data.friendKey;
   if (data.friendKey) guard('f-say', inbox);
@@ -745,9 +749,23 @@ $('f-make').onclick = () => guard('f-say', async () => {
 $('f-copy').onclick = async () => {
   try { await navigator.clipboard.writeText(friendsLink()); $('f-say').textContent = 'Copied.'; } catch { $('f-say').textContent = friendsLink(); }
 };
+$('f-rename').onclick = () => guard('f-say', async () => {
+  $('f-say').textContent = 'Saving…'; const n = $('f-name').value.trim();
+  await change(d => { d.friendName = n; }); $('f-say').textContent = 'Saved. Copy the link again to use it.';
+});
+async function boardNames(){
+  let files; try { files = await gh(BOARD); } catch (e) { if (e.status !== 404) throw e; files = []; }
+  $('f-board').replaceChildren(...files.map(f => {
+    let n = ''; try { n = new TextDecoder().decode(un64(f.name.split('~')[0].replace(/-/g, '+').replace(/_/g, '/'))); } catch {}
+    const d = document.createElement('div'), s = document.createElement('span'), b = document.createElement('button');
+    d.className = 'mine'; s.textContent = 'On the board: ' + (n || 'no name'); b.className = 'line'; b.textContent = 'Take off';
+    b.onclick = () => guard('f-say', async () => { await gh(BOARD + '/' + encodeURIComponent(f.name), 'DELETE', {message:'Board', sha:f.sha}); d.remove(); $('f-say').textContent = 'Taken off the board.'; });
+    d.append(s, b); return d;
+  }));
+}
 $('f-look').onclick = () => guard('f-say', inbox);
 async function inbox(){
-  $('f-say').textContent = 'Checking…';
+  $('f-say').textContent = 'Checking…'; $('f-name').value = data.friendName || '';
   let files; try { files = await gh(INBOX); } catch (e) { if (e.status !== 404) throw e; files = []; }
   if (!files.length) await gh('https://api.github.com/repos/PrachixShah/ks-inbox');
   const key = await crypto.subtle.importKey('pkcs8', un64(data.inboxKey), {name:'RSA-OAEP', hash:'SHA-256'}, false, ['decrypt']);
@@ -759,7 +777,7 @@ async function inbox(){
       cards.push(friendCard(f, JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:u.slice(n, n + 12)}, k, u.slice(n + 12))))));
     } catch { broken++; }
   }
-  $('inbox').replaceChildren(...cards);
+  $('inbox').replaceChildren(...cards); await boardNames();
   $('f-say').textContent = (cards.length ? cards.length + (cards.length === 1 ? ' note is' : ' notes are') + ' waiting.' : 'Nothing new yet.') + (broken ? ' ' + broken + " couldn't be opened." : '');
 }
 function friendCard(f, v){

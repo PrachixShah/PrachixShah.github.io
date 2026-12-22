@@ -42,6 +42,16 @@ fieldset{border:0;padding:0;margin:0;min-width:0}legend{padding:0;font:400 1.7re
   .pills::-webkit-scrollbar{display:none}
   .pick{flex:0 0 38vw;max-width:165px;min-height:98px;scroll-snap-align:start;padding:.7rem .75rem;font-size:1.08rem;touch-action:manipulation}
 }
+/* the gossip box: a drop box with a note half way in */
+.gossip{position:relative;display:block;width:100%;margin-top:3.1rem;border:0;border-radius:10px;background:var(--card);padding:2.1rem 1.1rem 1.1rem;text-align:left}
+.gossip::before{content:"";position:absolute;top:.8rem;left:1.1rem;right:1.1rem;height:.6rem;border-radius:99px;background:var(--ink)}
+.gossip i{position:absolute;right:2.4rem;bottom:calc(100% - 1.05rem);width:6.2rem;height:3.1rem;background:var(--lilac);border-radius:4px 4px 0 0;transform:rotate(-3deg);transform-origin:bottom;overflow:hidden}
+.gossip i::before{content:"";position:absolute;inset:.7rem .8rem auto;height:3px;background:var(--ink);opacity:.55;box-shadow:0 .6rem var(--ink),0 1.2rem var(--ink)}
+.gossip b{display:block;font:400 1.75rem/1.1 var(--display)}.gossip span{display:block;margin-top:.35rem;line-height:1.4}
+.kinds{display:flex;flex-wrap:wrap;gap:8px;margin:.6rem 0 .2rem}
+.kinds button{min-height:44px;border:2px solid var(--ink);border-radius:8px;background:none;padding:.4rem .85rem;font-weight:600}
+.kinds button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+@media (prefers-reduced-motion:no-preference){.gossip i{transition:transform .25s ease-out}.gossip:hover i,.gossip:active i{transform:rotate(-3deg) translateY(.9rem)}}
 /* the writing sheet */
 dialog{border:0;padding:0;margin:auto;width:min(34rem,100%);max-width:100%;max-height:92dvh;background:var(--card);color:var(--ink);border-radius:14px;overflow-y:auto;overscroll-behavior:contain}
 dialog::backdrop{background:rgba(10,18,60,.72)}
@@ -83,9 +93,11 @@ audio{width:100%;margin-top:.7rem}[role=status]{font-weight:500}
   <p class="intro"><span id="who"></span> is turning 22, so we're putting a gift together: a box full of stories and funny things from her friends. Everything you leave gets you a share, no limit, and whoever owns the most is Chair of the Board.</p>
   <div class="track" id="track"></div>
   <p class="lead" id="lead" hidden></p>
-  <fieldset><legend>What are you leaving her?</legend><div id="picks"></div></fieldset>
+  <fieldset><legend>What are you leaving her?</legend>
+    <button type="button" class="gossip" id="gossip"><i aria-hidden="true"></i><b>The gossip box</b><span>Gossip, life updates, funny stories. She wants to hear all of it, so come back whenever there's news.</span></button>
+    <div id="picks"></div></fieldset>
   <dialog id="sheet" aria-labelledby="p-title"><form class="paper" id="paper">
-    <div class="top"><h2 id="p-title" tabindex="-1"></h2><button type="button" class="x" id="close" aria-label="Close">×</button></div><p id="p-help"></p>
+    <div class="top"><h2 id="p-title" tabindex="-1"></h2><button type="button" class="x" id="close" aria-label="Close">×</button></div><div class="kinds" id="kinds" role="group" aria-label="What kind of news is it?" hidden></div><p id="p-help"></p>
     <label>Write it <textarea id="text" rows="4"></textarea></label>
     <p>Or just say it (more fun anyway):</p>
     <div class="voice"><button type="button" class="solid red" id="rec">Record</button><label class="up">Use a voice memo<input id="file" type="file" accept="audio/*"></label></div>
@@ -134,6 +146,12 @@ const GROUPS = [
     {t:'Just a nice note', h:"No prompt. Go for it."}
   ]]
 ];
+// the gossip box: one button, three kinds, and the kind becomes the note's title
+const NEWS = [
+  {b:'Gossip', t:'Some gossip', h:"Who did what? Change the names if you have to."},
+  {b:'Life update', t:'A life update', h:"New job, new place, new haircut. Big or small, she wants to know."},
+  {b:'Funny story', t:'A funny story', h:"Something that happened to you lately that she'd laugh at."}
+];
 const API = 'https://api.github.com/repos/PrachixShah/ks-inbox/contents/inbox/', LIMIT = 180, MAX = 8e6;
 const $ = id => document.getElementById(id);
 const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
@@ -167,11 +185,15 @@ let token, pub, prompt, clip = null, mic = null, tick;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'pick'; b.textContent = p.t; b.setAttribute('aria-pressed', 'false');
     b.onclick = () => {
       prompt = p; $('picks').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
-      $('p-title').textContent = p.t; $('p-help').textContent = p.h; $('say').textContent = ''; $('sheet').showModal(); $('sheet').scrollTop = 0; $('p-title').focus({preventScroll:true});
+      $('kinds').hidden = true; $('p-help').textContent = p.h; openSheet(p.t);
     }; return b;
     })); return g;
   }));
 })();
+function openSheet(name){ $('p-title').textContent = name; $('say').textContent = ''; $('sheet').showModal(); $('sheet').scrollTop = 0; $('p-title').focus({preventScroll:true}); }
+function kind(k){ prompt = k; $('p-help').textContent = k.h; [...$('kinds').children].forEach((x, i) => x.setAttribute('aria-pressed', NEWS[i] === k)); }
+$('kinds').append(...NEWS.map(k => { const b = document.createElement('button'); b.type = 'button'; b.textContent = k.b; b.onclick = () => kind(k); return b; }));
+$('gossip').onclick = () => { $('kinds').hidden = false; kind(NEWS[0]); openSheet('The gossip box'); };
 addEventListener('hashchange', () => location.reload());
 
 const GOOSE = '<svg viewBox="0 0 60 56"><path d="M6 36c4 13 34 16 44 2 2-3-1-6-5-5-9 2-14 0-19-3-8-4-23-3-20 6z" fill="#6B5B4D"/><path d="M6 36c-3-4-5-8-4-10 5 1 9 3 12 6z" fill="#111B47"/><path d="M40 38c-6-8 2-14 0-23-1-8 11-11 14-3 2 6-4 7-4 13 0 6 2 9-1 14z" fill="#111B47"/><path d="M46 13c3-3 6 0 5 3-2 3-6 2-5-3z" fill="#fff"/><path d="M53 9l7 4-7 3z" fill="#111B47"/><circle cx="50" cy="9" r="1.3" fill="#fff"/><path d="M24 47v7h5M34 47v7h5" stroke="#111B47" stroke-width="3" fill="none"/></svg>';

@@ -138,7 +138,7 @@ const API = 'https://api.github.com/repos/PrachixShah/ks-inbox/contents/inbox/',
 const $ = id => document.getElementById(id);
 const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
 const un64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
-const BOARD = 'https://api.github.com/repos/PrachixShah/ks-inbox/contents/board', START = 12; // 12 prizes were already in the box
+const BOARD = 'https://api.github.com/repos/PrachixShah/ks-inbox/contents/board';
 const RANKS = [[5, 'Director'], [3, 'Associate'], [2, 'Analyst'], [1, 'Intern']];
 const rank = n => RANKS.find(([k]) => n >= k)[1];
 const leaders = () => { const all = [...people.values()], m = Math.max(0, ...all.map(p => p.c)); return m > 1 ? all.filter(p => p.c === m) : []; };
@@ -181,12 +181,12 @@ const PATH = [...Array(8).keys()].map(x => [x, 0]).concat([[7, 1]], [...Array(8)
 function showTrack(n){
   // after 22 the path starts again with a bigger target, so it never looks full
   const lap = Math.floor(n / GOAL), here = n % GOAL || (n ? GOAL : 0), goal = (lap + 1) * GOAL, a = document.createElement('p'), b = document.createElement('p');
-  a.textContent = n + ' things in the box'; a.style.gridArea = '2 / 1 / 3 / 8';
+  a.textContent = n ? n + (n === 1 ? ' share sold' : ' shares sold') : 'Be the first to buy in'; a.style.gridArea = '2 / 1 / 3 / 8';
   b.textContent = lap ? `We hit ${lap * GOAL}! Going for ${goal}` : `${goal - n} more makes 22 for 22`; b.style.gridArea = '4 / 2 / 5 / 9'; b.style.paddingLeft = '.4rem';
   $('track').replaceChildren(...PATH.map(([x, y], i) => {
     const t = document.createElement('i'); t.setAttribute('aria-hidden', 'true'); t.style.gridArea = `${y + 1} / ${x + 1}`;
     if (i < here) t.className = 'in ' + ['a', 'b', 'c'][i % 3];
-    if (i === here - 1) t.innerHTML = GOOSE; else if (i === GOAL - 1) t.textContent = goal;
+    if (i === Math.max(0, here - 1)) t.innerHTML = GOOSE; else if (i === GOAL - 1) t.textContent = goal;
     return t;
   }), a, b);
 }
@@ -198,12 +198,12 @@ async function board(){
   try {
     const r = await fetch(BOARD + '?t=' + Date.now(), {cache:'no-store', headers:{Authorization:'Bearer ' + token, Accept:'application/vnd.github+json'}});
     if (!r.ok && r.status !== 404) return;
-    const files = r.ok ? await r.json() : []; people = new Map();
+    const files = r.ok ? await r.json() : []; let quiet = 0; people = new Map();
     for (const f of files) {
-      const n = dec(f.name.split('~')[0]).trim().slice(0, 40); if (!n) continue;
+      const n = dec(f.name.split('~')[0]).trim().slice(0, 40); if (!n) { quiet++; continue; }
       const p = people.get(n.toLowerCase()) || {n, c:0}; p.c++; people.set(n.toLowerCase(), p);
     }
-    showTrack(START + files.length);
+    showTrack(files.length);
     const lead = leaders(), first = document.createElement('b'), see = document.createElement('button');
     if (lead.length) {
       first.textContent = lead.length > 2 ? lead.length + ' people' : lead.map(p => p.n).join(' and ');
@@ -211,12 +211,13 @@ async function board(){
       $('lead').replaceChildren(first, lead.length > 1 ? ` are tied for Chair with ${lead[0].c} shares each. ` : ` is Chair right now with ${lead[0].c} shares. `, see);
     } else $('lead').textContent = "Nobody's Chair of the Board yet. Two shares gets you the seat.";
     $('lead').hidden = false;
-    const top = [...people.values()].sort((a, b) => b.c - a.c).slice(0, 8);
+    const top = [...people.values()].sort((a, b) => b.c - a.c).map(p => ({n:p.n, c:p.c, t:title(p)}));
+    if (quiet) top.push({n:'Silent investors', c:quiet, t:'Kept their names off the list'}); // so the list adds up to the count
     for (const id of ['board', 'board2']) {
       const h = document.createElement('h2'), ol = document.createElement('ol'); h.textContent = 'Shareholders';
       ol.append(...top.map(p => {
         const li = document.createElement('li'), s = document.createElement('span'), m = document.createElement('small'), c = document.createElement('span');
-        s.textContent = p.n; m.textContent = title(p); s.append(m); c.textContent = p.c + (p.c === 1 ? ' share' : ' shares'); li.append(s, c); return li;
+        s.textContent = p.n; m.textContent = p.t; s.append(m); c.textContent = p.c + (p.c === 1 ? ' share' : ' shares'); li.append(s, c); return li;
       }));
       $(id).replaceChildren(h, ol); $(id).hidden = !top.length;
     }

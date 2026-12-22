@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#FF9CC0">
+<title>Leave her something nice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Gabarito:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--pink:#FF9CC0;--red:#D9263A;--red-dark:#A81629;--blue:#2347C5;--butter:#FFE48A;--ink:#34102B;--white:#FFF8FB;
+  --display:"Bagel Fat One","Arial Rounded MT Bold",system-ui,sans-serif;--body:"Gabarito",system-ui,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--pink);color:var(--ink);font:400 1.125rem/1.5 var(--body)}
+main{max-width:34rem;margin:0 auto;padding:2.2rem 1rem 4rem}
+h1,h2{font-family:var(--display);font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.4rem,11vw,3.6rem)}h2{font-size:1.6rem}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.intro{margin:.8rem 0 1.6rem;font-size:1.2rem}
+fieldset{border:0;padding:0;margin:0}legend{padding:0;margin-bottom:.7rem;font:400 1.5rem/1.1 var(--display)}
+.pick{display:block;width:100%;text-align:left;border:3px solid var(--ink);background:var(--white);border-radius:16px;padding:.65rem 1rem;margin-bottom:.5rem;font-weight:600;min-height:48px}
+.pick:hover,.pick[aria-pressed=true]{background:var(--butter)}
+.paper{background:var(--white);border-radius:22px;padding:1.2rem;margin-top:1.4rem}
+.paper p{margin:.4rem 0 .9rem}
+label{display:block;margin:.9rem 0;font-weight:500}
+input:not([type=file]),textarea{display:block;width:100%;border:2px solid var(--ink);background:#fff;border-radius:10px;padding:.6rem .7rem;margin-top:.25rem;font-weight:400}
+input[type=file]{display:block;margin-top:.3rem;max-width:100%}
+.solid{border:0;border-radius:999px;background:var(--blue);color:#fff;font-weight:600;padding:.6rem 1.25rem;min-height:46px}
+.solid:hover{background:#19359A}.solid:disabled{opacity:.5;cursor:default}
+.red{background:var(--red)}.red:hover{background:var(--red-dark)}
+.line{border:0;background:none;text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:0 .4rem;font-weight:500}
+audio{width:100%;margin-top:.7rem}
+[role=status]{font-weight:500}
+</style>
+</head>
+<body>
+<main id="closed" hidden><h1>This link isn't complete</h1><p class="intro" id="why">Ask Prachi to send you the full link again.</p></main>
+
+<main id="form" hidden>
+  <h1>Leave her something nice</h1>
+  <p class="intro">Prachi is making a birthday box full of notes from people who love her. Yours goes in it. It's a surprise, so please don't tell her!</p>
+  <fieldset><legend>What do you want to leave?</legend><div id="picks"></div></fieldset>
+  <form class="paper" id="paper" hidden>
+    <h2 id="p-title" tabindex="-1"></h2><p id="p-help"></p>
+    <label>Write it <textarea id="text" rows="6"></textarea></label>
+    <p>Or say it out loud. Hearing your voice would make her day.</p>
+    <button type="button" class="solid red" id="rec">Record</button> <span id="r-say" role="status"></span>
+    <label>Or pick a voice memo <input id="file" type="file" accept="audio/*"></label>
+    <div id="ready" hidden><audio id="hear" controls></audio><button type="button" class="line" id="drop">Remove the recording</button></div>
+    <label>Your name <input id="name" maxlength="40" autocomplete="name" required></label>
+    <button class="solid" id="send">Send it to her box</button>
+    <p id="say" role="status"></p>
+  </form>
+</main>
+
+<main id="done" hidden>
+  <h1 id="d-head" tabindex="-1">It's in!</h1>
+  <p class="intro">Thank you. Prachi will add it to the box before she opens it.</p>
+  <button class="solid" id="again">Leave another one</button>
+</main>
+
+<script>
+/* What friends send is locked so that only Prachi's side of the box can open it. */
+const PROMPTS = [
+  {t:'A funny story', h:"Something you did together, or something she did that you still laugh about.", k:[]},
+  {t:'Something I love about her', h:"One specific thing is better than a list. When did you notice it?", k:[]},
+  {t:'For a hard day', h:"She'll open this one when things aren't going well. What would you tell her?", k:['hard']},
+  {t:'A favourite memory', h:"Where were you, and what do you remember most?", k:[]},
+  {t:'Something she taught me', h:"Big or tiny. Recipes count.", k:[]},
+  {t:'Just a nice note', h:"Anything you want her to have.", k:[]}
+];
+const API = 'https://api.github.com/repos/PrachixShah/ks-inbox/contents/inbox/', LIMIT = 180, MAX = 8e6;
+const $ = id => document.getElementById(id);
+const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
+const un64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+let token, pub, prompt, clip = null, mic = null, tick;
+
+(async () => {
+  const k = new URLSearchParams(location.hash.slice(1)).get('k');
+  try {
+    const r = await fetch('../friends.json', {cache:'no-store'});
+    if (r.status === 404 || !k) throw 0;
+    const j = await r.json(), key = await crypto.subtle.importKey('raw', un64(k), 'AES-GCM', false, ['decrypt']);
+    token = new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:un64(j.iv)}, key, un64(j.box)));
+    pub = await crypto.subtle.importKey('spki', un64(j.pub), {name:'RSA-OAEP', hash:'SHA-256'}, false, ['encrypt']);
+  } catch (e) {
+    if (e instanceof TypeError) $('why').textContent = "The page didn't load. Check your connection and refresh.";
+    $('closed').hidden = false; return;
+  }
+  $('form').hidden = false;
+  $('picks').append(...PROMPTS.map(p => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'pick'; b.textContent = p.t; b.setAttribute('aria-pressed', 'false');
+    b.onclick = () => {
+      prompt = p; $('picks').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+      $('p-title').textContent = p.t; $('p-help').textContent = p.h; $('paper').hidden = false; $('p-title').focus(); $('paper').scrollIntoView({block:'start'});
+    }; return b;
+  }));
+})();
+addEventListener('hashchange', () => location.reload());
+
+const mmss = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+function clear(){ if (clip) URL.revokeObjectURL($('hear').src); clip = null; $('hear').removeAttribute('src'); $('ready').hidden = true; $('file').value = ''; $('rec').textContent = 'Record'; }
+function ready(blob, secs){
+  if (blob.size > MAX) { $('r-say').textContent = 'That recording is too long. Keep it under three minutes.'; $('file').value = ''; return; }
+  if (clip) URL.revokeObjectURL($('hear').src);
+  clip = {blob, secs}; $('hear').src = URL.createObjectURL(blob); $('ready').hidden = false; $('r-say').textContent = '';
+}
+$('hear').onloadedmetadata = () => { if (clip && !clip.secs && isFinite($('hear').duration)) clip.secs = $('hear').duration; };
+$('file').onchange = () => { const f = $('file').files[0]; if (f) ready(f, 0); };
+$('drop').onclick = clear;
+$('rec').onclick = async () => {
+  if (mic) { mic.stop(); return; }
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({audio:true}); }
+  catch { $('r-say').textContent = "The microphone is blocked. Allow it for this page, or open the link in Safari or Chrome."; return; }
+  const type = ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/webm;codecs=opus'].find(t => MediaRecorder.isTypeSupported(t));
+  const bits = [], t0 = Date.now(), secs = () => (Date.now() - t0) / 1000;
+  mic = new MediaRecorder(stream, {...(type && {mimeType:type}), audioBitsPerSecond:64000});
+  mic.ondataavailable = e => bits.push(e.data);
+  mic.onstop = () => {
+    clearInterval(tick); stream.getTracks().forEach(t => t.stop());
+    const len = secs(), kind = (mic.mimeType || type || 'audio/mp4').split(';')[0]; mic = null;
+    $('rec').textContent = 'Record again'; ready(new Blob(bits, {type:kind}), len);
+  };
+  mic.start(); $('rec').textContent = 'Stop'; $('ready').hidden = true; $('r-say').textContent = '0:00';
+  tick = setInterval(() => { $('r-say').textContent = mmss(secs()); if (secs() >= LIMIT) mic?.stop(); }, 250);
+};
+
+async function seal(obj){
+  const raw = crypto.getRandomValues(new Uint8Array(32)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt']);
+  const box = new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, new TextEncoder().encode(JSON.stringify(obj))));
+  const wrap = new Uint8Array(await crypto.subtle.encrypt({name:'RSA-OAEP'}, pub, raw));
+  const all = new Uint8Array(wrap.length + 12 + box.length); all.set(wrap); all.set(iv, wrap.length); all.set(box, wrap.length + 12); return all;
+}
+$('paper').onsubmit = async e => {
+  e.preventDefault();
+  if (mic) { $('say').textContent = 'Stop the recording first.'; return; }
+  const text = $('text').value.trim();
+  if (!text && !clip) { $('say').textContent = 'Write something or record it first.'; return; }
+  $('send').disabled = true; $('say').textContent = 'Sending…';
+  try {
+    const note = {from:$('name').value.trim(), title:prompt.t, tags:prompt.k, text, at:Date.now()};
+    if (clip) Object.assign(note, {audio:b64(new Uint8Array(await clip.blob.arrayBuffer())), type:clip.blob.type || 'audio/mp4', secs:Math.round(clip.secs || 0)});
+    const content = b64(await seal(note)), name = Date.now() + '-' + crypto.randomUUID().slice(0, 8) + '.bin';
+    let r;
+    for (let i = 0; i < 4; i++) { // two friends saving at once: wait a moment and try again
+      r = await fetch(API + name, {method:'PUT', headers:{Authorization:'Bearer ' + token, Accept:'application/vnd.github+json'}, body:JSON.stringify({message:'New note', content})});
+      if (r.status !== 409) break; await new Promise(f => setTimeout(f, 600 + Math.random() * 1200));
+    }
+    if (!r.ok) throw Error(r.status);
+    clear(); $('text').value = ''; $('say').textContent = ''; $('r-say').textContent = ''; $('paper').hidden = true;
+    $('picks').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', 'false'));
+    $('form').hidden = true; $('done').hidden = false; scrollTo(0, 0); $('d-head').focus();
+  } catch (err) {
+    $('say').textContent = err instanceof TypeError ? "It didn't send. Check your connection and try again. Your note is still here."
+      : "It didn't send. Your note is still here, so copy it and text it to Prachi instead.";
+  }
+  $('send').disabled = false;
+};
+$('again').onclick = () => { $('done').hidden = true; $('form').hidden = false; scrollTo(0, 0); };
+</script>
+</body>
+</html>

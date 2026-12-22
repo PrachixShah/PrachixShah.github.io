@@ -120,6 +120,7 @@ dialog[open] .slip{animation:unroll .4s ease-out}
 .voice{display:flex;align-items:center;gap:.8rem;width:100%;text-align:left;border:0;background:var(--white);border-radius:18px;padding:.6rem .9rem .6rem .6rem;margin-bottom:.6rem;position:relative;overflow:hidden}
 .voice i{flex:none;width:48px;height:48px;border-radius:50%;background:var(--blue);display:grid;place-items:center}
 .voice i::before{content:"";border-left:16px solid #fff;border-top:10px solid transparent;border-bottom:10px solid transparent;margin-left:4px}
+.voice.written i::before{border:0;width:20px;height:14px;margin:0;border-top:4px solid #fff;border-bottom:4px solid #fff}
 .voice.on i::before{border:0;width:16px;height:18px;margin:0;border-left:5px solid #fff;border-right:5px solid #fff}
 .voice span{flex:1;min-width:0;line-height:1.25;font-weight:600;overflow-wrap:anywhere}
 .voice small{display:block;font-weight:400;font-size:.95rem}
@@ -193,7 +194,7 @@ dialog[open] .slip{animation:unroll .4s ease-out}
     <div class="foot"></div>
   </div>
   <p id="say" role="status"></p>
-  <section id="voices" hidden><h2>Voice notes</h2><div id="vlist"></div></section>
+  <section id="voices" hidden><h2>Notes for you</h2><div id="vlist"></div></section>
   <form class="real" id="real">
     <label for="n">Got a ball or a code?</label>
     <input id="n" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
@@ -228,6 +229,7 @@ dialog[open] .slip{animation:unroll .4s ease-out}
       <div id="ready" hidden>
         <audio id="hear" controls></audio>
         <label>Name it <input id="v-title" maxlength="60" placeholder="For when you wake up"></label>
+        <label>From <input class="from" id="v-from" maxlength="40" placeholder="Leave blank if it's from you"></label>
         <p>What's it for? Leave these blank and she sees it right away.</p>
         <div class="chips" id="v-tags"></div>
         <button class="solid" id="send">Send it</button>
@@ -238,7 +240,8 @@ dialog[open] .slip{animation:unroll .4s ease-out}
       <h2>Write her a note</h2>
       <label>Title <input id="l-title" maxlength="60" placeholder="Read this one slowly"></label>
       <label>Note <textarea id="l-text" rows="5"></textarea></label>
-      <p>Pick at least one kind of day.</p>
+      <label>From <input id="l-from" maxlength="40" placeholder="Leave blank if it's from you"></label>
+      <p>What's it for? Leave these blank and she sees it right away.</p>
       <div class="chips" id="l-tags"></div>
       <button class="solid" id="l-send">Save the note</button> <span id="l-say" role="status"></span>
     </div>
@@ -521,7 +524,7 @@ const player = new Audio(), sounds = {};
 let playing = null, heard = [];
 try { heard = JSON.parse(localStorage.getItem('ks-heard')) || []; } catch {}
 function voices(){
-  const list = (data.voices || []).filter(v => !v.tags?.length);
+  const list = [...(data.voices || []), ...(data.letters || [])].filter(v => !v.tags?.length).sort((a, b) => a.at - b.at);
   $('voices').hidden = !list.length;
   $('vlist').replaceChildren(...list.slice().reverse().map(row));
 }
@@ -530,9 +533,15 @@ function row(v){
     b.className = 'voice'; b.append(document.createElement('i'));
     s.textContent = v.title;
     m.textContent = new Date(v.at).toLocaleDateString(undefined, {month:'long', day:'numeric'}) + (v.secs ? ', ' + mmss(v.secs) : '');
+  if (v.from) m.textContent = 'From ' + v.from + ', ' + m.textContent;
     s.append(m); b.append(s);
     if (!heard.includes(v.id)) { const e = document.createElement('em'); e.textContent = 'New'; b.append(e); }
-    b.append(document.createElement('u')); b.onclick = () => play(v, b, m); return b;
+    b.append(document.createElement('u')); b.onclick = () => v.text ? read(v, b) : play(v, b, m); if (v.text) b.classList.add('written'); return b;
+}
+function signed(v){ return v.text ? v.text + (v.from ? '\n\nFrom ' + v.from : '') : ''; }
+function read(v, b){
+  player.pause(); plain(true); $('more').hidden = true; $('t').textContent = v.title; $('x').hidden = false; $('x').textContent = signed(v); $('slip').showModal();
+  if (!heard.includes(v.id)) { heard.push(v.id); try { localStorage.setItem('ks-heard', JSON.stringify(heard)); } catch {} b.querySelector('em')?.remove(); }
 }
 async function play(v, b, m){
   if (playing === b) { player.paused ? player.play() : player.pause(); return; }
@@ -577,7 +586,7 @@ function pull(k){
   const v = pool[Math.floor(Math.random() * pool.length)];
   seen.push(v.id); try { localStorage.setItem('ks-seen', JSON.stringify(seen)); } catch {}
   lastDay = k; player.pause(); plain(true); $('more').hidden = all.length < 2;
-  $('t').textContent = v.title; $('x').textContent = v.text || ''; $('x').hidden = !v.text;
+  $('t').textContent = v.title; $('x').textContent = signed(v); $('x').hidden = !v.text;
   if (!v.text) $('slot').append(row(v));
   if (!$('slip').open) $('slip').showModal();
 }
@@ -638,7 +647,7 @@ function mine(){
   if (!all.length) $('mine').textContent = 'Nothing yet. Record or write the first one above.';
   else $('mine').replaceChildren(...all.map(v => {
     const d = document.createElement('div'), s = document.createElement('span'), b = document.createElement('button');
-    d.className = 'mine'; s.textContent = v.title + ' (' + (v.text ? 'note' : 'voice') + (v.tags?.length ? ', ' + v.tags.map(t => DAYS[t] || t).join(', ') : '') + ')'; b.className = 'line'; b.textContent = 'Remove';
+    d.className = 'mine'; s.textContent = v.title + (v.from ? ' from ' + v.from : '') + ' (' + (v.text ? 'note' : 'voice') + (v.tags?.length ? ', ' + v.tags.map(t => DAYS[t] || t).join(', ') : '') + ')'; b.className = 'line'; b.textContent = 'Remove';
     b.onclick = () => {
       if (b.textContent === 'Remove') { b.textContent = 'Tap again to remove'; return; }
       guard('m-say', async () => {
@@ -679,11 +688,11 @@ $('save').onclick = () => guard('saved', async () => {
 const newId = () => [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(16).padStart(2, '0')).join('');
 $('l-send').onclick = () => guard('l-say', async () => {
   const text = $('l-text').value.trim(), tags = picked('l-tags');
-  if (!text || !tags.length) { $('l-say').textContent = text ? 'Pick at least one kind of day.' : 'Write the note first.'; return; }
+  if (!text) { $('l-say').textContent = 'Write the note first.'; return; }
   $('l-say').textContent = 'Saving…';
-  const l = {id:newId(), title:$('l-title').value.trim() || 'A note for you', text, tags, at:Date.now()};
+  const l = {id:newId(), title:$('l-title').value.trim() || 'A note for you', text, tags, at:Date.now(), from:$('l-from').value.trim()};
   await change(d => { d.letters.push(l); });
-  $('l-title').value = $('l-text').value = ''; chips('l-tags'); mine(); $('l-say').textContent = 'Saved.';
+  $('l-title').value = $('l-text').value = $('l-from').value = ''; chips('l-tags'); mine(); $('l-say').textContent = 'Saved.';
 });
 $('d-switch').onclick = () => guard('s-say', async () => {
   const on = !data.askDay; $('s-say').textContent = 'Saving…';
@@ -727,9 +736,9 @@ $('send').onclick = () => guard('v-say', async () => {
     const box = new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM', iv}, await audioKey(), await clip.blob.arrayBuffer()));
     const all = new Uint8Array(12 + box.length); all.set(iv); all.set(box, 12);
     await gh('voice/' + id + '.bin', 'PUT', {message:'Update ks', content:b64(all)});
-    const v = {id, title:$('v-title').value.trim() || 'A voice note', at:Date.now(), secs:Math.round(clip.secs), type:clip.blob.type || 'audio/mp4', tags:picked('v-tags')};
+    const v = {id, title:$('v-title').value.trim() || 'A voice note', at:Date.now(), secs:Math.round(clip.secs), type:clip.blob.type || 'audio/mp4', tags:picked('v-tags'), from:$('v-from').value.trim()};
     await change(d => { d.voices.push(v); });
-    clip = null; $('ready').hidden = true; $('v-title').value = ''; $('file').value = ''; chips('v-tags'); mine();
+    clip = null; $('ready').hidden = true; $('v-title').value = $('v-from').value = ''; $('file').value = ''; chips('v-tags'); mine();
     $('v-say').textContent = v.tags.length ? 'Saved for that kind of day.' : 'Sent. It shows up in her box in a minute or two.';
   } finally { $('send').disabled = false; }
 });

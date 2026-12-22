@@ -302,7 +302,7 @@ const colour = n => COLORS[(n - 1) % COLORS.length];
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clean = s => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
-const un64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const un64 = s => { const t = atob(s), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return u; };
 const hash = new URLSearchParams(location.hash.slice(1)), editing = hash.has('edit');
 let secret = hash.get('box') || '';
 try { if (secret) localStorage.setItem('ks-box', secret); else secret = localStorage.getItem('ks-box') || ''; } catch {}
@@ -769,16 +769,40 @@ async function inbox(){
   let files; try { files = await gh(INBOX); } catch (e) { if (e.status !== 404) throw e; files = []; }
   if (!files.length) await gh('https://api.github.com/repos/PrachixShah/ks-inbox');
   const key = await crypto.subtle.importKey('pkcs8', un64(data.inboxKey), {name:'RSA-OAEP', hash:'SHA-256'}, false, ['decrypt']);
-  const cards = [], n = key.algorithm.modulusLength / 8; let broken = 0;
+  const cards = []; let broken = 0;
   for (const f of files.filter(f => f.type === 'file' && f.name.endsWith('.bin'))) {
-    const u = await gh(INBOX + '/' + f.name, 'GET', null, true);
-    try {
-      const k = await crypto.subtle.importKey('raw', await crypto.subtle.decrypt({name:'RSA-OAEP'}, key, u.slice(0, n)), 'AES-GCM', false, ['decrypt']);
-      cards.push(friendCard(f, JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:u.slice(n, n + 12)}, k, u.slice(n + 12))))));
-    } catch { broken++; }
+    let bytes = null, why = '', card = null;
+    // big recordings sometimes arrive incomplete, so there are two ways to fetch each note
+    for (const url of [INBOX + '/' + f.name, 'https://api.github.com/repos/PrachixShah/ks-inbox/git/blobs/' + f.sha]) {
+      let u; try { u = await gh(url, 'GET', null, true); } catch (e) { if (e.status === 401) throw e; why = why || 'it did not download'; continue; }
+      if (!bytes || u.length > bytes.length) bytes = u;
+      if (f.size && u.length !== f.size) { why = `only ${u.length} of ${f.size} bytes arrived`; continue; }
+      try { card = friendCard(f, await openNote(u, key)); break; } catch (e) { why = e.step || 'it could not be shown (' + e.name + ')'; }
+    }
+    if (!card) { broken++; card = stuckCard(f, bytes, why); }
+    cards.push(card);
   }
   $('inbox').replaceChildren(...cards); await boardNames();
-  $('f-say').textContent = (cards.length ? cards.length + (cards.length === 1 ? ' note is' : ' notes are') + ' waiting.' : 'Nothing new yet.') + (broken ? ' ' + broken + " couldn't be opened." : '');
+  const good = cards.length - broken;
+  $('f-say').textContent = (good || !broken ? (good ? good + (good === 1 ? ' note is' : ' notes are') + ' waiting.' : 'Nothing new yet.') : '') + (broken ? ' ' + broken + " couldn't be opened. It's still saved, see below." : '');
+}
+async function openNote(u, key){
+  const n = key.algorithm.modulusLength / 8, at = async (step, fn) => { try { return await fn(); } catch (e) { throw Object.assign(e, {step}); } };
+  const raw = await at('its lock does not match your key', () => crypto.subtle.decrypt({name:'RSA-OAEP'}, key, u.slice(0, n)));
+  const k = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+  const body = await at('part of it is damaged', () => crypto.subtle.decrypt({name:'AES-GCM', iv:u.slice(n, n + 12)}, k, u.slice(n + 12)));
+  return at('its contents are unreadable', () => JSON.parse(new TextDecoder().decode(body)));
+}
+function stuckCard(f, bytes, why){
+  const d = document.createElement('div'), h = document.createElement('h3'), p = document.createElement('p'), t = Number(f.name.split('-')[0]);
+  d.className = 'in'; h.textContent = "This one won't open yet";
+  p.textContent = (t ? 'Sent ' + new Date(t).toLocaleString(undefined, {month:'long', day:'numeric', hour:'numeric', minute:'2-digit'}) + ', ' : '') + (f.size / 1e6).toFixed(2) + ' MB. Reason: ' + why + '.';
+  d.append(h, p);
+  if (bytes?.length) {
+    const b = document.createElement('button'); b.className = 'solid'; b.textContent = 'Save the file';
+    b.onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes])); a.download = f.name; a.click(); }; d.append(b);
+  }
+  return d;
 }
 function friendCard(f, v){
   const d = document.createElement('div'), h = document.createElement('h3'), p = document.createElement('p'), t = document.createElement('div'), add = document.createElement('button'), no = document.createElement('button');

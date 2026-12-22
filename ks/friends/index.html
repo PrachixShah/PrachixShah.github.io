@@ -44,7 +44,7 @@ fieldset{border:0;padding:0;margin:0;min-width:0}legend{padding:0;font:400 1.7re
 }
 .tip{margin:.5rem 0 0;color:var(--card)}
 .more{min-height:1.55em;margin:.4rem 0 0!important;font-weight:500;color:var(--felt)}
-/* the gossip box: a drop box with a note half way in */
+/* free for all: a drop box with a note half way in */
 .gossip{position:relative;display:block;width:100%;margin-top:3.1rem;border:0;border-radius:10px;background:var(--card);padding:2.1rem 1.1rem 1.1rem;text-align:left}
 .gossip::before{content:"";position:absolute;top:.8rem;left:1.1rem;right:1.1rem;height:.6rem;border-radius:99px;background:var(--ink)}
 .gossip i{position:absolute;right:2.4rem;bottom:calc(100% - 1.05rem);width:6.2rem;height:3.1rem;background:var(--lilac);border-radius:4px 4px 0 0;transform:rotate(-3deg);transform-origin:bottom;overflow:hidden}
@@ -97,7 +97,7 @@ audio{width:100%;margin-top:.7rem}[role=status]{font-weight:500}
   <p class="lead" id="lead" hidden></p>
   <fieldset><legend>What are you leaving her?</legend>
     <p class="tip">She's keeping these, so take your time. The little details are what she'll come back to.</p>
-    <button type="button" class="gossip" id="gossip"><i aria-hidden="true"></i><b>The gossip box</b><span>Gossip, life updates, funny stories. She wants to hear all of it, so come back whenever there's news.</span></button>
+    <button type="button" class="gossip" id="gossip"><i aria-hidden="true"></i><b>Free for all</b><span>Gossip, life updates, funny stories. She wants to hear all of it, so come back whenever there's news.</span></button>
     <div id="picks"></div></fieldset>
   <dialog id="sheet" aria-labelledby="p-title"><form class="paper" id="paper">
     <div class="top"><h2 id="p-title" tabindex="-1"></h2><button type="button" class="x" id="close" aria-label="Close">×</button></div><div class="kinds" id="kinds" role="group" aria-label="What kind of news is it?" hidden></div><p id="p-help"></p>
@@ -148,7 +148,7 @@ const GROUPS = [
     {t:'To her at 32', h:"It's ten years from now. What do you hope she's doing, and what are you two still doing together?", m:"What do you hope never changes?"}
   ]]
 ];
-// the gossip box: one button, three kinds, and the kind becomes the note's title
+// free for all: one button, three kinds, and the kind becomes the note's title
 const NEWS = [
   {b:'Gossip', t:'Some gossip', h:"Start from the beginning and leave nothing out. Change the names if you have to.", m:"Wait, how did you find out?"},
   {b:'Life update', t:'A life update', h:"What's new, and how do you really feel about it?", m:"How are you feeling about it?"},
@@ -195,7 +195,7 @@ let token, pub, prompt, clip = null, mic = null, tick;
 function openSheet(name){ $('p-title').textContent = name; $('more').textContent = ''; $('say').textContent = ''; $('sheet').showModal(); $('sheet').scrollTop = 0; $('p-title').focus({preventScroll:true}); }
 function kind(k){ prompt = k; $('more').textContent = ''; $('p-help').textContent = k.h; [...$('kinds').children].forEach((x, i) => x.setAttribute('aria-pressed', NEWS[i] === k)); }
 $('kinds').append(...NEWS.map(k => { const b = document.createElement('button'); b.type = 'button'; b.textContent = k.b; b.onclick = () => kind(k); return b; }));
-$('gossip').onclick = () => { $('kinds').hidden = false; kind(NEWS[0]); openSheet('The gossip box'); };
+$('gossip').onclick = () => { $('kinds').hidden = false; kind(NEWS[0]); openSheet('Free for all'); };
 // no minimum length: when someone pauses early, ask the next question a friend would ask
 let pause;
 function nudge(){

@@ -9,41 +9,41 @@
 <title>Buy a share</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Gabarito:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* Game night: blue felt, painted wooden tiles, paper cards */
-:root{--felt:#2340A8;--felt-dark:#1A3189;--ink:#111B47;--card:#FFF7EA;--orange:#FF8552;--mint:#7FE3BD;--lilac:#CDB8FF;--rec:#B23A12;
-  --display:"Bagel Fat One","Arial Rounded MT Bold",system-ui,sans-serif;--body:"Gabarito",system-ui,sans-serif}
+:root{--felt:#2340A8;--felt-dark:#1A3189;--ink:#111B47;--card:#FFF7EA;--orange:#FF9A76;--mint:#A6E3CB;--lilac:#D3C4FA;--rec:#B23A12;
+  --display:"Yeseva One",Georgia,serif;--body:"Instrument Sans",system-ui,sans-serif}
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--felt);color:var(--ink);font:400 1.125rem/1.5 var(--body)}
+body{margin:0;background:var(--felt);color:var(--ink);font:400 1.0625rem/1.55 var(--body)}
 main{max-width:36rem;margin:0 auto;padding:2rem 1rem 4rem}
 h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
-h1{font-size:clamp(2.7rem,12.5vw,4.4rem);color:var(--card)}h2{font-size:1.6rem}
+h1{font-size:clamp(2.9rem,13.5vw,4.8rem);line-height:.98;letter-spacing:-.01em;color:var(--card)}h2{font-size:1.6rem}
 button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid var(--mint);outline-offset:3px}
-.intro{margin:.8rem 0 1.5rem;font-size:1.2rem;color:var(--card)}
-/* the board: one tile for everything in the gift */
-.track{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;background:var(--felt-dark);border-radius:20px;padding:12px}
-.track i{aspect-ratio:1;border-radius:10px;border:2px dashed rgba(255,247,234,.45);position:relative}
-.track i.in{border:0;background:var(--orange)}.track i.in:nth-child(3n+2){background:var(--mint)}.track i.in:nth-child(3n){background:var(--lilac)}
-.track svg{position:absolute;left:4%;bottom:6%;width:92%}
-.count{color:var(--card);font-weight:500;margin:.8rem 0 1.8rem;font-size:1.2rem}
+.intro{margin:1.1rem 0 1.9rem;font-size:1.15rem;color:var(--card)}
+/* the path: 22 tiles for 22 */
+.track{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-bottom:2.4rem}
+.track i{aspect-ratio:1;border-radius:6px;border:1.5px solid rgba(255,247,234,.5);position:relative;display:grid;place-items:center;font:400 1.05rem/1 var(--display);color:var(--card)}
+.track i.in{border:0;background:var(--orange);color:var(--ink)}.track i.b{background:var(--mint)}.track i.c{background:var(--lilac)}
+.track svg{position:absolute;left:-4%;bottom:4%;width:108%}
+.track p{margin:0;align-self:center;color:var(--card);font:400 1.2rem/1.1 var(--display)}
 fieldset{border:0;padding:0;margin:0;min-width:0}legend{padding:0;font:400 1.7rem/1.1 var(--display);color:var(--card)}
-.deck{margin-top:1.1rem;border-radius:20px;padding:1rem;background:var(--orange)}
-.deck:nth-child(2){background:var(--mint)}.deck:nth-child(3){background:var(--lilac)}
-.deck h3{font-size:1.35rem;margin-bottom:.7rem}
-.pills{display:flex;flex-wrap:wrap;gap:.5rem}
-.pick{text-align:left;line-height:1.25;border:0;background:var(--card);border-radius:10px;padding:.55rem .85rem;font-weight:600;min-height:46px}
-.pick:hover{background:#fff}.pick[aria-pressed=true]{background:var(--ink);color:var(--card)}
-.deck .pick:focus-visible{outline-color:var(--ink)}
-.paper,.board{background:var(--card);border-radius:20px;padding:1.2rem;margin-top:1.4rem}
+.deck{margin-top:1.7rem;--c:var(--orange)}.deck:nth-child(2){--c:var(--mint)}.deck:nth-child(3){--c:var(--lilac)}
+.deck h3{font-size:1.25rem;margin-bottom:.7rem;color:var(--c)}
+.pills{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pick{text-align:left;border:0;background:var(--c);color:var(--ink);border-radius:8px;padding:.8rem .85rem;min-height:104px;display:flex;align-items:flex-end;font:400 1.17rem/1.12 var(--display)}
+.pick:hover{background:var(--card)}
+.pick[aria-pressed=true]{background:var(--card);transform:translateY(-5px) rotate(-1.5deg)}
+@media (prefers-reduced-motion:no-preference){.pick{transition:transform .18s ease-out}}
+.paper,.board{background:var(--card);border-radius:8px;padding:1.2rem;margin-top:1.4rem}
 .paper :focus-visible,.board :focus-visible{outline-color:var(--felt)}
 .paper p{margin:.4rem 0 .9rem}
 label{display:block;margin:.9rem 0;font-weight:500}
-input:not([type=file]),textarea{display:block;width:100%;border:2px solid var(--ink);background:#fff;border-radius:10px;padding:.6rem .7rem;margin-top:.25rem;font-weight:400}
+input:not([type=file]),textarea{display:block;width:100%;border:2px solid var(--ink);background:#fff;border-radius:6px;padding:.6rem .7rem;margin-top:.25rem;font-weight:400}
 input[type=file]{display:block;margin-top:.3rem;max-width:100%}
 .check{display:flex;gap:.6rem;align-items:center}.check input[type=checkbox]{display:inline;width:22px;height:22px;margin:0;flex:none}
-.solid{border:0;border-radius:12px;background:var(--felt);color:#fff;font-weight:600;padding:.65rem 1.3rem;min-height:48px}
+.solid{border:0;border-radius:8px;background:var(--felt);color:#fff;font-weight:600;padding:.65rem 1.3rem;min-height:48px}
 .solid:hover{background:var(--felt-dark)}.solid:disabled{opacity:.5;cursor:default}
 .red{background:var(--rec)}.red:hover{background:#8C2B0B}
 #again{background:var(--mint);color:var(--ink)}#again:hover{background:#fff}
@@ -61,19 +61,18 @@ audio{width:100%;margin-top:.7rem}[role=status]{font-weight:500}
 
 <main id="form" hidden>
   <h1 id="head"></h1>
-  <p class="intro">We're putting together a birthday gift <span id="who"></span>: a box of stories, messages and terrible predictions from her friends. Add something and you get one share. It costs two minutes. It's a surprise, so no insider trading!</p>
-  <div class="track" id="track" aria-hidden="true"></div>
-  <p class="count" id="count" hidden></p>
-  <fieldset><legend>Pick a card</legend><div id="picks"></div></fieldset>
+  <p class="intro"><span id="who"></span> is turning 22, so we're putting a gift together: a box full of stories and funny things from her friends. Everything you leave gets you a share, and there's no limit. (It's a surprise, no insider trading!)</p>
+  <div class="track" id="track"></div>
+  <fieldset><legend>What are you leaving her?</legend><div id="picks"></div></fieldset>
   <form class="paper" id="paper" hidden>
     <h2 id="p-title" tabindex="-1"></h2><p id="p-help"></p>
     <label>Write it <textarea id="text" rows="6"></textarea></label>
-    <p>Or say it out loud. Voice messages are the most fun to open.</p>
+    <p>Or just say it. Voice messages are more fun anyway.</p>
     <button type="button" class="solid red" id="rec">Record</button> <span id="r-say" role="status"></span>
     <label>Or pick a voice memo <input id="file" type="file" accept="audio/*"></label>
     <div id="ready" hidden><audio id="hear" controls></audio><button type="button" class="line" id="drop">Remove the recording</button></div>
     <label>Your name <input id="name" maxlength="40" autocomplete="name" required></label>
-    <label class="check"><input type="checkbox" id="show" checked> Show my name with the shareholders</label>
+    <label class="check"><input type="checkbox" id="show" checked> Put my name on the shareholder list</label>
     <button class="solid" id="send">Get my share</button>
     <p id="say" role="status"></p>
   </form>
@@ -81,7 +80,7 @@ audio{width:100%;margin-top:.7rem}[role=status]{font-weight:500}
 </main>
 
 <main id="done" hidden>
-  <h1 id="d-head" tabindex="-1">Deal!</h1>
+  <h1 id="d-head" tabindex="-1">Sold!</h1>
   <p class="intro" id="d-text"></p>
   <button class="solid" id="again">Buy another share</button>
   <section class="board" id="board2" hidden></section>
@@ -90,29 +89,29 @@ audio{width:100%;margin-top:.7rem}[role=status]{font-weight:500}
 <script>
 /* What friends send is locked so that only the person collecting them can open it. */
 const GROUPS = [
-  ['Company records', [
-    {t:'Her performance review', h:"Rate her as a friend. Strengths, areas for growth, and does she get the promotion?"},
-    {t:'Endorse her for a skill', h:"Something that should be on her LinkedIn but isn't."},
-    {t:'Most likely to…', h:"Give her a superlative and say why she won it."},
-    {t:"Where she'll be in ten years", h:"Make a forecast. She can check it later."},
-    {t:'My first impression of her', h:"What did you think when you met, and were you right?"},
-    {t:'Something she taught me', h:"Big or tiny. Recipes and tax advice both count."}
+  ['Funny things', [
+    {t:'Most likely to…', h:"Go to jail for tax fraud? Cry at a game of bingo? Tell us why."},
+    {t:'Her co-op evaluation', h:"But for being your friend. Outstanding, or needs improvement?"},
+    {t:'Endorse her for a skill', h:"One that should be on her LinkedIn but isn't."},
+    {t:'Her most ruthless move', h:"Board games, cards, bingo, group projects. She knows what she did."},
+    {t:'A deal I regret making with her', h:"What did you give up, and does she still bring it up?"},
+    {t:'Our inside joke', h:"Don't explain it. She'll get it."}
   ]],
-  ['Game night and nights out', [
-    {t:'Her most ruthless move', h:"Board games, cards, bingo. When did she show no mercy?"},
-    {t:'A deal I regret making with her', h:"What did you trade away, and has she let you forget it?"},
-    {t:'A night out we still talk about', h:"Tell it the way you'd tell it at a party."},
-    {t:'A song for her party playlist', h:"Name the song and what she does when it comes on."},
-    {t:'Our inside joke', h:"No need to explain it. She'll know."},
-    {t:'A funny story', h:"Something she did that you still laugh about."}
+  ['Stories', [
+    {t:'A night out we still talk about', h:"Tell it the way you'd tell it at pres."},
+    {t:"I'll never forget when…", h:"The class, the trip, the thing at 2 am."},
+    {t:'When we first met', h:"What did you think of her? Were you right?"},
+    {t:'A song for her party playlist', h:"Which song, and what does she do when it comes on?"},
+    {t:'Something she taught me', h:"Excel shortcuts count."},
+    {t:'In ten years she will be…', h:"Running a firm? Running a bingo hall? Call it now."}
   ]],
-  ['Yearbook pages', [
-    {t:'My yearbook message', h:"What would you write across a whole page of hers?"},
-    {t:"I'll never forget when…", h:"The class, the trip, the 2 am thing."},
-    {t:'If this was our last term together', h:"What do you want her to know before you're in different places?"},
-    {t:'A time she really helped me', h:"She might not know it mattered."},
-    {t:'For a hard day', h:"She'll open this one when things aren't going well. What would you tell her?", k:['hard']},
-    {t:'Just a nice note', h:"Anything you want her to have."}
+  ['Nice things', [
+    {t:'Sign her yearbook', h:"Whatever you'd write if she handed you the pen."},
+    {t:'If this was our last term', h:"Anything you want to say before everyone's in different cities."},
+    {t:'A time she was there for me', h:"She might not know how much it helped."},
+    {t:'For a bad day', h:"She'll save this one for when she needs it.", k:['hard']},
+    {t:'What we should do next', h:"A plan she can hold you to."},
+    {t:'Just a nice note', h:"No prompt. Go for it."}
   ]]
 ];
 const API = 'https://api.github.com/repos/PrachixShah/ks-inbox/contents/inbox/', LIMIT = 180, MAX = 8e6;
@@ -137,7 +136,7 @@ let token, pub, prompt, clip = null, mic = null, tick;
     if (e instanceof TypeError) $('why').textContent = "The page didn't load. Check your connection and refresh.";
     $('closed').hidden = false; return;
   }
-  $('head').textContent = her ? `Buy a share in ${her}` : 'Buy a share in our friend'; $('who').textContent = her ? 'for ' + her : 'for a friend';
+  $('head').textContent = her ? `Buy a share in ${her}` : 'Buy a share in our friend'; $('who').textContent = her || 'Our friend';
   $('form').hidden = false; board();
   $('picks').append(...GROUPS.map(([name, list]) => {
     const g = document.createElement('div'), h = document.createElement('h3'), w = document.createElement('div');
@@ -154,12 +153,20 @@ let token, pub, prompt, clip = null, mic = null, tick;
 addEventListener('hashchange', () => location.reload());
 
 const GOOSE = '<svg viewBox="0 0 60 56"><path d="M6 36c4 13 34 16 44 2 2-3-1-6-5-5-9 2-14 0-19-3-8-4-23-3-20 6z" fill="#6B5B4D"/><path d="M6 36c-3-4-5-8-4-10 5 1 9 3 12 6z" fill="#111B47"/><path d="M40 38c-6-8 2-14 0-23-1-8 11-11 14-3 2 6-4 7-4 13 0 6 2 9-1 14z" fill="#111B47"/><path d="M46 13c3-3 6 0 5 3-2 3-6 2-5-3z" fill="#fff"/><path d="M53 9l7 4-7 3z" fill="#111B47"/><circle cx="50" cy="9" r="1.3" fill="#fff"/><path d="M24 47v7h5M34 47v7h5" stroke="#111B47" stroke-width="3" fill="none"/></svg>';
+const GOAL = 22;
+// the path winds: eight across, one down, eight back, one down, then four to finish
+const PATH = [...Array(8).keys()].map(x => [x, 0]).concat([[7, 1]], [...Array(8).keys()].map(x => [7 - x, 2]), [[0, 3]], [0, 1, 2, 3].map(x => [x, 4]));
 function showTrack(n){
-  const size = 24, lap = Math.floor((n - 1) / size), here = n - lap * size, tiles = Array.from({length:size}, (_, i) => { const t = document.createElement('i'); if (i < here) t.className = 'in'; return t; });
-  tiles[here - 1].innerHTML = GOOSE;
-  // rows run back and forth, like a path on a board
-  $('track').replaceChildren(...[0, 1, 2, 3].flatMap(y => { const row = tiles.slice(y * 6, y * 6 + 6); return y % 2 ? row.reverse() : row; }));
-  $('count').textContent = `${n} things in the gift so far. ` + (here < size ? `${size - here} more and ${lap ? 'this board is' : 'the board is'} full.` : 'The board is full!'); $('count').hidden = false;
+  // after 22 the path starts again with a bigger target, so it never looks full
+  const lap = Math.floor(n / GOAL), here = n % GOAL, goal = (lap + 1) * GOAL, a = document.createElement('p'), b = document.createElement('p');
+  a.textContent = n + ' things in the box'; a.style.gridArea = '2 / 1 / 3 / 8';
+  b.textContent = lap ? `We passed ${lap * GOAL}! Going for ${goal}` : `${goal - n} more makes 22 for 22`; b.style.gridArea = '4 / 2 / 5 / 9'; b.style.paddingLeft = '.4rem';
+  $('track').replaceChildren(...PATH.map(([x, y], i) => {
+    const t = document.createElement('i'); t.setAttribute('aria-hidden', 'true'); t.style.gridArea = `${y + 1} / ${x + 1}`;
+    if (i < here) t.className = 'in ' + ['a', 'b', 'c'][i % 3];
+    if (i === here - 1) t.innerHTML = GOOSE; else if (i === GOAL - 1) t.textContent = goal;
+    return t;
+  }), a, b);
 }
 const enc = t => b64(new TextEncoder().encode(t)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const dec = t => { try { return new TextDecoder().decode(un64(t)); } catch { return ''; } };
@@ -241,7 +248,7 @@ $('paper').onsubmit = async e => {
     try { await fetch(BOARD + '/' + enc(name1) + '~' + crypto.randomUUID().slice(0, 8), {method:'PUT', headers:{Authorization:'Bearer ' + token, Accept:'application/vnd.github+json'}, body:JSON.stringify({message:'Board', content:'MQ=='})}); } catch {}
     await board();
     const mine = name1 && people.get(name1.toLowerCase()), next = mine && [...RANKS].reverse().find(([k]) => k > mine.c);
-    $('d-text').textContent = mine ? `You own ${mine.c} ${mine.c === 1 ? 'share' : 'shares'}. Your title: ${rank(mine.c)}.` + (next ? ` ${next[0] - mine.c} more and you make ${next[1]}.` : ' There is no higher title.') : 'Thanks! Your share is in, and your name stays off the list.';
+    $('d-text').textContent = mine ? `You own ${mine.c} ${mine.c === 1 ? 'share' : 'shares'}. Your title: ${rank(mine.c)}.` + (next ? ` ${next[0] - mine.c} more and you make ${next[1]}.` : ' You run this place now, so keep going.') : 'Thanks! Your share is in, and your name stays off the list.';
     clear(); $('text').value = ''; $('say').textContent = ''; $('r-say').textContent = ''; $('paper').hidden = true;
     $('picks').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', 'false'));
     $('form').hidden = true; $('done').hidden = false; scrollTo(0, 0); $('d-head').focus();

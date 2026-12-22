@@ -42,6 +42,8 @@ fieldset{border:0;padding:0;margin:0;min-width:0}legend{padding:0;font:400 1.7re
   .pills::-webkit-scrollbar{display:none}
   .pick{flex:0 0 38vw;max-width:165px;min-height:98px;scroll-snap-align:start;padding:.7rem .75rem;font-size:1.08rem;touch-action:manipulation}
 }
+.tip{margin:.5rem 0 0;color:var(--card)}
+.more{min-height:1.55em;margin:.4rem 0 0!important;font-weight:500;color:var(--felt)}
 /* the gossip box: a drop box with a note half way in */
 .gossip{position:relative;display:block;width:100%;margin-top:3.1rem;border:0;border-radius:10px;background:var(--card);padding:2.1rem 1.1rem 1.1rem;text-align:left}
 .gossip::before{content:"";position:absolute;top:.8rem;left:1.1rem;right:1.1rem;height:.6rem;border-radius:99px;background:var(--ink)}
@@ -90,15 +92,16 @@ audio{width:100%;margin-top:.7rem}[role=status]{font-weight:500}
 
 <main id="form" hidden>
   <h1 id="head"></h1>
-  <p class="intro"><span id="who"></span> is turning 22, so we're putting a gift together: a box full of stories and funny things from her friends. Everything you leave gets you a share, no limit, and whoever owns the most is Chair of the Board.</p>
+  <p class="intro"><span id="who"></span> is turning 22, so we're putting a gift together: a box full of stories and funny things from her friends. Everything you leave gets you a share, and whoever owns the most is Chair of the Board.</p>
   <div class="track" id="track"></div>
   <p class="lead" id="lead" hidden></p>
   <fieldset><legend>What are you leaving her?</legend>
+    <p class="tip">She's keeping these, so take your time. The little details are what she'll come back to.</p>
     <button type="button" class="gossip" id="gossip"><i aria-hidden="true"></i><b>The gossip box</b><span>Gossip, life updates, funny stories. She wants to hear all of it, so come back whenever there's news.</span></button>
     <div id="picks"></div></fieldset>
   <dialog id="sheet" aria-labelledby="p-title"><form class="paper" id="paper">
     <div class="top"><h2 id="p-title" tabindex="-1"></h2><button type="button" class="x" id="close" aria-label="Close">×</button></div><div class="kinds" id="kinds" role="group" aria-label="What kind of news is it?" hidden></div><p id="p-help"></p>
-    <label>Write it <textarea id="text" rows="4"></textarea></label>
+    <label>Write it <textarea id="text" rows="6"></textarea></label><p class="more" id="more" aria-live="polite"></p>
     <p>Or just say it (more fun anyway):</p>
     <div class="voice"><button type="button" class="solid red" id="rec">Record</button><label class="up">Use a voice memo<input id="file" type="file" accept="audio/*"></label></div>
     <span id="r-say" role="status"></span>
@@ -120,37 +123,36 @@ audio{width:100%;margin-top:.7rem}[role=status]{font-weight:500}
 
 <script>
 /* What friends send is locked so that only the person collecting them can open it. */
+// t: the card, h: what to tell her, m: a follow-up question that appears if someone stops early
 const GROUPS = [
-  ['Funny things', [
-    {t:'Most likely to…', h:"Go to jail for tax fraud? Cry at a game of bingo? Tell us why."},
-    {t:'Her co-op evaluation', h:"But for being your friend. Outstanding, or needs improvement?"},
-    {t:'Endorse her for a skill', h:"One that should be on her LinkedIn but isn't."},
-    {t:'Her most ruthless move', h:"Board games, cards, bingo, group projects. She knows what she did."},
-    {t:'A deal I regret making with her', h:"What did you give up, and does she still bring it up?"},
-    {t:'Our inside joke', h:"Don't explain it. She'll get it."}
+  ['Make her laugh', [
+    {t:"The funniest thing she's done", h:"Set the scene: where you were, who saw it, and what she said after.", m:"What was the look on her face?"},
+    {t:'Most likely to…', h:"Finish the sentence, then prove it with something she actually did.", m:"What's your evidence?"},
+    {t:'Her performance review', h:"As a friend. Give her a strength, something to improve, and the story behind each.", m:"Can you back that up with an example?"},
+    {t:'A deal I regret making with her', h:"What did you give up, how did she talk you into it, and does she still bring it up?", m:"How did she talk you into it?"},
+    {t:'The story I tell about her', h:"The one you tell people who've never met her.", m:"And then what happened?"}
   ]],
-  ['Stories', [
-    {t:'A night out we still talk about', h:"Tell it the way you'd tell it at pres."},
-    {t:"I'll never forget when…", h:"The class, the trip, the thing at 2 am."},
-    {t:'When we first met', h:"What did you think of her? Were you right?"},
-    {t:'A song for her party playlist', h:"Which song, and what does she do when it comes on?"},
-    {t:'Something she taught me', h:"Excel shortcuts count."},
-    {t:'In ten years she will be…', h:"Running a firm? Running a bingo hall? Call it now."}
+  ['Take her back', [
+    {t:'When we first met', h:"What did you think of her, and what changed your mind or proved you right?", m:"When did you know you'd be friends?"},
+    {t:"A night I'd do all over again", h:"Where you were, who was there, and what you were all laughing about.", m:"What's the part you still think about?"},
+    {t:'A small thing I still remember', h:"Something she's probably forgotten, like a walk, a study session or something she said in passing.", m:"Why did that one stick with you?"},
+    {t:'A tradition only we have', h:"How it started, and why it has to keep going.", m:"Who started it?"},
+    {t:'Who we were back then', h:"What were you both like when you met, and what's different now?", m:"What hasn't changed at all?"}
   ]],
-  ['Nice things', [
-    {t:'Sign her yearbook', h:"Whatever you'd write if she handed you the pen."},
-    {t:'If this was our last term', h:"Anything you want to say before everyone's in different cities."},
-    {t:'A time she was there for me', h:"She might not know how much it helped."},
-    {t:'For a bad day', h:"She'll save this one for when she needs it.", k:['hard']},
-    {t:'What we should do next', h:"A plan she can hold you to."},
-    {t:'Just a nice note', h:"No prompt. Go for it."}
+  ['Tell her properly', [
+    {t:'Something I never told her', h:"A time you were proud of her, grateful for her or impressed by her, and never said it.", m:"What was she doing when you thought it?"},
+    {t:'A time she was there for me', h:"What was going on, what she did, and what it meant to you.", m:"Does she know how much it helped?"},
+    {t:"What she doesn't see in herself", h:"Tell her what it is, and about a time you saw it.", m:"When did you first notice it?"},
+    {t:'What I learned from her', h:"And where it's shown up in your life since.", m:"When did you last use it?"},
+    {t:'For a bad day', h:"She'll save this for a rough one. What do you want her to remember?", m:"What would you say if you were there?", k:['hard']},
+    {t:'To her at 32', h:"It's ten years from now. What do you hope she's doing, and what are you two still doing together?", m:"What do you hope never changes?"}
   ]]
 ];
 // the gossip box: one button, three kinds, and the kind becomes the note's title
 const NEWS = [
-  {b:'Gossip', t:'Some gossip', h:"Who did what? Change the names if you have to."},
-  {b:'Life update', t:'A life update', h:"New job, new place, new haircut. Big or small, she wants to know."},
-  {b:'Funny story', t:'A funny story', h:"Something that happened to you lately that she'd laugh at."}
+  {b:'Gossip', t:'Some gossip', h:"Start from the beginning and leave nothing out. Change the names if you have to.", m:"Wait, how did you find out?"},
+  {b:'Life update', t:'A life update', h:"What's new, and how do you really feel about it?", m:"How are you feeling about it?"},
+  {b:'Funny story', t:'A funny story', h:"Something that happened to you that she'd laugh at. Tell it like she's sitting across from you.", m:"And then what happened?"}
 ];
 const API = 'https://api.github.com/repos/PrachixShah/ks-inbox/contents/inbox/', LIMIT = 180, MAX = 8e6;
 const $ = id => document.getElementById(id);
@@ -190,10 +192,17 @@ let token, pub, prompt, clip = null, mic = null, tick;
     })); return g;
   }));
 })();
-function openSheet(name){ $('p-title').textContent = name; $('say').textContent = ''; $('sheet').showModal(); $('sheet').scrollTop = 0; $('p-title').focus({preventScroll:true}); }
-function kind(k){ prompt = k; $('p-help').textContent = k.h; [...$('kinds').children].forEach((x, i) => x.setAttribute('aria-pressed', NEWS[i] === k)); }
+function openSheet(name){ $('p-title').textContent = name; $('more').textContent = ''; $('say').textContent = ''; $('sheet').showModal(); $('sheet').scrollTop = 0; $('p-title').focus({preventScroll:true}); }
+function kind(k){ prompt = k; $('more').textContent = ''; $('p-help').textContent = k.h; [...$('kinds').children].forEach((x, i) => x.setAttribute('aria-pressed', NEWS[i] === k)); }
 $('kinds').append(...NEWS.map(k => { const b = document.createElement('button'); b.type = 'button'; b.textContent = k.b; b.onclick = () => kind(k); return b; }));
 $('gossip').onclick = () => { $('kinds').hidden = false; kind(NEWS[0]); openSheet('The gossip box'); };
+// no minimum length: when someone pauses early, ask the next question a friend would ask
+let pause;
+function nudge(){
+  const n = ($('text').value.match(/\S+/g) || []).length;
+  $('more').textContent = !n || clip ? '' : n < 30 ? prompt.m : n < 60 ? 'Anything she might have forgotten?' : "She'll be reading this one twice.";
+}
+$('text').oninput = () => { clearTimeout(pause); pause = setTimeout(nudge, 900); };
 addEventListener('hashchange', () => location.reload());
 
 const GOOSE = '<svg viewBox="0 0 60 56"><path d="M6 36c4 13 34 16 44 2 2-3-1-6-5-5-9 2-14 0-19-3-8-4-23-3-20 6z" fill="#6B5B4D"/><path d="M6 36c-3-4-5-8-4-10 5 1 9 3 12 6z" fill="#111B47"/><path d="M40 38c-6-8 2-14 0-23-1-8 11-11 14-3 2 6-4 7-4 13 0 6 2 9-1 14z" fill="#111B47"/><path d="M46 13c3-3 6 0 5 3-2 3-6 2-5-3z" fill="#fff"/><path d="M53 9l7 4-7 3z" fill="#111B47"/><circle cx="50" cy="9" r="1.3" fill="#fff"/><path d="M24 47v7h5M34 47v7h5" stroke="#111B47" stroke-width="3" fill="none"/></svg>';
@@ -250,7 +259,7 @@ function clear(){ if (clip) URL.revokeObjectURL($('hear').src); clip = null; $('
 function ready(blob, secs){
   if (blob.size > MAX) { $('r-say').textContent = 'That recording is too long. Keep it under three minutes.'; $('file').value = ''; return; }
   if (clip) URL.revokeObjectURL($('hear').src);
-  clip = {blob, secs}; $('hear').src = URL.createObjectURL(blob); $('ready').hidden = false; $('r-say').textContent = '';
+  clip = {blob, secs}; $('hear').src = URL.createObjectURL(blob); $('ready').hidden = false; $('r-say').textContent = ''; $('more').textContent = '';
 }
 $('hear').onloadedmetadata = () => { if (clip && !clip.secs && isFinite($('hear').duration)) clip.secs = $('hear').duration; };
 $('file').onchange = () => { const f = $('file').files[0]; if (f) ready(f, 0); };

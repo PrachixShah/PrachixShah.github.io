@@ -1,13 +1,12 @@
-# PrachixShah.github.io
+# prachixshah.github.io
 
-Personal site + portfolio for Prachi Shah. Plain hand-edited HTML, one stylesheet,
-no build step, served by GitHub Pages at https://PrachixShah.github.io.
+My personal site and portfolio: https://prachixshah.github.io
 
-## Pages
-- `index.html` — home + about
-- `projects.html` — lab & project write-ups
-- `resume.html` — résumé (drop the PDF at `assets/Prachi_Shah_Resume.pdf`)
-- `log.html` — dated entries
-- `bucketlist.html` — running list
-- `photos.html` — photo grids (add images to `assets/img/`)
-- `ethos.html` — personal "Notes App" (its own granola palette)
+I'm Prachi Shah, a Nanotechnology Engineering student at the University of Waterloo. I work on analog and RF circuits for physical devices like resonators, sensors and spin systems.
+
+- [Lab & Projects](https://prachixshah.github.io/projects.html): LCoS cell gap metrology, a room-temperature maser, a crystal oscillator and an RTOS kernel
+- [Résumé](https://prachixshah.github.io/resume.html)
+- [Notes](https://prachixshah.github.io/notes.html) from courses and projects
+- [The Log](https://prachixshah.github.io/log.html)
+
+Plain HTML and CSS with no build step, hosted on GitHub Pages.

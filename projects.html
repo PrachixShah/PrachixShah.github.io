@@ -42,12 +42,6 @@
 
 <section class="wrap">
 
-<!-- =====================================================================
-     HOW TO ADD A PROJECT
-     Copy one <article class="entry"> ... </article> block, paste it where
-     you want it, change the id, title, tags and text. Photos go in
-     assets/img/ and get referenced with <img src="assets/img/name.jpg">.
-     ===================================================================== -->
 
 <!-- ---------- 1. CELL GAP METROLOGY ---------- -->
 <article class="entry" id="cell-gap">
@@ -88,10 +82,6 @@
     <p>Full-panel cell-gap surface maps from grid measurements — an inferential proxy replaced by a direct measurement, feeding a live manufacturing qualification decision.</p>
   </div>
 
-  <figure>
-    <div class="slot">assets/img/cellgap-fringes.png — reflected spectrum with fringes, and the FFT beside it</div>
-    <figcaption>Fig. 1 — Add the fringe spectrum and its transform here. Anything under NDA stays off; a schematic redraw of the etalon geometry works just as well.</figcaption>
-  </figure>
 </article>
 
 <!-- ---------- 2. MASER ---------- -->
@@ -126,10 +116,6 @@
     <p>Architecture and design reasoning. Pump driver topology selected, RF chain budgeted. Bench validation and the communication demonstration land in the winter term. <a href="log.html#funded">I wrote about the funding round here.</a></p>
   </div>
 
-  <figure>
-    <div class="slot">assets/img/maser-blockdiagram.png — system block diagram</div>
-    <figcaption>Fig. 2 — A clean block diagram of pump → cavity → RF chain reads better here than a photo of a breadboard. Add the breadboard anyway.</figcaption>
-  </figure>
 </article>
 
 <!-- ---------- 3. LNA ---------- -->
@@ -145,11 +131,7 @@
   </ul>
   <p>Design, simulate, fabricate, measure, reconcile. The whole RF loop closed on one board: matching-network synthesis and stability analysis in ADS, then layout, then actual bench characterization of the fabricated amplifier.</p>
   <p>The interesting part is never the simulation. It’s the gap — measured S-parameters and noise figure against what ADS promised, and having an honest account of where the parasitics and board effects ate the difference.</p>
-  <p class="entry-note">Write-up in progress; simulated-vs-measured plots go here once the last bench session is done.</p>
-  <figure>
-    <div class="slot">assets/img/lna-sparams.png — simulated vs. measured S21 and NF</div>
-    <figcaption>Fig. 3 — Two traces on one axis, simulation dashed. This is the plot people actually want to see.</figcaption>
-  </figure>
+  <p class="entry-note">Write-up in progress.</p>
 </article>
 
 <!-- ---------- 4. RTOS ---------- -->
@@ -185,10 +167,6 @@
   <p>A quartz crystal microbalance measures mass by watching a resonant frequency shift. The controller module that drives it is a box you buy. This year I’m building one instead: a Pierce oscillator designed in PSpice with the filter stages around it, laid out as a two-layer PCB in EAGLE, and sent out for commercial fabrication.</p>
   <p>Winter term is bring-up: through-hole and surface-mount assembly by hand, thirty-minute stability runs measuring drift in Hz/min and noise, debugging whatever that reveals, then validation on real chemistry — nonanethiol monolayer formation on gold, solvent vapour partitioning into a monolayer-protected-cluster film, and sustained oscillation with the crystal immersed in water. Finally, head to head against the commercial unit.</p>
   <p class="entry-note">Design and layout complete, board at fab. This is the one that gets a proper write-up with numbers in it.</p>
-  <figure>
-    <div class="slot">assets/img/qcm-pcb.png — EAGLE layout, and the bare board when it arrives</div>
-    <figcaption>Fig. 4 — Layout render next to the populated board is a satisfying pair. Take the photo before you solder anything.</figcaption>
-  </figure>
 </article>
 
 <!-- ---------- 6. MEMS ---------- -->
@@ -239,10 +217,6 @@
       <figcaption>Electrothermal: peak temperature. Aluminium melts at 933&nbsp;K, just past 0.5&nbsp;V.</figcaption>
     </figure>
   </div>
-  <figure>
-    <div class="slot">assets/img/mems-layout.png — mask layout, and a micrograph of the released device</div>
-    <figcaption>Fig. 5 — Layout and the released device, after winter fab. Devices that failed release are more interesting than the ones that didn’t.</figcaption>
-  </figure>
 </article>
 
 <!-- ---------- 7. MACHINE VISION ---------- -->

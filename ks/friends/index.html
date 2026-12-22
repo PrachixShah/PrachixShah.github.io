@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#2340A8">
@@ -16,25 +16,43 @@
   --display:"Yeseva One",Georgia,serif;--body:"Instrument Sans",system-ui,sans-serif}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--felt);color:var(--ink);font:400 1.0625rem/1.55 var(--body)}
-main{max-width:36rem;margin:0 auto;padding:2rem 1rem 4rem}
+main{max-width:36rem;margin:0 auto;padding:1.4rem 1rem calc(2.5rem + env(safe-area-inset-bottom))}
 h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
-h1{font-size:clamp(2.9rem,13.5vw,4.8rem);line-height:.98;letter-spacing:-.01em;color:var(--card)}h2{font-size:1.6rem}
+h1{font-size:clamp(2.6rem,12.4vw,4.8rem);line-height:.98;letter-spacing:-.01em;color:var(--card)}h2{font-size:1.6rem}
 button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid var(--mint);outline-offset:3px}
-.intro{margin:1.1rem 0 1.9rem;font-size:1.15rem;color:var(--card)}
+.intro{margin:.8rem 0 1.3rem;font-size:1.0625rem;line-height:1.45;color:var(--card)}
 /* the path: 22 tiles for 22 */
-.track{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-bottom:2.4rem}
+.track{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-bottom:1.6rem}
 .track i{aspect-ratio:1;border-radius:6px;border:1.5px solid rgba(255,247,234,.5);position:relative;display:grid;place-items:center;font:400 1.05rem/1 var(--display);color:var(--card)}
 .track i.in{border:0;background:var(--orange);color:var(--ink)}.track i.b{background:var(--mint)}.track i.c{background:var(--lilac)}
 .track svg{position:absolute;left:-4%;bottom:4%;width:108%}
 .track p{margin:0;align-self:center;color:var(--card);font:400 1.2rem/1.1 var(--display)}
 fieldset{border:0;padding:0;margin:0;min-width:0}legend{padding:0;font:400 1.7rem/1.1 var(--display);color:var(--card)}
-.deck{margin-top:1.7rem;--c:var(--orange)}.deck:nth-child(2){--c:var(--mint)}.deck:nth-child(3){--c:var(--lilac)}
-.deck h3{font-size:1.25rem;margin-bottom:.7rem;color:var(--c)}
+.deck{margin-top:1.1rem;--c:var(--orange)}.deck:nth-child(2){--c:var(--mint)}.deck:nth-child(3){--c:var(--lilac)}
+.deck h3{font-size:1.2rem;margin-bottom:.5rem;color:var(--c)}
 .pills{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .pick{text-align:left;border:0;background:var(--c);color:var(--ink);border-radius:8px;padding:.8rem .85rem;min-height:104px;display:flex;align-items:flex-end;font:400 1.17rem/1.12 var(--display)}
 .pick:hover{background:var(--card)}
 .pick[aria-pressed=true]{background:var(--card);transform:translateY(-5px) rotate(-1.5deg)}
+/* phones: each deck is one row you swipe, with the next card peeking in */
+@media (max-width:640px){
+  .pills{display:flex;overflow-x:auto;scroll-snap-type:x proximity;margin:0 -1rem;padding:6px 1rem 8px;scroll-padding:1rem;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .pills::-webkit-scrollbar{display:none}
+  .pick{flex:0 0 38vw;max-width:165px;min-height:98px;scroll-snap-align:start;padding:.7rem .75rem;font-size:1.08rem;touch-action:manipulation}
+}
+/* the writing sheet */
+dialog{border:0;padding:0;margin:auto;width:min(34rem,100%);max-width:100%;max-height:92dvh;background:var(--card);color:var(--ink);border-radius:14px;overflow-y:auto;overscroll-behavior:contain}
+dialog::backdrop{background:rgba(10,18,60,.72)}
+dialog .paper{margin:0;border-radius:0;padding:1.1rem 1.1rem calc(1.2rem + env(safe-area-inset-bottom))}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:.8rem}.top h2{font-size:1.75rem;padding-top:.3rem}
+.x{flex:none;width:44px;height:44px;margin:-.2rem -.4rem 0 0;border:0;background:none;font-size:1.9rem;line-height:1}
+.voice{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .8rem;margin:.2rem 0 .4rem}
+.voice label{margin:0}.up{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.up input{position:absolute;opacity:0;width:1px;height:1px}.up:focus-within{outline:3px solid var(--felt);outline-offset:3px}
+#send{width:100%}
+@media (max-width:640px){dialog{margin:auto 0 0;width:100%;border-radius:18px 18px 0 0}}
+@media (prefers-reduced-motion:no-preference){dialog[open]{animation:up .25s ease-out}@keyframes up{from{transform:translateY(40%)}}}
 @media (prefers-reduced-motion:no-preference){.pick{transition:transform .18s ease-out}}
 .paper,.board{background:var(--card);border-radius:8px;padding:1.2rem;margin-top:1.4rem}
 .paper :focus-visible,.board :focus-visible{outline-color:var(--felt)}
@@ -64,18 +82,18 @@ audio{width:100%;margin-top:.7rem}[role=status]{font-weight:500}
   <p class="intro"><span id="who"></span> is turning 22, so we're putting a gift together: a box full of stories and funny things from her friends. Everything you leave gets you a share, and there's no limit. (It's a surprise, no insider trading!)</p>
   <div class="track" id="track"></div>
   <fieldset><legend>What are you leaving her?</legend><div id="picks"></div></fieldset>
-  <form class="paper" id="paper" hidden>
-    <h2 id="p-title" tabindex="-1"></h2><p id="p-help"></p>
-    <label>Write it <textarea id="text" rows="6"></textarea></label>
-    <p>Or just say it. Voice messages are more fun anyway.</p>
-    <button type="button" class="solid red" id="rec">Record</button> <span id="r-say" role="status"></span>
-    <label>Or pick a voice memo <input id="file" type="file" accept="audio/*"></label>
+  <dialog id="sheet" aria-labelledby="p-title"><form class="paper" id="paper">
+    <div class="top"><h2 id="p-title" tabindex="-1"></h2><button type="button" class="x" id="close" aria-label="Close">×</button></div><p id="p-help"></p>
+    <label>Write it <textarea id="text" rows="4"></textarea></label>
+    <p>Or just say it (more fun anyway):</p>
+    <div class="voice"><button type="button" class="solid red" id="rec">Record</button><label class="up">Use a voice memo<input id="file" type="file" accept="audio/*"></label></div>
+    <span id="r-say" role="status"></span>
     <div id="ready" hidden><audio id="hear" controls></audio><button type="button" class="line" id="drop">Remove the recording</button></div>
     <label>Your name <input id="name" maxlength="40" autocomplete="name" required></label>
     <label class="check"><input type="checkbox" id="show" checked> Put my name on the shareholder list</label>
     <button class="solid" id="send">Get my share</button>
     <p id="say" role="status"></p>
-  </form>
+  </form></dialog>
   <section class="board" id="board" hidden></section>
 </main>
 
@@ -145,7 +163,7 @@ let token, pub, prompt, clip = null, mic = null, tick;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'pick'; b.textContent = p.t; b.setAttribute('aria-pressed', 'false');
     b.onclick = () => {
       prompt = p; $('picks').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
-      $('p-title').textContent = p.t; $('p-help').textContent = p.h; $('paper').hidden = false; $('p-title').focus(); $('paper').scrollIntoView({block:'start'});
+      $('p-title').textContent = p.t; $('p-help').textContent = p.h; $('say').textContent = ''; $('sheet').showModal(); $('sheet').scrollTop = 0; $('p-title').focus({preventScroll:true});
     }; return b;
     })); return g;
   }));
@@ -203,6 +221,9 @@ function ready(blob, secs){
 $('hear').onloadedmetadata = () => { if (clip && !clip.secs && isFinite($('hear').duration)) clip.secs = $('hear').duration; };
 $('file').onchange = () => { const f = $('file').files[0]; if (f) ready(f, 0); };
 $('drop').onclick = clear;
+$('close').onclick = () => $('sheet').close();
+$('sheet').onclick = e => { if (e.target === $('sheet')) $('sheet').close(); };
+$('sheet').onclose = () => { mic?.stop(); $('picks').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', 'false')); };
 $('rec').onclick = async () => {
   if (mic) { mic.stop(); return; }
   let stream;
@@ -249,7 +270,7 @@ $('paper').onsubmit = async e => {
     await board();
     const mine = name1 && people.get(name1.toLowerCase()), next = mine && [...RANKS].reverse().find(([k]) => k > mine.c);
     $('d-text').textContent = mine ? `You own ${mine.c} ${mine.c === 1 ? 'share' : 'shares'}. Your title: ${rank(mine.c)}.` + (next ? ` ${next[0] - mine.c} more and you make ${next[1]}.` : ' You run this place now, so keep going.') : 'Thanks! Your share is in, and your name stays off the list.';
-    clear(); $('text').value = ''; $('say').textContent = ''; $('r-say').textContent = ''; $('paper').hidden = true;
+    clear(); $('text').value = ''; $('say').textContent = ''; $('r-say').textContent = ''; $('sheet').close();
     $('picks').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', 'false'));
     $('form').hidden = true; $('done').hidden = false; scrollTo(0, 0); $('d-head').focus();
   } catch (err) {

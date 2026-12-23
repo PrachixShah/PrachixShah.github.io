@@ -92,7 +92,7 @@ audio{width:100%;margin-top:.7rem}[role=status]{font-weight:500}
 
 <main id="form" hidden>
   <h1 id="head"></h1>
-  <p class="intro"><span id="who"></span> is turning 22, so we're putting a gift together: a box full of stories and funny things from her friends. Everything you leave gets you a share, and whoever owns the most is Chair of the Board.</p>
+  <p class="intro"><span id="who"></span> is turning 22, so we're putting a gift together: a box full of stories and funny things from her friends. Everything you leave gets you a share. Shares are unlimited, so keep adding, and whoever owns the most is Chair of the Board.</p>
   <div class="track" id="track"></div>
   <p class="lead" id="lead" hidden></p>
   <fieldset><legend>What are you leaving her?</legend>
@@ -212,8 +212,8 @@ const PATH = [...Array(8).keys()].map(x => [x, 0]).concat([[7, 1]], [...Array(8)
 function showTrack(n){
   // after 22 the path starts again with a bigger target, so it never looks full
   const lap = Math.floor(n / GOAL), here = n % GOAL || (n ? GOAL : 0), goal = (lap + 1) * GOAL, a = document.createElement('p'), b = document.createElement('p');
-  a.textContent = n ? n + (n === 1 ? ' share sold' : ' shares sold') : 'Be the first to buy in'; a.style.gridArea = '2 / 1 / 3 / 8';
-  b.textContent = lap ? `We hit ${lap * GOAL}! Going for ${goal}` : `${goal - n} more makes 22 for 22`; b.style.gridArea = '4 / 2 / 5 / 9'; b.style.paddingLeft = '.4rem';
+  a.textContent = n ? n + (n === 1 ? ' share sold so far' : ' shares sold so far') : 'Be the first to buy in'; a.style.gridArea = '2 / 1 / 3 / 8';
+  b.textContent = lap ? `We hit ${lap * GOAL}! Let's go for ${goal}` : `Let's hit at least 22!`; b.style.gridArea = '4 / 2 / 5 / 9'; b.style.paddingLeft = '.4rem';
   $('track').replaceChildren(...PATH.map(([x, y], i) => {
     const t = document.createElement('i'); t.setAttribute('aria-hidden', 'true'); t.style.gridArea = `${y + 1} / ${x + 1}`;
     if (i < here) t.className = 'in ' + ['a', 'b', 'c'][i % 3];

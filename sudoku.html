@@ -744,4 +744,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncProfil
 $('identity').open=!player;
 initialize();
 syncProfile();
-</script></body></html>
+</script><script type="module">
+fetch('ready.json?t=' + Date.now(), {cache:'no-store'}).then(r => r.json()).then(f => { if (f.ready === true) return import('./star.js'); }).catch(() => {});
+</script>
+</body></html>

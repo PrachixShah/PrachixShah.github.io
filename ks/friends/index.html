@@ -92,7 +92,7 @@ audio{width:100%;margin-top:.7rem}[role=status]{font-weight:500}
 
 <main id="form" hidden>
   <h1 id="head"></h1>
-  <p class="intro"><span id="who"></span> is turning 22, so we're putting a gift together: a box full of stories and funny things from her friends. Everything you leave gets you a share. Most shares wins, and the winner is Chair of the Board.</p>
+  <p class="intro"><span id="who"></span> is turning 22, so we're filling a box with stories and funny things from her friends. Every one you leave is a share. Get the most and you're Chair of the Board, at least until someone steals it.</p>
   <div class="track" id="track"></div>
   <p class="lead" id="lead" hidden></p>
   <fieldset><legend>What are you leaving her?</legend>
@@ -239,8 +239,8 @@ async function board(){
     if (lead.length) {
       first.textContent = lead.length > 2 ? lead.length + ' people' : lead.map(p => p.n).join(' and ');
       see.type = 'button'; see.textContent = 'See the shareholders'; see.onclick = () => $('board').scrollIntoView({block:'start'});
-      $('lead').replaceChildren(first, lead.length > 1 ? ` are tied for Chair with ${lead[0].c} shares each. ` : ` is Chair right now with ${lead[0].c} shares. `, see);
-    } else $('lead').textContent = "Nobody's Chair of the Board yet. Two shares gets you the seat.";
+      $('lead').replaceChildren(first, lead.length > 1 ? ` are fighting over the Chair with ${lead[0].c} shares each. ` : ` is Chair with ${lead[0].c} shares. Think you can beat that? `, see);
+    } else $('lead').textContent = "The Chair is empty. Two shares and it's yours.";
     $('lead').hidden = false;
     const top = [...people.values()].sort((a, b) => b.c - a.c).map(p => ({n:p.n, c:p.c, t:title(p)}));
     if (quiet) top.push({n:'Silent investors', c:quiet, t:'Kept their names off the list'}); // so the list adds up to the count

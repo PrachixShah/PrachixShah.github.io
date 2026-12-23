@@ -16,9 +16,28 @@
 [hidden]{display:none!important}
 html{background:#0e172b;color-scheme:dark}
 body{margin:0;min-height:100svh;color:var(--ink);font:400 1.09rem/1.45 var(--f);overflow-x:hidden;-webkit-text-size-adjust:100%}
-body::before,body::after{content:"";position:fixed;inset:0;z-index:-1;background:url(../assets/night.jpg) 37% 100%/cover}
-body::after{background-image:url(../assets/dawn.jpg);opacity:0;transition:opacity 2.4s}
-body.dawn::after{opacity:1}
+#scene{position:fixed;inset:0;z-index:-1;overflow:hidden;--p:0;background:#0e172b}
+#scene i{position:absolute;inset:0;background:37% 100%/cover no-repeat}
+#scene .a{background-image:url(../assets/sky-night.jpg)}#scene .b{background-image:url(../assets/sky-dawn.jpg);opacity:var(--p)}
+#scene .sun{inset:auto;left:62%;bottom:calc(var(--foot) + (var(--p) - .3)*17svh);width:46px;height:46px;margin:0 0 -23px -23px;border-radius:50%;background:#fff3cf;box-shadow:0 0 24px 10px #ffe3a0,0 0 120px 60px #ffc46b99;opacity:clamp(0,calc(var(--p)*4),1)}
+#scene .l{background-image:url(../assets/land.webp)}
+#scene .t{transform-origin:50% calc(100% - var(--foot));will-change:transform}
+:root{--foot:calc(.063*max(100svh,62.5vw))}
+#birds{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#horizon{position:fixed;inset:auto 0 0;height:var(--land);z-index:2;touch-action:none;cursor:ns-resize;border:0;background:none;width:100%}
+#home{transition:opacity .4s;touch-action:pan-y}#home.away{opacity:0;pointer-events:none}
+.fall{position:fixed;z-index:3;width:96px;height:96px;margin:-48px;border:0;background:none;cursor:pointer;touch-action:none}
+.fall::before{content:"";position:absolute;right:50%;top:50%;width:120px;height:2px;margin-top:-1px;background:linear-gradient(90deg,#fff0,#fff)}
+.fall::after{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#fff;box-shadow:0 0 10px 4px #ffe3b0}
+.fall.still::before{display:none}
+.light{position:absolute;width:44px;height:44px;margin:-22px;border:0;background:none;padding:0}
+.light::before{content:"";position:absolute;inset:18px;border-radius:50%;background:#ffd58f;box-shadow:0 0 9px 4px #ff9f4588,0 0 26px 8px #ff9f4533}
+.light.p::before{background:#d6e6ff;box-shadow:0 0 9px 4px #8fb7ff88,0 0 26px 8px #8fb7ff33}
+.light.now::before{inset:14px;animation:tw 2.6s ease-in-out infinite}
+#leave{position:fixed;z-index:3;top:calc(max(1.1rem,env(safe-area-inset-top)) + 3.2rem);left:max(1.5rem,calc(50vw - 15rem));right:max(1.5rem,calc(50vw - 15rem))}
+#leave input{background:#0c1324c0}#leave .solid{margin-top:.7rem}#leave .line{margin-left:1.2rem}
+#read{position:fixed;z-index:3;left:max(1.5rem,calc(50vw - 15rem));right:max(1.5rem,calc(50vw - 15rem));top:calc(max(1.1rem,env(safe-area-inset-top)) + 3.2rem);pointer-events:none;font-size:1.35rem;line-height:1.3;font-weight:500;text-wrap:balance;text-shadow:0 0 14px #0e172b,0 0 5px #0e172b}
+#read small{display:block;font-size:.95rem;font-weight:400;color:var(--soft);margin-top:.2rem}
 body.dawn .view{--ink:#14213a;--soft:#2c3d5c;--line:#14213a3b;--warm:#7a2c12;--field:#ffffff59;color:var(--ink)}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -182,6 +201,9 @@ input[type=checkbox]:checked{background:var(--warm);border-color:var(--warm)}inp
 </head>
 <body>
 
+<div id="scene" aria-hidden="true"><i class="a"></i><i class="b"></i><i class="sun"></i><i class="l"></i><i class="t" style="background-image:url(../assets/t1.webp)"></i><i class="t" style="background-image:url(../assets/t2.webp)"></i><i class="t" style="background-image:url(../assets/t3.webp)"></i></div>
+<canvas id="birds" aria-hidden="true"></canvas>
+
 <main id="gate">
   <form id="login" autocomplete="off">
     <label for="who">What's the code?</label>
@@ -198,10 +220,13 @@ input[type=checkbox]:checked{background:var(--warm);border-color:var(--warm)}inp
   <div id="rows-h"></div>
 </main>
 
-<main id="sky" hidden aria-label="Notes"><button class="back" id="s-back">Back</button>
+<button id="horizon" hidden aria-label="Raise or lower the sun"></button>
+<main id="sky" hidden aria-label="The sky"><button class="back" id="s-back">Back</button>
   <div id="world"><div id="marks"></div></div>
 </main>
-<p id="hint" hidden>Drag sideways for more.</p>
+<form id="leave" hidden autocomplete="off"><input id="lt" maxlength="90" aria-label="A few words" placeholder="A few words from today"><button class="solid">Leave it here</button> <button type="button" class="line" id="l-no">Move it</button><p id="lt-say" role="status"></p></form>
+<p id="read" role="status"></p>
+<p id="hint" hidden></p>
 <p id="toast" role="status"></p>
 
 <main class="view" id="letters" hidden>
@@ -390,6 +415,12 @@ input[type=checkbox]:checked{background:var(--warm);border-color:var(--warm)}inp
       <div id="ltrs"></div>
       <p><button class="solid" id="o-save">Save the letters</button> <button class="line" id="o-more">Add another</button> <span id="o-say" role="status"></span></p>
     </div>
+    <div class="plate">
+      <h2>What falling stars leave behind</h2>
+      <p>One per line. She gets a random one each time she catches a star.</p>
+      <label><textarea id="drops" rows="9" aria-label="One per line"></textarea></label>
+      <button class="solid" id="dr-save">Save these</button> <span id="dr-say" role="status"></span>
+    </div>
     <div class="plate"><h2>Everything you've left</h2><p>Pick when she gets each one. Hidden ones never show.</p><p id="m-say" role="status"></p><div id="mine"></div></div>
     <h2>What's in the prize machine</h2>
     <label>Heading on the birthday part <input id="e-hello"></label>
@@ -481,16 +512,17 @@ async function loadWords(){
 const whenIs = v => v.when || ((v.from && clean(v.from) !== clean(words.p)) || /birthday/i.test(v.title) ? 'bday' : 'xmas');
 const notes = w => [...(data.voices || []), ...(data.letters || [])].filter(v => whenIs(v) === w).sort((a, b) => a.at - b.at);
 const VIEWS = {home:'h-head', sky:null, letters:'l-head', today:'t-head', rivalry:'v-head', pick:'hi', machine:'hello', bingo:'b-head', bday:'b-title', decide:'dc-head', lists:'li-head', dates:'da-head', check:'ck-head'};
-const LIVE = ['home', 'today', 'rivalry', 'decide', 'lists', 'dates', 'check'];
+const LIVE = ['home', 'sky', 'today', 'rivalry', 'decide', 'lists', 'dates', 'check'];
 let now = 'home';
+let lights = false;
 function go(id){
-  now = id; for (const k in VIEWS) $(k).hidden = k !== id;
+  lights = id === 'lights'; if (lights) id = 'sky'; now = id; for (const k in VIEWS) $(k).hidden = k !== id;
   // it is night until the lock opens, and morning after that
-  document.body.classList.toggle('dawn', unlocked && (id === 'home' || id === 'bday'));
+  setSun(id === 'bday' ? 1 : id === 'home' && unlocked ? (morningOn ? 1 : 0) : 0); $('horizon').hidden = id !== 'home'; $('read').textContent = ''; $('leave').hidden = true; spot = null; if (id === 'home' || id === 'sky') falling(); else stopFall();
   if (id === 'bingo') deal(false); if (id === 'home') drawHome(); if (LIVE.includes(id)) sync();
   if (id === 'letters') envelopes(); if (id === 'bday') morning();
   $('hint').hidden = true; $('toast').classList.remove('up'); player.pause(); if (id !== 'sky') $(id).scrollTop = 0;
-  if (VIEWS[id]) $(VIEWS[id]).focus({preventScroll:true}); else { paintSky(); middle(); if (!getAt('ks-dragged', false)) { $('hint').hidden = false; keepAt('ks-dragged', true); setTimeout(() => { $('hint').hidden = true; }, 6000); } }
+  if (VIEWS[id]) $(VIEWS[id]).focus({preventScroll:true}); else { paintSky(); middle(); lightHint(); if (!lights && !getAt('ks-dragged', false)) { keepAt('ks-dragged', true); hint('Drag sideways for more.', 6000); } }
 }
 document.querySelectorAll('.back').forEach(b => { b.onclick = () => go(['rivalry', 'bingo', 'machine'].includes(now) ? 'pick' : 'home'); });
 let toastT;
@@ -507,12 +539,14 @@ async function begin(){
   unlocked = preview || getAt('ks-unlocked', false);
   start(); $('gate').hidden = true;
   fetch('../ready.json?t=' + Date.now(), {cache:'no-store'}).then(r => r.json()).then(j => { isReady = j.ready === true; $('lock')?.classList.toggle('lit', isReady || unlocked); }).catch(() => {});
-  if (preview) return go('bday');
+  wakeUp(); if (preview) return go('bday');
   if (getAt('ks-inside', false)) { go('home'); hello(); }
   else { $('i-line').textContent = words.intro; $('intro').hidden = false; $('enter').focus({preventScroll:true}); }
 }
 $('enter').onclick = () => { keepAt('ks-inside', true); $('intro').classList.add('gone'); setTimeout(() => { $('intro').hidden = true; go('home'); hello(); }, still ? 0 : 1300); };
-function hello(){ setTimeout(() => { if (!$('home').hidden && !unlocked) toast('A goose has been spotted heading your way.'); }, still ? 0 : 9000); }
+const TIPS = ['Swipe the trees.', 'A goose has been spotted heading your way.', 'The horizon moves. Drag it up.', 'Falling stars can be caught.', 'A goose has been spotted heading your way.'];
+function hello(){ const n = getAt('ks-visits', 0); keepAt('ks-visits', n + 1); setTimeout(() => { const t = TIPS[n % TIPS.length]; if (!$('home').hidden && !(unlocked && /goose/.test(t))) toast(t); }, still ? 0 : 3500); }
+let hintT; function hint(s, ms){ clearTimeout(hintT); $('hint').textContent = s; $('hint').hidden = !s; if (ms) hintT = setTimeout(() => { $('hint').hidden = true; }, ms); }
 
 function paintSky(){ $('world').style.width = Math.max(innerWidth, Math.round(innerHeight * 1.6)) + 'px'; marks(); }
 function marks(){
@@ -521,7 +555,7 @@ function marks(){
   bits.push(prints());
   // spreads out from the middle, and a note keeps its place when new ones arrive
   let i = 0; const near = (x, y, q, r) => Math.hypot((x - q[0]) * 1.6, y - q[1]) < r;
-  for (const v of notes('xmas')) {
+  if (lights) { bits2(at, bits); } else for (const v of notes('xmas')) {
     let x, y; do { const k = (i * .61803 + .35) % 1, side = i % 2 ? 1 : -1; x = .42 + side * Math.min(.38, .05 + .026 * i) + (k - .5) * .03; y = .13 + k * .47; i++; } while (near(x, y, LOCK_AT, .12) || x > .97 || x < .03);
     const b = at(el('button', v.title, 'star' + (heard.includes(v.id) ? '' : ' new')), x, y); b.setAttribute('aria-label', (v.text ? 'Note: ' : 'Voice note: ') + v.title); b.onclick = () => { showNote(v); b.classList.remove('new'); }; bits.push(b);
   }
@@ -553,6 +587,94 @@ function prints(){
   let t, was = innerWidth; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { if (!s.hidden && innerWidth !== was) { was = innerWidth; paintSky(); middle(); } }, 300); });
 }
 
+
+/* ---------- things to play with ---------- */
+let sunP = 0, morningOn = getAt('ks-unlocked', false), sway = [0, 0, 0], vel = [0, 0, 0], swayOn = false, lastFlock = 0;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), layers = [...document.querySelectorAll('#scene .t')];
+function setSun(p, ease = true){
+  const from = sunP, t0 = performance.now(), id = setSun.id = (setSun.id || 0) + 1, end = () => document.body.classList.toggle('dawn', p > .5);
+  if (!ease || still || Math.abs(p - from) < .01) { sunP = p; $('scene').style.setProperty('--p', p); return end(); }
+  if (p > .5) end(); // dark words before the light arrives, light words once it has gone
+  (function step(t){ if (id !== setSun.id) return; const k = clamp((t - t0) / (1500 * Math.abs(p - from) + 250), 0, 1), e = k * k * (3 - 2 * k); sunP = from + (p - from) * e; $('scene').style.setProperty('--p', sunP); k < 1 ? requestAnimationFrame(step) : end(); })(t0);
+}
+// trees: a push, then a spring back to upright
+function push(v){ if (still) return; [1, .72, 1.25].forEach((k, i) => { vel[i] = clamp(vel[i] + v * k, -1.5, 1.5); }); if (!swayOn) { swayOn = true; let last = 0; requestAnimationFrame(function f(t){ const n = clamp(Math.round((t - (last || t - 16)) / 16), 1, 3); last = t; let live = false; sway.forEach((s, i) => { for (let j = 0; j < n; j++) { vel[i] += -sway[i] * [.013, .017, .01][i]; vel[i] *= .972; sway[i] = clamp(sway[i] + vel[i], -11, 11); } if (Math.abs(sway[i]) > .02 || Math.abs(vel[i]) > .01) live = true; layers[i].style.transform = `skewX(${(-sway[i]).toFixed(2)}deg)`; }); if (live && !document.hidden) requestAnimationFrame(f); else swayOn = false; }); } }
+let flock = [], flying = false;
+function birds(dir, x){
+  if (still || Date.now() - lastFlock < 2600) return; lastFlock = Date.now();
+  const n = 7 + rand(6); for (let i = 0; i < n; i++) flock.push({x:x + (Math.random() - .5) * innerWidth * .4, y:innerHeight * (.79 + Math.random() * .07), vx:dir * (1.1 + Math.random() * 1.5), vy:-(1.2 + Math.random() * 1.3), s:3.5 + Math.random() * 3.5, f:Math.random() * 6, w:.2 + Math.random() * .12, d:rand(26)});
+  if (flying) return; flying = true; const cv = $('birds'), k = Math.min(devicePixelRatio || 1, 2), g = cv.getContext('2d'); cv.width = innerWidth * k; cv.height = innerHeight * k;
+  let last = 0; requestAnimationFrame(function f(t){ const m = clamp((t - (last || t - 16)) / 16, .5, 3); last = t; g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, innerWidth, innerHeight); g.strokeStyle = '#0c0d16'; g.lineCap = g.lineJoin = 'round';
+    flock = flock.filter(b => { if ((b.d -= m) > 0) return true; b.x += b.vx * m; b.y += b.vy * m; b.vy += .004 * m; b.vx *= 1 + .003 * m; b.f += b.w * m; const u = Math.sin(b.f), a = clamp((b.y / innerHeight - .3) * 5, 0, 1); g.globalAlpha = a; g.lineWidth = b.s * .27; g.beginPath(); g.moveTo(b.x - b.s * 1.5, b.y - u * b.s * .9); g.quadraticCurveTo(b.x - b.s * .6, b.y - u * b.s * .5 - b.s * .25, b.x, b.y); g.quadraticCurveTo(b.x + b.s * .6, b.y - u * b.s * .5 - b.s * .25, b.x + b.s * 1.5, b.y - u * b.s * .9); g.stroke(); return a > 0 && b.x > -30 && b.x < innerWidth + 30; });
+    if (flock.length) requestAnimationFrame(f); else { flying = false; g.clearRect(0, 0, innerWidth, innerHeight); } });
+}
+function wakeUp(){
+  let px = null, py = 0, pt = 0, drag = null;
+  addEventListener('pointermove', e => {
+    if (now !== 'home' || drag || (e.pointerType === 'mouse' && e.clientY < innerHeight * .62)) { px = null; return; }
+    if (px !== null && e.timeStamp - pt < 120) { const dx = e.clientX - px, dy = e.clientY - py; if (Math.abs(dx) > Math.abs(dy)) { push(clamp(dx * .014, -.45, .45)); if (Math.abs(dx) / Math.max(8, e.timeStamp - pt) > .55) birds(Math.sign(dx), e.clientX); } } px = e.clientX; py = e.clientY; pt = e.timeStamp;
+  }, {passive:true});
+  const z = $('horizon'); let moved = 0;
+  z.onpointerdown = e => { drag = {y:e.clientY, x:e.clientX, p:sunP, way:0}; moved = 0; z.setPointerCapture(e.pointerId); };
+  z.onpointermove = e => {
+    if (!drag) return; const dy = drag.y - e.clientY, dx = e.clientX - drag.x;
+    if (!drag.way && Math.hypot(dx, dy) > 7) drag.way = Math.abs(dy) > Math.abs(dx) ? 'sun' : 'wind';
+    if (drag.way === 'wind') { const v = e.clientX - (drag.lx ?? drag.x), ms = Math.max(8, e.timeStamp - (drag.lt || e.timeStamp - 16)); push(clamp(v * .014, -.45, .45)); if (Math.abs(v) / ms > .55) birds(Math.sign(v), e.clientX); drag.lx = e.clientX; drag.lt = e.timeStamp; }
+    if (drag.way === 'sun') { if (!moved) stopFall(); moved = 1; setSun.id = (setSun.id || 0) + 1; sunP = clamp(drag.p + dy / (innerHeight * .42), 0, 1); $('scene').style.setProperty('--p', sunP); $('home').classList.add('away'); }
+  };
+  const done = () => { if (!drag) return; const was = drag; drag = null; if (was.way !== 'sun') return; settleSun(sunP); };
+  z.onpointerup = z.onpointercancel = done;
+  z.onclick = e => { if (!moved && e.detail === 0) settleSun(unlocked ? (sunP > .5 ? 0 : 1) : 1); };
+  setInterval(() => { if (!document.hidden && now === 'home') push((Math.random() - .35) * .16); }, 9000);
+}
+function settleSun(p){
+  if (unlocked) { morningOn = p > .5; setSun(morningOn ? 1 : 0); }
+  else { if (p > .5) toast('Not yet. Soon.'); setSun(0); } // it only stays up once the lock is open
+  setTimeout(() => $('home').classList.remove('away'), still ? 0 : 420); if (now === 'home') falling(false);
+}
+
+/* falling stars */
+let fallT, star = null;
+const drops = () => data.drops?.length ? data.drops : words.drops;
+function stopFall(){ clearTimeout(fallT); star?.remove(); star = null; }
+function falling(first = true){ clearTimeout(fallT); fallT = setTimeout(fall, first ? 7000 + Math.random() * 5000 : 24000 + Math.random() * 36000); }
+function fall(){
+  if (document.hidden || $('slip').open || $('vault').open || !['home', 'sky'].includes(now) || !$('leave').hidden || document.body.classList.contains('dawn')) return falling(false);
+  const b = star = el('button', null, 'fall' + (still ? ' still' : '')); b.setAttribute('aria-label', 'Catch the falling star'); document.body.append(b);
+  const W = innerWidth, H = innerHeight, dir = Math.random() < .5 ? 1 : -1, len = Math.min(W * 1.15, 900), y0 = H * (.05 + Math.random() * .16), drop = len * .34, x0 = W / 2 - dir * len / 2, a = Math.atan2(drop, dir * len), at = (x, y) => `translate(${x}px,${y}px) rotate(${a}rad)`;
+  b.style.left = b.style.top = 0; b.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); caught(b); }; b.onclick = () => caught(b);
+  if (still) { b.style.transform = `translate(${W * .7}px,${H * .12}px)`; setTimeout(() => { if (star === b) { stopFall(); falling(false); } }, 7000); return; }
+  b.animate([{transform:at(x0, y0), opacity:0}, {opacity:1, offset:.12}, {opacity:1, offset:.8}, {transform:at(x0 + dir * len, y0 + drop), opacity:0}], {duration:2900, easing:'linear', fill:'both'}).onfinish = () => { if (star === b) { stopFall(); falling(false); } };
+}
+function caught(b){
+  if (star !== b) return; stopFall(); const all = drops(); let got = getAt('ks-caught', []).filter(x => all.includes(x)), left = all.filter(x => !got.includes(x)); if (!left.length) { got = []; left = all; }
+  const d = left[rand(left.length)]; got.push(d); keepAt('ks-caught', got); player.pause(); plain(true); $('t').textContent = 'You caught one.'; $('x').hidden = false; $('x').textContent = d; $('slot').append(el('p', `${got.length} of ${all.length} so far`, 'quiet')); $('slip').showModal(); falling(false);
+}
+
+/* one light a day each */
+let lamps = [], spot = null;
+const seenL = () => getAt('ks-lights', []);
+const lightName = async (n, w) => 'w' + (await sha(data.audioKey + '|light|' + n + '|' + w)).slice(0, 24);
+async function loadLights(){ lamps = (await Promise.all([...names.keys()].filter(k => k[0] === 'w').map(async k => ({k, ...await get(k)})))).sort((a, b) => a.at - b.at); if (now === 'home') drawHome(); else if (lights && !spot) { marks(); lightHint(); } }
+const placed = () => lamps.some(l => l.by === me() && l.n === today());
+function lightHint(){ if (lights) hint(!names ? 'Loading…' : placed() ? `${lamps.length} ${lamps.length === 1 ? 'light' : 'lights'} so far. Yours is up for today.` : 'Tap the sky to leave today\'s light.'); }
+function bits2(at, out){
+  for (const l of lamps) { const b = at(el('button', null, 'light ' + l.by + (l.by === them() && !seenL().includes(l.k) ? ' now' : '')), l.x, l.y); b.setAttribute('aria-label', `${words[l.by]}, ${niceDay(l.at)}`);
+    b.onclick = e => { e.stopPropagation(); if (spot) return; b.classList.remove('now'); const r = $('read'); r.replaceChildren(l.text, el('small', `${l.by === me() ? 'You' : words[l.by]}, ${niceDay(l.at)}`)); keepAt('ks-lights', [...new Set([...seenL(), l.k])].slice(-900)); }; out.push(b); }
+  if (spot) out.push(at(el('i', null, 'light now ' + me()), ...spot));
+}
+$('world').onclick = e => {
+  if (!lights || !names || placed() || $('sky').classList.contains('drag') || e.target.closest('button')) return;
+  const r = $('world').getBoundingClientRect(), y = (e.clientY - r.top) / r.height; if (y > .7) return;
+  spot = [clamp((e.clientX - r.left) / r.width, .02, .98), clamp(y, .05, .68)].map(v => +v.toFixed(4)); $('read').textContent = ''; marks(); $('leave').hidden = false; $('lt-say').textContent = ''; hint(''); $('lt').focus({preventScroll:true});
+};
+$('l-no').onclick = () => { spot = null; $('leave').hidden = true; marks(); lightHint(); };
+$('leave').onsubmit = async e => {
+  e.preventDefault(); const text = $('lt').value.trim(), b = e.submitter || $('leave').querySelector('.solid'); if (!text) { $('lt-say').textContent = 'Write a few words first.'; return; } if (!spot) return; b.disabled = true; $('lt-say').textContent = 'Leaving it…';
+  try { const n = today(), k = await lightName(n, me()), l = {n, x:spot[0], y:spot[1], text, by:me(), at:Date.now()}; await put(k, l); lamps.push({k, ...l}); spot = null; $('lt').value = ''; $('lt').blur(); $('leave').hidden = true; marks(); lightHint(); } catch (x) { $('lt-say').textContent = oops(x); }
+  b.disabled = false;
+};
+
 /* ---------- the lock ---------- */
 $('digits').append(...[0, 1, 2, 3].map(i => {
   const b = el('input'); b.inputMode = 'numeric'; b.maxLength = 1; b.pattern = '[0-9]'; b.setAttribute('aria-label', `Box ${i + 1} of 4`);
@@ -576,7 +698,7 @@ async function tryLock(){
   if ((await sha(s + '|' + secret)).slice(0, 32) !== LOCK) {
     $('digits').classList.add('no'); setTimeout(() => { $('digits').classList.remove('no'); boxes().forEach(b => { b.value = ''; }); boxes()[0].focus(); }, 450); return;
   }
-  unlocked = true; keepAt('ks-unlocked', true); $('vault').close(); go('bday');
+  unlocked = morningOn = true; keepAt('ks-unlocked', true); $('vault').close(); go('bday');
 }
 
 /* ---------- birthday morning ---------- */
@@ -607,7 +729,7 @@ function envelopes(){
 /* ---------- things you both add: answers and scores ----------
    Each one is a small encrypted file in the private inbox, never changed after it is saved. */
 const US = 'https://api.github.com/repos/PrachixShah/ks-inbox/contents/sky';
-let tok = null, names = null, have = {}, syncing = null;
+let shelf = null, shelfT, tok = null, names = null, have = {}, syncing = null;
 async function ours(){
   if (tok) return tok;
   const j = await (await fetch('friends.json', {cache:'no-store'})).json(), k = un64(data.friendKey.replace(/-/g, '+').replace(/_/g, '/'));
@@ -624,7 +746,8 @@ async function put(name, obj){
 }
 async function get(name){
   if (have[name]) return have[name];
-  const u = await gh(US + '/' + name, 'GET', null, true, await ours());
+  shelf ||= getAt('ks-shelf', {}); let u = shelf[name] && un64(shelf[name]);
+  if (!u) { u = await gh(US + '/' + name, 'GET', null, true, await ours()); if (u.length < 4000) { shelf[name] = b64(u); clearTimeout(shelfT); shelfT = setTimeout(() => keepAt('ks-shelf', Object.fromEntries(Object.entries(shelf).filter(([k]) => names.has(k)))), 800); } }
   return have[name] = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:u.slice(0, 12)}, await audioKey(), u.slice(12))));
 }
 const oops = e => e instanceof TypeError ? "Couldn't connect. Check your internet and try again." : [401, 403, 404].includes(e.status) ? "This part isn't reachable right now. Tell " + words.p + ' to check the friends token.' : e.status ? "That didn't go through. Try again in a minute." : e.message;
@@ -632,8 +755,9 @@ function sync(){
   return syncing ||= (async () => {
     if (!names) { $('a-say').textContent = 'Loading…'; $('g-say').textContent = ''; }
     let list; try { list = await gh(US, 'GET', null, false, await ours()); } catch (e) { if (e.status !== 404) throw e; list = []; }
+    if (list.length >= 1000) list = (await gh('https://api.github.com/repos/PrachixShah/ks-inbox/git/trees/HEAD:sky', 'GET', null, false, await ours())).tree.map(f => ({name:f.path, sha:f.sha}));
     names = new Map(list.map(f => [f.name, f.sha]));
-    await question(); await board(); await together(); $('a-say').textContent = '';
+    await question(); await board(); await together(); await loadLights(); $('a-say').textContent = '';
   })().catch(e => { $('a-say').textContent = oops(e); $('g-say').textContent = oops(e); }).finally(() => { syncing = null; });
 }
 setInterval(() => { if (!document.hidden && data && words && !$('today').hidden && document.activeElement?.tagName !== 'TEXTAREA') sync(); }, 60000);
@@ -772,7 +896,8 @@ function drawHome(){
   const other = words[them()], fresh = notes('xmas').filter(v => !heard.includes(v.id)).length, sealed = (data.open || []).filter(l => l.text && !getAt('ks-letters', {})[l.id]).length, l = coming()[0], c = getAt('ks-check', null), seenN = getAt('ks-nudges', []);
   const w = k => bits.g.filter(x => x.who === k).length, a = w(me()), b = w(them()), ideas = Object.keys(KINDS).reduce((s, k) => s + listed(k).filter(x => !x.done).length, 0), left = notes('bday').filter(v => !heard.includes(v.id)).length;
   $('h-head').textContent = unlocked && left ? data.hello : q0.b && !q0.a ? `${other} answered. Your turn.` : fresh ? (fresh === 1 ? 'There\'s a new note for you.' : `There are ${fresh} notes for you.`) : `Hi, ${words[me()]}.`;
-  const rows = [['today', 'Today\'s question', q0.a && q0.b ? 'Both in' : q0.a ? `Waiting for ${other}` : 'Your turn', !q0.a], ['sky', 'Notes', fresh ? fresh + ' new' : 'All read', fresh], ['letters', 'Letters for later', sealed ? sealed + ' sealed' : ''], ['decide', 'Decide something', bits.c.length ? 'Last: ' + bits.c.at(-1).pick : 'So nobody has to pick'], ['lists', 'Things to do', ideas + ' ideas'], ['dates', 'Dates', l ? (l.n === 0 ? l.title + ' today' : `${l.n} ${l.n === 1 ? 'day' : 'days'} to ${l.title}`) : 'Add one'], ['check', 'Check in', !c ? 'How are we doing?' : Date.now() - c.at > WEEK ? 'It\'s been a week' : 'Done ' + niceDay(c.at)], ['pick', 'Games', a + b ? (a === b ? `Tied at ${a}` : a > b ? `You lead ${a} to ${b}` : `${other} leads ${b} to ${a}`) : '']];
+  const mineUp = lamps.some(l => l.by === me() && l.n === today()), newL = lamps.filter(l => l.by === them() && !seenL().includes(l.k)).length;
+  const rows = [['today', 'Today\'s question', q0.a && q0.b ? 'Both in' : q0.a ? `Waiting for ${other}` : 'Your turn', !q0.a], ['sky', 'Notes', fresh ? fresh + ' new' : 'All read', fresh], ['lights', 'Our lights', newL ? newL + ' new' : mineUp ? lamps.length + ' up there' : 'Leave today\'s', newL || !mineUp], ['letters', 'Letters for later', sealed ? sealed + ' sealed' : ''], ['decide', 'Decide something', bits.c.length ? 'Last: ' + bits.c.at(-1).pick : 'So nobody has to pick'], ['lists', 'Things to do', ideas + ' ideas'], ['dates', 'Dates', l ? (l.n === 0 ? l.title + ' today' : `${l.n} ${l.n === 1 ? 'day' : 'days'} to ${l.title}`) : 'Add one'], ['check', 'Check in', !c ? 'How are we doing?' : Date.now() - c.at > WEEK ? 'It\'s been a week' : 'Done ' + niceDay(c.at)], ['pick', 'Games', a + b ? (a === b ? `Tied at ${a}` : a > b ? `You lead ${a} to ${b}` : `${other} leads ${b} to ${a}`) : '']];
   if (unlocked) rows.unshift(['bday', 'Your birthday', left ? left + ' to open' : 'All opened', left]);
   $('rows-h').replaceChildren(...rows.map(([id, name, s, hot]) => { const b = el('button', name, 'row'); b.append(el('span', s, hot ? 'hot' : '')); b.dataset.go = id; b.onclick = () => go(id); return b; })); $('s-line').textContent = a + b ? `${a} to ${b}` : 'Who\'s winning';
   $('nudges').replaceChildren(...bits.k.filter(k => k.by === them() && !seenN.includes(k.k)).map(k => { const d = el('div', null, 'nudge'), b = el('button', 'Got it', 'solid'); d.append(el('span', `${words[k.by]} wanted you to know`), el('p', k.lines.join('\n')), b); b.onclick = () => { keepAt('ks-nudges', [...seenN, k.k].slice(-60)); drawHome(); }; return d; }));
@@ -1084,7 +1209,7 @@ async function edit(){
     f.querySelector('input').value = w.title; f.querySelector('textarea').value = w.text; return f;
   }));
   const base = '#box=' + secret; $('as-me').href = base; $('as-bday').href = base + '&see=birthday';
-  $('ltrs').replaceChildren(...data.open.map(ltr)); mine(); friends();
+  $('ltrs').replaceChildren(...data.open.map(ltr)); $('drops').value = (data.drops || words.drops).join('\n'); mine(); friends();
 }
 function mine(){
   const all = [...data.voices, ...data.letters].sort((a, b) => b.at - a.at);
@@ -1265,6 +1390,7 @@ function ltr(l){
   d.innerHTML = '<label>Envelope <input maxlength="80"></label><label>Letter <textarea rows="4" placeholder="Not written yet, so she won\'t see it"></textarea></label>';
   d.querySelector('input').value = l.title; d.querySelector('textarea').value = l.text; return d;
 }
+$('dr-save').onclick = () => guard('dr-say', async () => { const l = $('drops').value.split('\n').map(x => x.trim()).filter(Boolean); if (!l.length) { $('dr-say').textContent = 'Write at least one.'; return; } $('dr-say').textContent = 'Saving…'; await change(d => { d.drops = l; }); $('dr-say').textContent = `Saved ${l.length}.`; });
 $('o-more').onclick = () => { $('ltrs').append(ltr({id:newId(), title:'Open when ', text:''})); $('ltrs').lastChild.querySelector('input').focus(); };
 $('o-save').onclick = () => guard('o-say', async () => {
   $('o-say').textContent = 'Saving…';

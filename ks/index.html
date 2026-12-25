@@ -238,6 +238,22 @@ body.busy #hs-who,#hs-shelf.on~#hs-who{visibility:hidden}
 #ck-tip{min-height:3.2em}
 #ck-c{display:block;width:min(100%,calc((100dvh - 260px)*1.13));aspect-ratio:150/132;margin:.4rem auto 1rem;image-rendering:pixelated;border:4px solid var(--edge);touch-action:none}
 #hs-in .row{width:100%}
+@font-face{font-family:"Caveat";src:url(caveat.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Patrick Hand";src:url(patrick-hand.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Kalam";src:url(kalam.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Gochi Hand";src:url(gochi-hand.woff2) format("woff2");font-display:swap}
+/* presents and the card */
+#pr-c{display:block;width:min(100%,calc((100dvh - 300px)*1.25));aspect-ratio:150/120;margin:.5rem auto;image-rendering:pixelated;cursor:pointer;touch-action:manipulation}#pr-tip{text-align:center;min-height:1.5em}
+.hand{font-size:calc(1.42rem*var(--big,1));line-height:1.34;overflow-wrap:break-word}.hand p{margin:0 0 .55em}
+#pr-letter{background:#fffaf0;border:4px solid var(--edge);padding:1.1rem 1.1rem .4rem;margin:.6rem 0 1rem}#pr-letter section{animation:unfold .7s both;margin-bottom:1.3rem}#pr-letter h2{font-size:1.05rem;color:#8a5a3c;margin:0 0 .35rem}
+.mine{border-left:4px solid #b8433f;padding-left:.8rem;margin:.5rem 0}.mine p{margin:0 0 .2rem}
+@keyframes unfold{from{opacity:0;transform:translateY(14px)}}
+#bc-front{display:grid;place-content:center;gap:1.4rem;width:min(100%,20rem);aspect-ratio:3/4;margin:.6rem auto;border:4px solid var(--edge);background:#b8433f;color:#fff4e2;text-align:center;font-size:2rem;line-height:1.25;outline:3px solid #f2c46a;outline-offset:-16px;padding:2rem}#bc-front small{font-size:1rem}#bc-front[hidden]{display:none}
+#bc-page{background:#fffaf0;border:4px solid var(--edge);padding:1.1rem .9rem;margin:.6rem 0 1rem}#bc-title{text-align:center;color:#b8433f;font-size:1.7rem;margin:.2rem 0 1rem}#bc-in{display:flex;flex-wrap:wrap;gap:1rem .9rem;align-items:flex-start}
+.ink{flex:1 1 100%;transform:rotate(var(--tilt));opacity:0}.ink.half{flex:1 1 40%}.ink.on{opacity:1;animation:write .9s linear}.ink .ask{font-size:.9rem;color:#9a7455;margin:0 0 .1rem;line-height:1.2}.ink .by{text-align:right;margin:0}.ink .by::before{content:'';display:inline-block;width:1.1em;height:0;border-top:2px solid;vertical-align:.28em;margin-right:.35em;opacity:.6}
+@keyframes write{from{clip-path:inset(-8% 100% -8% -4%)}to{clip-path:inset(-8% -6% -8% -4%)}}
+@media(min-width:700px){.ink{flex-basis:44%}.ink.half{flex-basis:28%}}
+@media(prefers-reduced-motion:reduce){.ink.on,#pr-letter section{animation:none}}
 </style>
 </head>
 <body>
@@ -309,6 +325,23 @@ body.busy #hs-who,#hs-shelf.on~#hs-who{visibility:hidden}
   <p><button class="solid" id="fr-try">Walk through the party</button></p>
   <p id="fr-say" role="status"></p>
   <div id="fr-list"></div>
+</main>
+
+<main class="view" id="unwrap" hidden>
+  <button class="back">Back</button>
+  <h1 id="pr-head" tabindex="-1"></h1>
+  <p class="quiet" id="pr-say"></p>
+  <div id="pr-box"><canvas id="pr-c" role="button" aria-label="A present. Tap to open."></canvas><p id="pr-tip" role="status"></p></div>
+  <div id="pr-letter" hidden></div>
+  <p><button class="solid" id="pr-done" hidden>Back to the party</button></p>
+</main>
+
+<main class="view" id="bigcard" hidden>
+  <button class="back">Back</button>
+  <h1 id="bc-head" tabindex="-1">From everyone</h1>
+  <button id="bc-front" type="button"><span id="bc-cover"></span><small>Open it</small></button>
+  <div id="bc-page" hidden><h2 id="bc-title"></h2><div id="bc-in"></div><p class="quiet" id="bc-wet"></p></div>
+  <p><button class="solid" id="bc-done" hidden>Back to the party</button></p>
 </main>
 
 <main class="view" id="race" hidden>
@@ -599,7 +632,7 @@ body.busy #hs-who,#hs-shelf.on~#hs-who{visibility:hidden}
   <div class="slip" id="paper"><div class="num" id="num"></div><h2 id="t"></h2><p id="x"></p><div id="slot"></div><button class="solid" id="keep">Close</button> <button class="line" id="wait" hidden>Not yet</button></div>
 </dialog>
 
-<script src="house.712b45908a.js"></script>
+<script src="house.c28fa7da97.js"></script>
 <script>
 /* Notes and voice notes are encrypted before they reach GitHub. Opening them takes the
    long secret in the link (after #box=) plus the name on the tag. Never commit the secret.
@@ -675,7 +708,7 @@ async function loadWords(){
 // Anything from a friend waits for the birthday part, and anything unsigned stays hidden, unless it was moved by hand.
 const whenIs = v => v.when || ((v.from && clean(v.from) !== clean(words.p)) || /birthday/i.test(v.title) ? 'bday' : v.from ? 'xmas' : 'hide');
 const notes = w => [...(data.voices || []), ...(data.letters || []), ...bits.n.map(n => ({...n, id:n.k, when:'bday'}))].filter(v => whenIs(v) === w).sort((a, b) => a.at - b.at);
-const VIEWS = {chat:'ch-head', hundred:'hu-head', mail:'ml-head', voice:'vo-head', lights:'lt-head', today:'t-head', sudoku:'su-head', rivalry:'v-head', machine:'hello', bingo:'b-head', bday:'b-title', decide:'dc-head', lists:'li-head', dates:'da-head', write:'wr-head', status:'st-head', friends:'fr-head', auto:'au-head', clean:'cl-head', race:'rc-head', cake:'ck-head', pantry:'pa-head', mix:'mx-head'};
+const VIEWS = {chat:'ch-head', hundred:'hu-head', mail:'ml-head', voice:'vo-head', lights:'lt-head', today:'t-head', sudoku:'su-head', rivalry:'v-head', machine:'hello', bingo:'b-head', bday:'b-title', decide:'dc-head', lists:'li-head', dates:'da-head', write:'wr-head', status:'st-head', friends:'fr-head', auto:'au-head', clean:'cl-head', race:'rc-head', unwrap:'pr-head', bigcard:'bc-head', cake:'ck-head', pantry:'pa-head', mix:'mx-head'};
 const LIVE = ['voice', 'write', 'hundred', 'chat', 'mail', 'lights', 'today', 'sudoku', 'rivalry', 'decide', 'lists', 'dates'], PARENT = {today:'mail', friends:'mail', auto:'status'};
 // before Christmas she can be in the house, but everything written for her waits until midnight
 const early = () => role === 'k' && !looking && Date.now() < OPENS;
@@ -690,7 +723,7 @@ function go(id, kind){
   house.away(); const v = $(id), b = v.querySelector('.back'); b.textContent = PARENT[id] || from !== 'home' ? 'Back' : 'Back to the house';
   if (id === 'lists') { listNow = kind || listNow; drawLists(); }
   if (id === 'decide') { if (kind) kindNow = kind; out = new Set(); $('dc-out').hidden = true; drawDecide(); }
-  if (id === 'bingo') deal(false); if (id === 'bday') morning(); if (id === 'voice') voices(); if (id === 'mail') drawMail(); if (id === 'chat') drawChat(true); if (id === 'hundred') hundred(); if (id === 'write') drawBooks(); if (id === 'status') drawStatus(); if (id === 'friends') approvals(); if (id === 'auto') autoPage(); if (id === 'clean') cleanMenu(); if (id === 'race') race(); if (id === 'cake') cakeView(); if (id === 'pantry') pantry(); if (id === 'mix') mixer(); if (id === 'lights') drawLights(); if (id === 'sudoku') sudoku();
+  if (id === 'bingo') deal(false); if (id === 'bday') morning(); if (id === 'voice') voices(); if (id === 'mail') drawMail(); if (id === 'chat') drawChat(true); if (id === 'hundred') hundred(); if (id === 'write') drawBooks(); if (id === 'status') drawStatus(); if (id === 'friends') approvals(); if (id === 'auto') autoPage(); if (id === 'clean') cleanMenu(); if (id === 'race') race(); if (id === 'unwrap') unwrap(); if (id === 'bigcard') bigCard(); if (id === 'cake') cakeView(); if (id === 'pantry') pantry(); if (id === 'mix') mixer(); if (id === 'lights') drawLights(); if (id === 'sudoku') sudoku();
   v.scrollTop = 0; $(VIEWS[id]).focus({preventScroll:true}); if (LIVE.includes(id)) sync();
 }
 const leave = () => { const to = PARENT[now] || from; from = 'home'; if (to === now || to === 'home') go('home'); else { now = 'home'; go(to); } };
@@ -965,7 +998,7 @@ function approve(f, v, t, count){
 
 /* a direct line between the two phones while both are home. The encrypted store only passes the introductions. */
 let pc = null, dc = null, line_ = 0, tries = 0, tryAt = 0, callId = '', heardAt = 0, theirAct = '', lastPos = '', posAt = 0;
-const ACTS = {chat:'Texting you', shelf:'At the bookshelf', panel:'Reading something', deco:'Moving furniture', sudoku:'Doing the Sudoku', rivalry:'At the scoreboard', bingo:'Playing bingo', machine:'At the prize machine', mail:'Checking the mail', today:"Answering today's question", lists:'Looking at the list', decide:'Deciding something', lights:'Looking at our lights', voice:'At the answering machine', write:'Writing you something', dates:'Looking at our dates', status:'Changing her status', clean:'Cleaning', race:'Watching the fight for Chair', cake:'Blowing out her candles', pantry:'Organizing the pantry', mix:'Making a drink', hundred:'Writing you something'};
+const ACTS = {chat:'Texting you', shelf:'At the bookshelf', panel:'Reading something', deco:'Moving furniture', sudoku:'Doing the Sudoku', rivalry:'At the scoreboard', bingo:'Playing bingo', machine:'At the prize machine', mail:'Checking the mail', today:"Answering today's question", lists:'Looking at the list', decide:'Deciding something', lights:'Looking at our lights', voice:'At the answering machine', write:'Writing you something', dates:'Looking at our dates', status:'Changing her status', clean:'Cleaning', race:'Watching the fight for Chair', unwrap:'Opening a present', bigcard:'Reading her birthday card', cake:'Blowing out her candles', pantry:'Organizing the pantry', mix:'Making a drink', hundred:'Writing you something'};
 const linked = () => line_ === 1 && dc?.readyState === 'open' && Date.now() - heardAt < 6000;
 const tell = m => { try { if (dc?.readyState === 'open') dc.send(JSON.stringify(m)); } catch {} };
 const RTC = {iceServers:[{urls:['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478']}]};
@@ -1187,38 +1220,66 @@ function crowd(){
   for (const v of notes('bday')) { if (!v.from || clean(v.from) === clean(words.p)) continue; const f = v.from.trim(), id = Object.keys(P.look).find(n => clean(n) === clean(f) || f.toLowerCase().startsWith(n.toLowerCase() + ' ')) || f; if (!by.has(id)) by.set(id, []); const l = by.get(id), twin = l.find(x => x.at === v.at); if (twin) { if (v.text && v.text.length > 12) twin.text = v.text; if (!v.text) twin.voice = v; twin.ids.push(v.id); } else l.push({id:v.id, ids:[v.id], title:v.title, at:v.at, text:v.text && v.text.length > 12 ? v.text : '', voice:v.text ? null : v, raw:v.text}); }
   let extra = 0; return [...by].map(([id, l]) => ({id, look:P.look[id] ?? extra++ % 13, say:P.say[id] || '', notes:l.sort((a, b) => a.at - b.at).map(n => ({...n, text:n.text || (n.voice ? '' : n.raw)}))}));
 }
-const waves = () => { const all = crowd(), named = new Set(W_().groups.flat()), G = W_().groups.map(g => g.map(n => all.find(c => c.id === n)).filter(Boolean)), more = all.filter(c => !named.has(c.id)); if (more.length) G.splice(-1, 0, more); return G.filter(g => g.length); };
+// long ones get a present of their own; the short ones sign one card together. Anyone approved later is sorted by how much they left.
+const big = c => W_().gifts.includes(c.id) || !W_().look[c.id] && W_().look[c.id] !== 0 && (c.notes.some(n => n.voice) || c.notes.filter(n => !rainy(n)).map(n => n.text).join(' ').split(/\s+/).length > 70);
+const gifts = () => { const l = crowd().filter(big), G = W_().gifts, at = c => { const i = G.indexOf(c.id); return i < 0 ? G.length - 1.5 : i; }; return l.sort((a, b) => at(a) - at(b)); }, signers = () => crowd().filter(c => !big(c));
 function dial(code){
   if (clean(code) !== W_().code || (me() === 'k' && Date.now() < BIRTHDAY)) return W_().soon; if (partyOn) { house.close(); return true; }
   house.panel({h:W_().hello.h, p:W_().hello.p, b:[['Not yet', () => { house.close(); house.toast(W_().later); }], ['Let them in', () => { house.close(); mark('#in'); startParty(); }]]}); return true;
 }
 function resume(){ if (partyOn || trial || me() !== 'k' || looking || !(house.S.guests || []).includes('#in') || now !== 'home' || !['play', 'menu'].includes(house.mode)) return; if (Date.now() > BIRTHDAY + 2 * 864e5 && house.S.guests.includes('#cake')) return; startParty(); }
+const FONT = ['Caveat', 'Patrick Hand', 'Kalam', 'Gochi Hand'], INK = ['#2f4570', '#8a2f3c', '#3f6047', '#63406f', '#7a4a1e', '#2b2a33'], hand = c => { const i = W_().look[c.id] ?? c.look; return `font-family:'${FONT[i % 4]}',cursive;color:${INK[i % 6]};--big:${[1.18, 1, .95, 1.08][i % 4]}`; };
+const listNames = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' and ' + l.at(-1), got = id => (S_() || []).includes(id);
 function startParty(){
-  partyOn = true; if (trial) mark('#in');
-  house.party('guests.png', bad => { if (bad) { partyOn = false; house.toast("The guests didn't load. Check your connection and dial again."); return; } const seen = S_() || [], G = waves(); let i = 0; while (i < G.length && G[i].every(c => seen.includes(c.id))) i++; house.arrive(G.slice(0, i).flat().map(guestOf)); if (i < G.length && G[i].some(c => seen.includes(c.id))) house.arrive(G[i].map(guestOf)); else next(); if (i >= G.length) after_(); });
+  partyOn = true; const back = (S_() || []).some(x => x[0] !== '#'); if (trial) mark('#in'); for (const f of FONT) document.fonts?.load(`20px "${f}"`).catch(() => {});
+  house.party('guests.png', bad => {
+    if (bad) { partyOn = false; house.toast("The guests didn't load. Check your connection and dial again."); return; }
+    const all = crowd().map(c => ({id:c.id, look:c.look, gift:0})), pile = () => { for (const c of gifts()) { house.present({id:c.id, look:c.look, label:'From ' + c.id, fn:() => { nowGift = c.id; go('unwrap'); }}); if (got(c.id)) house.opened(c.id); } };
+    if (back) { pile(); house.arrive(all); return stage(); }
+    setTimeout(() => { if (!partyOn) return; house.knock(() => { pile(); house.arrive(all, true); ding(784, 0, .4); ding(988, .12, .5); setTimeout(() => { if (now === 'home') house.toast(W_().all); }, 2500); }); if (now === 'home') { house.toast(W_().knock); [0, .22, .44].forEach(t => ding(120, t, .12, .3)); } }, 1400);
+  });
 }
-const guestOf = c => ({id:c.id, look:c.look, gift:!(S_() || []).includes(c.id)}), here = id => house.guests().some(o => o.id === id), listNames = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' and ' + l.at(-1);
-function next(){
-  const G = waves(), g = G.find(g => g.some(c => !here(c.id))); if (!g) return;
-  setTimeout(() => { if (!partyOn) return; house.knock(() => { house.arrive(g.map(guestOf), true); const n = g.map(c => c.id); house.toast(n.length === 1 && n[0] === W_().loud ? W_().gossip : `${listNames(n)} ${n.length > 1 ? 'are' : 'is'} here.`); ding(784, 0, .4); ding(988, .12, .5); }); if (now === 'home') { house.toast(W_().knock); [0, .22, .44].forEach(t => ding(120, t, .12, .3)); } }, 1400);
+// what comes next: the presents, then the card, then the TV, then the cake
+function stage(fresh){
+  const left = gifts().filter(c => !got(c.id)).length; if (left) { if (fresh) house.toast(left === 1 ? 'One present left.' : `${left} presents left.`); return; }
+  if (!house.presents().some(o => o.card)) { house.present({id:'#card', card:1, label:'The card', fn:() => go('bigcard')}); if (got('#card')) house.opened('#card'); }
+  if (!got('#card')) { setTimeout(() => { if (now === 'home') house.toast(W_().more); }, 900); return; } if (fresh) house.cheer(); after_();
 }
-function guest(id){
-  const c = crowd().find(c => c.id === id); if (!c) return; const got = (S_() || []).includes(id), n = c.notes.length;
-  house.panel({h:c.id, p:[el('p', n === 1 ? '1 share' : n + ' shares', 'quiet'), ...(c.say ? [c.say] : [])], b:[['In a minute', house.close], [got ? 'Read it again' : n > 1 ? 'Open them' : 'Open it', () => open_(c, 0)]]}, 'paper');
+function guest(id){ const c = crowd().find(c => c.id === id); if (!c) return; house.panel({h:c.id, p:[el('p', c.notes.length === 1 ? '1 share' : c.notes.length + ' shares', 'quiet'), ...(c.say ? [c.say] : [])], b:[['Close', house.close]]}, 'paper'); }
+const heardAll = c => { for (const n of c.notes) for (const id of n.ids) if (!heard.includes(id)) heard.push(id); keepAt('ks-heard', heard); };
+const beside = c => { const t = W_().mine[c.id]; if (!t) return []; const d = el('div', null, 'mine'); d.append(el('p', t), el('p', words.p, 'quiet')); return [d]; };
+
+/* one friend's present: pull the ribbon, lift the lid, and everything they wrote is in one letter */
+let nowGift = '', gfN = 0;
+function unwrap(){
+  const c = gifts().find(c => c.id === nowGift); if (!c) return go('home'); const id = ++gfN, l = c.notes.filter(n => !rainy(n)), wet = c.notes.filter(rainy), cv = $('pr-c'), g = cv.getContext('2d'), W = 150, H = 120, C = ['#b8433f', '#4d7a5c', '#4a6590', '#a85c86', '#c98a3a'][c.look % 5], R = ['#ffe9b8', '#fff4e2', '#f2c46a', '#e8f0ec', '#f7d3d8'][(c.look + 2) % 5], O = '#4a2220';
+  $('pr-head').textContent = c.id; $('pr-say').textContent = c.say; $('pr-tip').textContent = 'Tap the ribbon.'; $('pr-letter').hidden = true; $('pr-box').hidden = false; $('unwrap').scrollTop = 0; cv.width = W; cv.height = H; let step = 0, k = 0, bits = [];
+  const show = () => { $('pr-box').hidden = true; const box = $('pr-letter'), out = [], voices = l.filter(n => n.voice && !n.text), last = l.filter(n => !voices.includes(n)); let d = 0;
+    const add = (kids, cls) => { const s = el('section', null, cls || ''); s.append(...kids); s.style.animationDelay = Math.min(d++ * .35, 2.4) + 's'; out.push(s); };
+    for (const n of last) { const b = n.voice ? [row(n.voice)] : []; if (b[0]) b[0].querySelector('span').firstChild.textContent = 'Tap to listen'; const t = el('div', null, 'hand'); t.style.cssText = hand(c); t.append(...n.text.split(/\n+/).map(x => el('p', x))); add([el('h2', n.title), t, ...b]); }
+    if (voices.length) add([el('h2', voices[0].title), ...voices.map((n, i) => { const b = row(n.voice); b.querySelector('span').firstChild.textContent = voices.length > 1 ? `Part ${i + 1} of ${voices.length}` : 'Tap to listen'; return b; })]);
+    if (wet.length) add([el('p', `There's one more from ${c.id}, for a bad day. It's on your bookshelf for when you need it.`, 'quiet')]); const m = beside(c); if (m.length) add(m); box.replaceChildren(...out); box.hidden = false; $('pr-done').hidden = false; heardAll(c); if (!got(c.id)) { mark(c.id); house.opened(c.id); fresh_ = true; } };
+  $('pr-done').hidden = true; if (got(c.id)) return show();
+  cv.onclick = () => { if (step === 0) { step = 1; k = 0; ding(520, 0, .2); $('pr-tip').textContent = 'Now the lid.'; } else if (step === 1 && k > .5) { step = 2; k = 0; nice(); navigator.vibrate?.(25); $('pr-tip').textContent = ''; for (let i = 0; i < 46; i++) bits.push([75, 58, (Math.random() - .5) * 2.6, -1 - Math.random() * 2.2, i % 5]); setTimeout(() => { if (id === gfN && now === 'unwrap') show(); }, 1250); } };
+  let t = 0; const f = (q, x, y, w, h) => { g.fillStyle = q; g.fillRect(Math.round(x), Math.round(y), w, h); }, paint = () => { if (id !== gfN || now !== 'unwrap' || $('pr-box').hidden) return; t++; k = Math.min(1, k + .035); g.clearRect(0, 0, W, H); const s = step ? 0 : Math.sin(t / 7) * (t % 130 < 30 ? 1.5 : 0), lift = step === 2 ? k * 64 : 0, X = 75 + s, B = 108; f('#4a222033', X - 42, B - 2, 84, 5);
+    f(O, X - 37, B - 54, 74, 55); f(C, X - 35, B - 52, 70, 51); f('#0002', X - 35, B - 9, 70, 8); f('#fff2', X - 35, B - 52, 4, 51); for (let y = 0; y < 5; y++) for (let x = 0; x < 6; x++) f('#fff3', X - 30 + x * 11 + (y % 2) * 5, B - 46 + y * 10, 3, 3); if (!step || step === 1 && k < .4) f(R, X - 6, B - 52, 12, 51);
+    if (step === 2) { f('#3a1c1a', X - 35, B - 52, 70, 5); const u = Math.min(30, k * 44); f(O, X - 25, B - 52 - u, 50, u + 1); f('#fff4e2', X - 24, B - 51 - u, 48, u); for (let i = 0; i < u - 5; i += 5) f('#c9b393', X - 18, B - 46 - u + i, 30 + i % 3 * 3, 1); }
+    f(O, X - 42, B - 68 - lift, 84, 17); f(C, X - 40, B - 66 - lift, 80, 13); f('#fff3', X - 40, B - 66 - lift, 80, 3); if (!step || step === 1 && k < .4) { f(R, X - 6, B - 66 - lift, 12, 13); f(O, X - 25, B - 88, 23, 21); f(O, X + 2, B - 88, 23, 21); f(R, X - 23, B - 86, 19, 17); f(R, X + 4, B - 86, 19, 17); f(O, X - 17, B - 81, 8, 7); f(O, X + 9, B - 81, 8, 7); f(O, X - 6, B - 80, 12, 14); f(R, X - 4, B - 78, 8, 11); } else if (step === 1) { const z = (k - .4) * 60; f(R, X - 30 - z, B - 60 + z * z / 40, 22, 5); f(R, X + 10 + z, B - 58 + z * z / 36, 24, 5); }
+    for (const b of bits) { b[0] += b[2]; b[1] += b[3]; b[3] += .06; f(['#d9574f', '#f2c46a', '#fff4e2', '#e58fa4', '#6f9a86'][b[4]], b[0], b[1], 3, 2); } requestAnimationFrame(paint); }; paint();
 }
-function open_(c, i){
-  player.pause(); const l = c.notes.filter(n => !rainy(n)), wet = c.notes.filter(rainy), n = l[i], same = l.filter(x => x.voice && x.title === n?.title);
-  if (!n && !l.length && wet.length) return house.panel({h:c.id, p:[`${wet.length > 1 ? 'These are' : 'This one is'} for a bad day. It's on your bookshelf for when you need it.`], b:[['Done', () => finish(c)]]}, 'paper');
-  if (!n) return finish(c);
-  for (const id of n.ids) if (!heard.includes(id)) heard.push(id); keepAt('ks-heard', heard);
-  const p = []; if (same.length > 1 && n.voice) p.push(el('p', `Part ${same.indexOf(n) + 1} of ${same.length}`, 'quiet')); if (n.text) p.push(...n.text.split(/\n+/)); if (n.voice) { const b = row(n.voice); b.querySelector('span').firstChild.textContent = 'Tap to listen'; p.push(b); }
-  const last = i === l.length - 1; if (last && wet.length) p.push(el('p', `There's one more from ${c.id}, for a bad day. It's on your bookshelf for when you need it.`, 'quiet'));
-  house.panel({h:n.title, p, b:[...(i ? [['Back', () => open_(c, i - 1)]] : []), [last ? 'Done' : 'Next one', () => open_(c, i + 1)]]}, 'paper');
-}
-function finish(c){
-  player.pause(); house.close(); const was = (S_() || []).includes(c.id); mark(c.id); house.took(c.id); ding(880, 0, .3); if (was) return;
-  const all = crowd(), left = all.filter(x => !(S_() || []).includes(x.id)), room = house.guests().filter(o => o.gift).length; if (!left.length) { house.cheer(); nice(); return after_(); }
-  if (!room) next(); else house.toast(room === 1 ? 'One more person here has something for you.' : `${room} more people here have something for you.`);
+let fresh_ = false; $('pr-done').onclick = $('bc-done').onclick = () => { player.pause(); go('home'); if (fresh_ && partyOn) stage(true); fresh_ = false; };
+
+/* the card everyone else signed: it fills up while she watches */
+let bcN = 0;
+function bigCard(){
+  const id = ++bcN, C = signers(), seen = got('#card'), box = $('bc-in'), L = []; $('bc-front').hidden = seen; $('bc-page').hidden = !seen; $('bc-done').hidden = !seen; $('bigcard').scrollTop = 0; $('bc-title').textContent = $('bc-cover').textContent = W_().cover;
+  // go round the table: everyone's first, then everyone's second, so it reads like a card being passed around
+  for (let i = 0; i < 9; i++) for (const c of C) { const l = c.notes.filter(n => !rainy(n)); if (l[i]) L.push([c, l[i], i === l.length - 1]); }
+  box.replaceChildren(...L.map(([c, n, end], i) => { const d = el('div', null, 'ink' + (n.text.length < 62 && !n.voice ? ' half' : '')), t = el('div', null, 'hand'); t.style.cssText = hand(c); d.style.setProperty('--tilt', [-1.6, 1.1, -.6, 1.8, -1.2, .7, 0][i * 3 % 7] + 'deg'); t.append(...(n.text ? n.text.split(/\n+/).map(x => el('p', x)) : []), el('p', c.id, 'by')); d.append(el('p', n.title, 'ask'), t); if (n.voice) { const b = row(n.voice); b.querySelector('span').firstChild.textContent = 'Tap to listen'; d.append(b); } if (end) d.append(...beside(c)); return d; }));
+  const wet = C.filter(c => c.notes.some(rainy)).map(c => c.id); $('bc-wet').textContent = wet.length ? `There's one more from ${listNames(wet)}, for a bad day. It's on your bookshelf for when you need it.` : ''; const kids = [...box.children];
+  if (seen) { kids.forEach(k => k.classList.add('on')); return; }
+  $('bc-front').onclick = () => { $('bc-front').hidden = true; $('bc-page').hidden = false; nice(); const v = $('bigcard'); let mine = false, i = 0; const stop = () => { mine = true; }; v.addEventListener('pointerdown', stop, {once:true}); v.addEventListener('wheel', stop, {once:true, passive:true});
+    const step = () => { if (id !== bcN || now !== 'bigcard') return; const k = kids[i++]; if (!k) { $('bc-done').hidden = false; for (const c of C) { heardAll(c); mark(c.id); } mark('#card'); house.opened('#card'); fresh_ = true; return; } k.classList.add('on'); swish(true, 2600); setTimeout(() => swish(false), 260); if (!mine) k.scrollIntoView({behavior:'smooth', block:'nearest'}); setTimeout(step, Math.min(2300, 650 + k.textContent.length * 9)); }; setTimeout(step, 700); };
 }
 // once everyone has been opened: the fight for Chair on the TV, then the cake
 function after_(){

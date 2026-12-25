@@ -228,6 +228,9 @@ body.busy #hs-who,#hs-shelf.on~#hs-who{visibility:hidden}
 @media(max-width:480px){#st-pose{grid-template-columns:repeat(2,1fr)}}
 .knob{background:#dcae6a}.knob::before,.chute{background:#2b1418}.body{background:#6b3a2c}.body::before,.foot{background:#4a2620}
 @media(max-width:480px){.view{padding-inline:1.25rem}#hs-box{padding:22px 20px 18px}}
+
+#mx-game h2{margin:.2rem 0}#mx-game p{margin:.2rem 0 .8rem}#mix.done :is(#mx-p,#mx-t,#mx-g,#mx-dump){display:none}#mx-free:not([hidden]){display:block}#mix:has(#mx-game[hidden]) #mx-serve{display:none}
+#mx-p button[hidden]{display:none}#mix .back{z-index:3}#mx-top{position:sticky;top:1.4rem;z-index:2;background:#efcf97;padding:.3rem 0}
 </style>
 </head>
 <body>
@@ -318,11 +321,13 @@ body.busy #hs-who,#hs-shelf.on~#hs-who{visibility:hidden}
 <main class="view" id="mix" hidden>
   <button class="back">Back</button>
   <h1 id="mx-head" tabindex="-1">The bar cart</h1>
-  <div id="mx-top"><canvas id="mx-c" aria-hidden="true"></canvas><div><div id="mx-g" class="chips"></div><p id="mx-what" role="status"></p><p><button class="line" id="mx-stir">Stir</button> <button class="line" id="mx-dump">Start over</button></p></div></div>
+  <p><button class="line" id="mx-mode" style="margin-left:0"></button> <span class="quiet" id="mx-best"></span></p>
+  <div id="mx-game" hidden role="status"><div class="ends"><span id="mx-num"></span><span class="quiet" id="mx-pts"></span></div><h2 id="mx-ask"></h2><p id="mx-how"></p></div>
+  <div id="mx-top"><canvas id="mx-c" aria-hidden="true"></canvas><div><div id="mx-g" class="chips"></div><p id="mx-what" role="status"></p><p><button class="line" id="mx-stir">Stir</button> <button class="line" id="mx-dump">Start over</button></p><button class="solid" id="mx-serve"></button></div></div>
   <div id="mx-p"></div>
   <div id="mx-t" class="chips"></div>
-  <label style="margin-top:.9rem">Name it <input id="mx-n" maxlength="40"></label>
-  <p class="acts"><button class="solid" id="mx-take">Drink it</button> <button class="solid" id="mx-gift"></button> <button class="line" id="mx-none">Put my glass back</button></p>
+  <div id="mx-free"><label style="margin-top:.9rem">Name it <input id="mx-n" maxlength="40"></label>
+  <p class="acts"><button class="solid" id="mx-take">Drink it</button> <button class="solid" id="mx-gift"></button> <button class="line" id="mx-none">Put my glass back</button></p></div>
   <p id="mx-say" role="status"></p>
 </main>
 
@@ -1036,12 +1041,14 @@ let mx = null, pourT = 0;
 const CLASSICS = {'Espresso martini':['coupe', ['Vodka', 'Coffee liqueur', 'Espresso']], Margarita:['rocks', ['Tequila', 'Lime juice']], 'Aperol spritz':['high', ['Prosecco', 'Aperol', 'Soda']], 'Mango lassi':['high', ['Mango', 'Milk']], 'Gin and tonic':['high', ['Gin', 'Tonic']], 'Dirty Shirley':['high', ['Vodka', 'Rose syrup', 'Soda']]};
 const mixHex = l => { let r = 0, g = 0, b = 0, n = 0; for (const x of l) { const c = parseInt(POUR[x.k].slice(1), 16), w = x.n * (['Gin', 'Vodka', 'Soda', 'Tonic'].includes(x.k) ? .12 : x.k === 'Tequila' || x.k === 'Prosecco' ? .5 : 1); r += (c >> 16) * w; g += (c >> 8 & 255) * w; b += (c & 255) * w; n += w; } return '#' + [r, g, b].map(v => Math.round(v / (n || 1)).toString(16).padStart(2, '0')).join(''); };
 const guess = () => { const k = [...new Set(mx.l.map(x => x.k))].sort().join(); const c = Object.entries(CLASSICS).find(([, [, l]]) => [...l].sort().join() === k); return c ? c[0] : ''; };
-function mixer(){ if (!mx) mx = {g:'rocks', l:[], top:[], stir:false, wob:0}; $('mx-n').value = ''; $('mx-say').textContent = ''; $('mx-gift').textContent = `Make it for ${words[them()]}`; drawMix(); glassLoop(++pourT); }
+function mixer(){ if (!mx || mx.job) mx = {g:'rocks', l:[], top:[], stir:false, wob:0}; $('mx-n').value = ''; $('mx-say').textContent = ''; $('mx-gift').textContent = `Make it for ${words[them()]}`; drawMix(); glassLoop(++pourT); }
 function drawMix(){
   const total = mx.l.reduce((s, x) => s + x.n, 0), opt = (id, list, on, fn) => $(id).replaceChildren(...list.map(([k, n]) => { const b = el('button', n); b.type = 'button'; b.setAttribute('aria-pressed', on(k)); b.onclick = () => fn(k); return b; }));
   opt('mx-g', Object.entries(GLASS), k => k === mx.g, k => { mx.g = k; drawMix(); }); opt('mx-t', TOP.map(t => [t, t]), k => mx.top.includes(k), k => { mx.top = mx.top.includes(k) ? mx.top.filter(t => t !== k) : [...mx.top, k]; ding(880, 0, .1, .03); drawMix(); });
   if (!$('mx-p').children.length) $('mx-p').append(...Object.entries(POUR).map(([k, c]) => { const b = el('button'), i = el('i'); b.type = 'button'; i.style.background = c; b.append(i, k); const stop = () => { mx.pour = null; swish(false); drawMix(); }; b.onpointerdown = e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch {} sound(); mx.pour = k; mx.stir = false; }; b.onpointerup = b.onpointercancel = stop; b.onkeydown = e => { if (e.key === 'Enter' && !e.repeat) { add(k, .2); drawMix(); } }; b.oncontextmenu = e => e.preventDefault(); return b; }));
-  const n = guess(); $('mx-n').placeholder = n || 'Name your drink'; $('mx-what').textContent = !total ? 'Hold a bottle to pour.' : n ? `That's ${/^[AEIOU]/.test(n) ? 'an' : 'a'} ${n}.` : total >= .995 ? 'Full to the top.' : ''; for (const i of ['mx-take', 'mx-gift', 'mx-stir', 'mx-dump']) $(i).disabled = !total;
+  const n = guess(); $('mx-n').placeholder = n || 'Name your drink'; $('mx-what').textContent = mx.job ? '' : !total ? 'Hold a bottle to pour.' : n ? `That's ${/^[AEIOU]/.test(n) ? 'an' : 'a'} ${n}.` : total >= .995 ? 'Full to the top.' : ''; for (const i of ['mx-take', 'mx-gift', 'mx-stir', 'mx-dump', 'mx-serve']) $(i).disabled = !total;
+  const J = mx.job; [...$('mx-p').children].forEach(b => { b.hidden = !!J && !J.out.includes(b.textContent); }); $('mx-free').hidden = !!J; $('mx-stir').hidden = !!J; $('mx-game').hidden = !J; $('mx-mode').textContent = J ? 'Stop taking orders' : 'Play: take orders'; $('mix').classList.toggle('done', !!J?.pts || !!J?.over);
+  $('mx-best').textContent = J ? '' : [stat[me()].bar && `Your best is ${stat[me()].bar}.`, stat[them()].bar && `${words[them()]}'s best is ${stat[them()].bar}.`].filter(Boolean).join(' ');
 }
 function add(k, n){ const t = mx.l.reduce((s, x) => s + x.n, 0); n = Math.min(n, 1 - t); if (n <= 0) return false; const z = mx.l.at(-1); if (z?.k === k) z.n += n; else mx.l.push({k, n}); return true; }
 function glassLoop(id){
@@ -1055,6 +1062,7 @@ function glassLoop(id){
   if (mx.top.includes('Ice')) for (const [a, b] of [[-9, 2], [3, 5], [-3, 13]]) { const Y = Math.min(y + h - 14, top + b); c.fillStyle = '#ffffffb8'; c.fillRect(cx + a, Y, 9, 9); c.fillStyle = '#ffffff'; c.fillRect(cx + a, Y, 9, 2); }
   c.fillStyle = '#ffffff88'; for (let i = 4; i < h - 6; i++) c.fillRect(cx - half(i) + 3, y + i, 2, 1); const rim = half(0);
   if (mx.top.includes('Salt rim')) { c.fillStyle = '#fff'; for (let i = -rim; i < rim; i += 2) c.fillRect(cx + i, y - 1 - (i % 4 ? 0 : 1), 2, 2); }
+  if (mx.job?.d) { let at = 0; mx.job.d[2].forEach(([k, n]) => { at += n; const Y = y + h - 2 - Math.round(at * inner), a = half(Math.max(0, Y - y)); c.fillStyle = '#a8231c'; for (let i = -a; i < a; i += 6) c.fillRect(cx + i, Y, 4, 1); c.fillRect(cx + a + 2, Y - 1, 5, 3); }); }
   const disc = (X, Y, r, a, b) => { for (let i = -r; i <= r; i++) { const k = Math.floor(Math.sqrt(r * r - i * i)); c.fillStyle = a; c.fillRect(X - k, Y + i, k * 2 + 1, 1); } c.fillStyle = b; for (let i = -r + 2; i <= r - 2; i++) { const k = Math.floor(Math.sqrt((r - 2) ** 2 - i * i)); c.fillRect(X - k, Y + i, k * 2 + 1, 1); } c.fillStyle = a; c.fillRect(X, Y - r + 2, 1, r * 2 - 3); c.fillRect(X - r + 2, Y, r * 2 - 3, 1); };
   if (mx.top.includes('Orange slice')) disc(cx + rim - 2, y - 2, 9, '#ef7f22', '#ffc66a'); if (mx.top.includes('Lime')) disc(cx - rim + 3, y - 1, 8, '#4f8f3a', '#cfe89a');
   if (mx.top.includes('Mint')) { c.fillStyle = '#3f8a4a'; for (const [a, b] of [[-5, -9], [1, -12], [5, -7], [-1, -5]]) { c.fillRect(cx + a, y + b, 6, 5); } c.fillStyle = '#7cc47a'; c.fillRect(cx - 3, y - 8, 2, 2); c.fillRect(cx + 4, y - 10, 2, 2); }
@@ -1062,6 +1070,25 @@ function glassLoop(id){
   if (mx.pour) { c.fillStyle = POUR[mx.pour]; c.fillRect(cx - 1 + Math.round(Math.sin(Date.now() / 60)), 0, 3, Math.max(0, top)); c.fillStyle = '#fff8'; for (let i = 0; i < 3; i++) c.fillRect(cx - 6 + rand(12), top - 1 - rand(3), 1, 1); }
   requestAnimationFrame(() => glassLoop(id));
 }
+/* taking orders: the right glass, poured to each line, with the right things on top */
+const MENU = [['Margarita', 'rocks', [['Tequila', .5], ['Lime juice', .3]], ['Salt rim', 'Ice']], ['Espresso martini', 'coupe', [['Vodka', .35], ['Coffee liqueur', .2], ['Espresso', .3]], []], ['Aperol spritz', 'high', [['Prosecco', .4], ['Aperol', .3], ['Soda', .15]], ['Orange slice', 'Ice']], ['Gin and tonic', 'high', [['Gin', .25], ['Tonic', .55]], ['Lime', 'Ice']], ['Mango lassi', 'high', [['Mango', .5], ['Milk', .35]], []], ['Dirty Shirley', 'high', [['Vodka', .2], ['Rose syrup', .15], ['Soda', .5]], ['Cherry']], ['Old fashioned', 'rocks', [['Whisky', .55]], ['Orange slice', 'Cherry', 'Ice']], ['Mojito', 'high', [['Lime juice', .2], ['Soda', .6]], ['Mint', 'Ice']], ['Tequila sunrise', 'high', [['Tequila', .25], ['Orange juice', .45], ['Rose syrup', .12]], ['Orange slice']], ['Paloma', 'rocks', [['Tequila', .3], ['Lime juice', .15], ['Soda', .35]], ['Salt rim']], ['White Russian', 'rocks', [['Vodka', .3], ['Coffee liqueur', .25], ['Milk', .25]], ['Ice']], ['Cosmo', 'coupe', [['Vodka', .35], ['Cranberry', .3], ['Lime juice', .15]], ['Lime']]];
+const nth = ['first', 'second', 'third'], listOf = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' and ' + l.at(-1);
+function takeOrders(){ const l = [...MENU]; for (let i = l.length - 1; i > 0; i--) { const j = rand(i + 1); [l[i], l[j]] = [l[j], l[i]]; } mx = {g:'rocks', l:[], top:[], stir:false, wob:0, job:{list:l.slice(0, 5), i:0, sum:0}}; order(); }
+function order(){
+  const J = mx.job; J.d = J.list[J.i]; J.pts = 0; J.out = J.d[2].map(x => x[0]); while (J.out.length < 6) { const k = Object.keys(POUR)[rand(16)]; if (!J.out.includes(k)) J.out.push(k); } mx.l = []; mx.top = []; mx.pour = null; const who = J.i === 4 ? 'The goose' : J.i % 2 ? 'You' : words[them()], [n, gl, l, top] = J.d;
+  $('mx-ask').textContent = `${who} ${who === 'You' ? 'want' : 'wants'} ${/^[AEIOU]/.test(n) ? 'an' : 'a'} ${n}.`; $('mx-how').textContent = `${GLASS[gl]} glass. ${listOf(l.map(([k], i) => `${i ? k.toLowerCase() : k} to the ${l.length > 1 ? nth[i] + ' ' : ''}line`))}.${top.length ? ` Then ${listOf(top.map(t => t.toLowerCase()))}.` : ''}`;
+  $('mx-num').textContent = `Order ${J.i + 1} of 5`; $('mx-pts').textContent = J.sum ? `${J.sum} points` : ''; $('mx-serve').textContent = 'Serve it'; drawMix(); $('mix').scrollTop = 0;
+}
+function serve(){
+  const J = mx.job; if (J.over) return takeOrders(); if (J.pts) { if (J.i < 4) { J.i++; return order(); } return lastCall(); }
+  const [, gl, l, top] = J.d; let p = 0, worst = 0; l.forEach(([k, n]) => { const got = mx.l.filter(x => x.k === k).reduce((s, x) => s + x.n, 0), off = Math.abs(got - n); worst = Math.max(worst, off); p += Math.max(0, 1 - Math.max(0, off - .015) / .16) / l.length; }); const extra = mx.l.some(x => !l.some(([k]) => k === x.k)), flip = [...new Set(mx.l.map(x => x.k))].join() !== l.map(x => x[0]).join(), tops = top.every(t => mx.top.includes(t)) && mx.top.every(t => top.includes(t));
+  const s = Math.max(1, Math.round(p * 80 * (extra ? .5 : 1)) - (flip && !extra ? 5 : 0) + (mx.g === gl ? 10 : 0) + (tops ? 10 : 0)); J.pts = s; J.sum += s;
+  $('mx-ask').textContent = s >= 95 ? 'Perfect pour.' : s >= 80 ? 'So good.' : s >= 55 ? 'Drinkable.' : 'They drank it to be nice.'; $('mx-how').textContent = [`${s} out of 100.`, extra ? 'Something in there wasn\'t on the order.' : flip ? 'The pours were out of order.' : worst > .05 ? 'The pour was a little off the line.' : '', mx.g !== gl ? `It goes in a ${GLASS[gl].toLowerCase()} glass.` : '', tops ? '' : top.length ? `It's topped with ${listOf(top.map(t => t.toLowerCase()))}.` : 'Nothing goes on top of that one.'].filter(Boolean).join(' '); $('mx-pts').textContent = `${J.sum} points`; $('mx-serve').textContent = J.i < 4 ? 'Next order' : 'Last call'; if (s >= 80) nice(); else ding(260, 0, .3); drawMix(); $('mix').scrollTop = 0;
+}
+function lastCall(){
+  const J = mx.job, was = stat[me()].bar || 0, o = stat[them()].bar || 0; J.over = true; $('mx-num').textContent = "That's the night"; $('mx-pts').textContent = ''; $('mx-ask').textContent = `${J.sum} out of 500.`; $('mx-how').textContent = [J.sum > was ? 'Your best night yet.' : `Your best is still ${was}.`, o ? o > Math.max(was, J.sum) ? `${words[them()]} has ${o}.` : o === Math.max(was, J.sum) ? `Tied with ${words[them()]}.` : `You're ahead of ${words[them()]}, who has ${o}.` : `${words[them()]} hasn't played yet.`].join(' '); $('mx-serve').textContent = 'Another night'; if (J.sum > was) setStat({bar:J.sum}).then(() => tell({o:1}), () => {}); nice(); drawMix();
+}
+$('mx-serve').onclick = serve; $('mx-mode').onclick = () => { if (mx.job) { mx = null; mixer(); } else takeOrders(); $('mix').scrollTop = 0; };
 const drinkNow = () => ({n:$('mx-n').value.trim().slice(0, 40) || guess() || 'a house special', c:mixHex(mx.l), g:mx.g});
 $('mx-stir').onclick = () => { mx.stir = true; mx.wob = 6; [0, .12, .24, .36].forEach((t, i) => ding(1500 + i % 2 * 260, t, .1, .025)); drawMix(); }; $('mx-dump').onclick = () => { mx.l = []; mx.top = []; mx.stir = false; ding(200, 0, .2, .04); drawMix(); };
 $('mx-take').onclick = () => { const d = drinkNow(); house.drink(d); mx = null; go('home'); house.toast(`Cheers. You made ${d.n}.`); };

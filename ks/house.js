@@ -31,7 +31,7 @@ const things=[
  P('tree','Open the big present',617,326,617,282,()=>find('tree',T.tree)),
  P('mirror','Look in the mirror',668,484,692,424,()=>find('mirror',T.mirror))];
 things.push(
- P('games','Play something',464,468,464,402,()=>panel({h:'What are we playing?',p:[],b:[['Bingo for two',()=>api.go('bingo')],...(T.me=='p'?[]:[['The prize machine',()=>api.go('machine')]]),['Today’s Sudoku',()=>api.go('sudoku')],['Decide something',()=>api.go('decide')],['Not now',close]]},'list')),
+ P('games','Play something',464,468,464,402,()=>panel({h:'What are we playing?',p:[],b:[['Bingo for two',()=>api.go('bingo')],...(T.me=='p'||T.early?[]:[['The prize machine',()=>api.go('machine')]]),...(T.early?[]:[['Today’s Sudoku',()=>api.go('sudoku')]]),['Decide something',()=>api.go('decide')],['Not now',close]]},'list')),
  P('score','Look at the scoreboard',584,154,614,22,()=>api.go('rivalry')),
  P('hundred','100 things I love about you',196,156,194,60,()=>shelf(1)),
  P('lampP',T.p+'’s lamp',344,150,342,44,()=>api.go('status')),P('lampK',T.k+'’s lamp',430,150,432,44,()=>api.go('status')),
@@ -81,7 +81,7 @@ function go(x,y){if(sit)stand();path=route(me.x,me.y,x,y)}
 const stand=()=>{sit=0;me.y=sitQ?274+SY:156;$('quiet').className=''};
 function step(dt){t+=dt;let walk=0;if(mode!='play'&&mode!='menu'&&mode!='deco')return;let vx=0,vy=0;
  if(mode=='play'){vx=(keys.r?1:0)-(keys.l?1:0);vy=(keys.d?1:0)-(keys.u?1:0);
-  if(sit){if(vx||vy)stand();else{sit+=dt;const n=Math.floor((sit-T.wait)/5.2);if(sitQ&&T.me!='p'&&n>=0&&n<T.quiet.length&&$('quiet').dataset.n!=n){$('quiet').dataset.n=n;$('quiet').className='on';$('quiet').replaceChildren(el('p',T.quiet[n]));if(n==T.quiet.length-1&&!S.sat){S.sat=1;save()}}}}
+  if(sit){if(vx||vy)stand();else{sit+=dt;const n=Math.floor((sit-T.wait)/5.2);if(sitQ&&T.me!='p'&&!T.early&&n>=0&&n<T.quiet.length&&$('quiet').dataset.n!=n){$('quiet').dataset.n=n;$('quiet').className='on';$('quiet').replaceChildren(el('p',T.quiet[n]));if(n==T.quiet.length-1&&!S.sat){S.sat=1;save()}}}}
   if(path&&!sit){const p=path[0];if(!p){path=null;if(want){const w=want;want=null;if(Math.hypot(w.x-me.x,w.y-me.y)<26){me.d=w.ty<me.y-20?0:me.d;w.fn();return}}}else{const dx=p[0]-me.x,dy=p[1]-me.y,d=Math.hypot(dx,dy);if(d<=86*dt+.3){me.x=p[0];me.y=p[1];path.shift();me.f+=dt*9;const q=path[0];if(q)me.d=Math.abs(q[0]-me.x)>Math.abs(q[1]-me.y)?(q[0]<me.x?1:3):(q[1]<me.y?0:2);walk=1}else{vx=dx/d;vy=dy/d}}}}
  const m=Math.hypot(vx,vy);me.m=m>0&&!sit;if(me.m){vx/=m;vy/=m;const sp=86*dt,nx=me.x+vx*sp,ny=me.y+vy*sp;if(!hit(nx,me.y)||hit(me.x,me.y))me.x=nx;if(!hit(me.x,ny)||hit(me.x,me.y))me.y=ny;me.d=Math.abs(vx)>Math.abs(vy)?(vx<0?1:3):(vy<0?0:2);me.f+=dt*9}else if(walk)me.m=true;else me.f=0;
  gooseStep(dt);otStep(dt);near=null;if(mode=='play'&&!sit){let b=30;for(const o of things){const d=Math.hypot(o.x-me.x,o.y-me.y);if(d<b){b=d;near=o}}}}
@@ -150,6 +150,7 @@ $('in-b').onclick=()=>{$('menu').className='';mode='play';hud();cv.focus({preven
 size();Promise.all(Object.values(I).map(i=>i.decode().catch(()=>{}))).then(()=>requestAnimationFrame(frame));
 $('sw').onclick=api.out;$('cr').onclick=()=>{const m=$('menu');m.className='';panel({h:'Art credits',p:T.credits,b:[['Back',()=>{close();mode='menu';m.className='on'}]]},'paper')};
 $('hi').textContent=T.hi();$('sub').textContent=T.home;
+if(T.early)for(const o of things)if('fridge coffee tv sofa puzzle rug tree mirror shelf hundred lights news door'.split(' ').includes(o.id))o.fn=()=>panel(T.wait());
 build();
 const H={T,panel,say,toast,shelf,ot,decorate,at:i=>{const s=byId(i);return[(s.x+s.w/2-cx)*Z,(s.y+s.h*.6-cy)*Z]},get lay(){return lay},setLay(l){if(mode=='deco')return false;lay={pos:{},add:[],hide:[],...l};build();return true},put,blocked,build,moving:()=>me.m||!!path,where:()=>({x:Math.round(me.x),y:Math.round(me.y),sit:sit&&sitQ?1:0}),me,step,draw,things,S,go,get mode(){return mode},get near(){return near},get sit(){return sit},close,hit,get path(){return path},update(o){info=o;visit(o.other);who()},away(){if($('shelf').className)shelfOut();$('wrap').className='';after=null;mode='away';keys={};path=null;$('toast').className=''},back(){mode='play';bar();keys={};cv.focus({preventScroll:true})}};return H;
 }

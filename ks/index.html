@@ -535,7 +535,7 @@ body.busy #hs-who,#hs-shelf.on~#hs-who{visibility:hidden}
   <div class="slip" id="paper"><div class="num" id="num"></div><h2 id="t"></h2><p id="x"></p><div id="slot"></div><button class="solid" id="keep">Close</button> <button class="line" id="wait" hidden>Not yet</button></div>
 </dialog>
 
-<script src="house.js?v=e651f488"></script>
+<script src="house.js?v=9c2c096e"></script>
 <script>
 /* Notes and voice notes are encrypted before they reach GitHub. Opening them takes the
    long secret in the link (after #box=) plus the name on the tag. Never commit the secret.
@@ -588,7 +588,6 @@ $('login').onsubmit = async e => {
   role = as || hash.get('me') === 'p' && hash.get('see') !== 'her' ? 'p' : 'k'; if (role === 'p') try { localStorage.setItem('ks-me', 'p'); } catch {} looking = !editing && role === 'k' && owner;
   if (looking) pretend(); else if (!editing) keepAt('ks-word', typed);
   if (editing) { try { await loadWords(); } catch { $('nope').textContent = "It didn't load. Try again."; return; } $('gate').hidden = true; return edit(); }
-  if (role === 'k' && !looking && Date.now() < OPENS) { $('login').querySelector('.go').hidden = true; $('login').querySelector('label').textContent = "That's the one."; $('nope').textContent = 'The door opens on December 25. Come back with the same code.'; return; }
   await begin();
 };
 
@@ -614,8 +613,13 @@ const whenIs = v => v.when || ((v.from && clean(v.from) !== clean(words.p)) || /
 const notes = w => [...(data.voices || []), ...(data.letters || []), ...bits.n.map(n => ({...n, id:n.k, when:'bday'}))].filter(v => whenIs(v) === w).sort((a, b) => a.at - b.at);
 const VIEWS = {chat:'ch-head', hundred:'hu-head', mail:'ml-head', voice:'vo-head', lights:'lt-head', today:'t-head', sudoku:'su-head', rivalry:'v-head', machine:'hello', bingo:'b-head', bday:'b-title', decide:'dc-head', lists:'li-head', dates:'da-head', write:'wr-head', status:'st-head', friends:'fr-head', auto:'au-head'};
 const LIVE = ['voice', 'write', 'hundred', 'chat', 'mail', 'lights', 'today', 'sudoku', 'rivalry', 'decide', 'lists', 'dates'], PARENT = {today:'mail', friends:'mail', auto:'status'};
+// before Christmas she can be in the house, but everything written for her waits until midnight
+const early = () => role === 'k' && !looking && Date.now() < OPENS;
+const untilOpen = () => { const m = Math.max(1, Math.ceil((OPENS - Date.now()) / 6e4)), h = Math.floor(m / 60), n = (x, w) => `${x} ${w}${x === 1 ? '' : 's'}`; return [h && n(h, 'hour'), m % 60 && n(m % 60, 'minute')].filter(Boolean).join(' and '); };
+setInterval(() => { if (house?.T.early && Date.now() >= OPENS && now === 'home' && ['play', 'menu', 'panel'].includes(house.mode)) location.reload(); }, 1000);
 let now = 'home', from = 'home';
 function go(id, kind){
+  if (early() && ['mail', 'today', 'lights', 'sudoku', 'machine', 'hundred', 'write'].includes(id)) { if (now !== 'home') go('home'); house.panel(house.T.wait()); return; }
   if (id !== 'home' && now !== 'home' && id !== now) from = now; if (id === 'home') from = 'home';
   now = id; for (const k in VIEWS) $(k).hidden = k !== id; document.body.classList.toggle('busy', id !== 'home'); player.pause();
   if (id === 'home') { house.back(); drawHome(); return; }
@@ -643,7 +647,7 @@ let wordTag = '';
 async function begin(){
   busy = true; try { await loadWords(); } catch { $('nope').textContent = "The house didn't load. Check your connection and try again."; busy = false; return; } busy = false;
   start(); $('gate').hidden = true; $('house').hidden = false; document.body.classList.add('in'); const T = words.house, d = Date.now();
-  T.p = words.p; T.k = words.k; T.me = me(); const o = words[them()]; T.leaveV = `Leave ${o} a message`; T.writeL = `Write for ${o}`; T.addL = `Add one about ${o}`; if (T.me === 'p') { T.xmas = T.bday = T.back = `Welcome home, ${T.p}.`; T.mine = `You left something in here for ${o}.`; T.minePz = `This one's for ${o}. She has to find the pieces.`; T.laptop = {h:`${o}'s laptop.`, p:T.laptop.p}; T.until = 'until she’s 22.'; } T.textL = `Text ${words[them()]}`; T.baitL = 'Rage bait her'; T.callL = 'Ask her to call you'; T.called = `${words[them()]} will see it next time she's here.`; T.poked = `${words[them()]} poked you back.`; if (d >= BIRTHDAY - 864e5 || T.me === 'p') T.home = ''; if (looking) T.home = `This is how ${T.k} sees it. Nothing you do here is saved.`; T.hi = () => d < BIRTHDAY - 864e5 ? T.xmas : d < BIRTHDAY ? T.back : d < BIRTHDAY + 864e5 ? T.bday : T.back;
+  T.p = words.p; T.k = words.k; T.me = me(); const o = words[them()]; T.leaveV = `Leave ${o} a message`; T.writeL = `Write for ${o}`; T.addL = `Add one about ${o}`; if (T.me === 'p') { T.xmas = T.bday = T.back = `Welcome home, ${T.p}.`; T.mine = `You left something in here for ${o}.`; T.minePz = `This one's for ${o}. She has to find the pieces.`; T.laptop = {h:`${o}'s laptop.`, p:T.laptop.p}; T.until = 'until she’s 22.'; } T.textL = `Text ${words[them()]}`; T.baitL = 'Rage bait her'; T.callL = 'Ask her to call you'; T.called = `${words[them()]} will see it next time she's here.`; T.poked = `${words[them()]} poked you back.`; if (d >= BIRTHDAY - 864e5 || T.me === 'p') T.home = ''; T.early = early(); if (T.early) { T.xmas = T.back; T.home = `Look around. The rest is wrapped until midnight.`; T.wait = () => ({h:'Not until midnight.', p:[`${untilOpen()} to go.`]}); } if (looking) T.home = `This is how ${T.k} sees it. Nothing you do here is saved.`; T.hi = () => d < BIRTHDAY - 864e5 ? T.xmas : d < BIRTHDAY ? T.back : d < BIRTHDAY + 864e5 ? T.bday : T.back;
   house = House(T, {go, poke, text, layout, letters:books, things:() => things(them()).map(x => x.text), isNew:t => !getAt('ks-drawers', []).includes(t), saw:t => { const s = getAt('ks-drawers', []); if (!s.includes(t)) keepAt('ks-drawers', [...s, t]); }, seen:id => { if (id && !heard.includes(id)) { heard.push(id); keepAt('ks-heard', heard); drawHome(); } }, out:() => { try { localStorage.removeItem('ks-word'); } catch {} location.reload(); },
     voices:() => { const v = said(them()); return {all:v.length, fresh:v.filter(v => !heard.includes(v.id)).length}; }});
   drawHome(); sync().then(() => beat(true)); if (me() === 'p' && hash.get('see') === 'birthday') { $('hs-menu').className = ''; go('bday'); }
@@ -664,7 +668,7 @@ document.addEventListener('visibilitychange', () => { if (!house) return; if (do
 setInterval(() => { if (house && !document.hidden && Date.now() - freshAt > 120000) freshen(); }, 10000);
 function drawHome(){
   if (!house) return; const w = k => bits.g.filter(x => x.who === k).length;
-  const o = stat[them()]; house.update({who:['p', 'k'].map(w => ({name:words[w], on:w === me() ? !looking : isOn(w), text:doing(w)})), other:{on:isOn(them()), x:o.x, y:o.y, sit:o.sit}, score:[w('p'), w('k')], lights:lamps.map(l => l.by), mail:unread().length || waiting || !!names && !q0.a, chat:texts.some(m => m.by === them() && !m.poke && !m.call && m.at > getAt('ks-chat', 0)), phone:said(them()).some(x => !heard.includes(x.id)), shelf:bits.b.some(b => b.by === them() && !heard.includes(b.k))});
+  const o = stat[them()]; house.update({who:['p', 'k'].map(w => ({name:words[w], on:w === me() ? !looking : isOn(w), text:doing(w)})), other:{on:isOn(them()), x:o.x, y:o.y, sit:o.sit}, score:[w('p'), w('k')], lights:lamps.map(l => l.by), mail:!early() && (unread().length || waiting || !!names && !q0.a), chat:texts.some(m => m.by === them() && !m.poke && !m.call && m.at > getAt('ks-chat', 0)), phone:said(them()).some(x => !heard.includes(x.id)), shelf:!early() && bits.b.some(b => b.by === them() && !heard.includes(b.k))});
 }
 function showNote(v){
   player.pause(); plain(true); $('t').textContent = v.title; $('x').hidden = !v.text; $('x').textContent = signed(v);

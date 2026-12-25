@@ -231,6 +231,7 @@ body.busy #hs-who,#hs-shelf.on~#hs-who{visibility:hidden}
 
 #mx-game h2{margin:.2rem 0}#mx-game p{margin:.2rem 0 .8rem}#mix.done :is(#mx-p,#mx-t,#mx-g,#mx-dump){display:none}#mx-free:not([hidden]){display:block}#mix:has(#mx-game[hidden]) #mx-serve{display:none}
 #mx-p button[hidden]{display:none}#mix .back{z-index:3}#mx-top{position:sticky;top:1.4rem;z-index:2;background:#efcf97;padding:.3rem 0}
+#hs-look{position:fixed;z-index:9;left:0;right:0;bottom:0;margin:0;padding:.5rem 1rem max(.5rem,env(safe-area-inset-bottom));background:#8a452c;color:#ffe9c4;text-align:center;font-size:1rem}#hs-look[hidden]{display:none}#hs-look button{border:0;background:none;color:inherit;text-decoration:underline;padding:.3rem;min-height:36px}
 </style>
 </head>
 <body>
@@ -250,7 +251,7 @@ body.busy #hs-who,#hs-shelf.on~#hs-who{visibility:hidden}
 <div id="hs-shelf"><h2 id="hs-sh-h"></h2><div id="hs-rows"></div><div id="hs-sh-f"><button id="hs-sh-b">Step back</button><button id="hs-sh-a" hidden></button></div></div><div id="hs-who"></div>
 <div id="hs-deco"><button id="hs-dk-add">Add something</button><button id="hs-dk-away">Put away</button><button id="hs-dk-done">Done</button></div>
 <div id="hs-wrap"><section id="hs-box" role="dialog" aria-modal="true"><div id="hs-in"></div><div id="hs-bt"></div></section></div>
-<div id="hs-menu" class="on"><h1 id="hs-hi"></h1><p id="hs-sub"></p><button id="hs-in-b">Come in</button><div id="hs-low"><button id="hs-sw">Use a different code</button><button id="hs-cr">Art credits</button></div></div></section>
+<p id="hs-look" hidden><span></span> <button>Go to your side</button></p><div id="hs-menu" class="on"><h1 id="hs-hi"></h1><p id="hs-sub"></p><button id="hs-in-b">Come in</button><div id="hs-low"><button id="hs-sw">Use a different code</button><button id="hs-cr">Art credits</button></div></div></section>
 
 <main class="view" id="chat" hidden>
   <button class="back">Back</button>
@@ -689,6 +690,7 @@ async function begin(){
   T.p = words.p; T.k = words.k; T.me = me(); const o = words[them()]; T.leaveV = `Leave ${o} a message`; T.writeL = `Write for ${o}`; T.addL = `Add one about ${o}`; if (T.me === 'p') { T.xmas = T.bday = T.back = `Welcome home, ${T.p}.`; T.mine = `You left something in here for ${o}.`; T.minePz = `This one's for ${o}. She has to find the pieces.`; T.pzSome = (n, of) => `${o} has found ${n} of ${of} pieces.`; T.pzAll = `${o} finished it.`; T.laptop = {h:`${o}'s laptop.`, p:T.laptop.p}; T.until = 'until she’s 22.'; } T.textL = `Text ${words[them()]}`; T.baitL = 'Rage bait her'; T.callL = 'Ask her to call you'; T.called = `${words[them()]} will see it next time she's here.`; T.poked = `${words[them()]} poked you back.`; if (d >= BIRTHDAY - 864e5 || T.me === 'p') T.home = ''; T.early = early(); if (T.early) { T.xmas = T.back; T.home = `Look around. The rest is wrapped until midnight.`; T.wait = () => ({h:'Not until midnight.', p:[`${untilOpen()} to go.`]}); } if (looking) T.home = `This is how ${T.k} sees it. Nothing you do here is saved.`; T.hi = () => d < BIRTHDAY - 864e5 ? T.xmas : d < BIRTHDAY ? T.back : d < BIRTHDAY + 864e5 ? T.bday : T.back;
   try { house = House(T, {go, poke, text, layout, found:l => { if (early()) return; setStat({found:[...l]}).then(() => tell({o:1}), () => {}); }, letters:books, things:() => things(them()).map(x => x.text), isNew:t => !getAt('ks-drawers', []).includes(t), saw:t => { const s = getAt('ks-drawers', []); if (!s.includes(t)) keepAt('ks-drawers', [...s, t]); }, seen:id => { if (id && !heard.includes(id)) { heard.push(id); keepAt('ks-heard', heard); drawHome(); } }, out:() => { try { localStorage.removeItem('ks-word'); } catch {} location.reload(); },
     voices:() => { const v = said(them()); return {all:v.length, fresh:v.filter(v => !heard.includes(v.id)).length}; }}); } catch (e) { console.error(e); anew('house'); $('gate').hidden = false; $('house').hidden = true; $('nope').textContent = "The house didn't open. Close this and open it again."; return; }
+  if (looking) { const b = $('hs-look'); b.hidden = false; b.firstChild.textContent = `You're looking around as ${words.k}. Nothing you do here is saved.`; b.querySelector('button').onclick = () => { try { delete Storage.prototype.x; } catch {} location.hash = new URLSearchParams({box:secret}); location.reload(); }; }
   drawHome(); sync().then(async () => { recN = await recName(me()); beat(true); keepRec(true); }, () => {}); if (me() === 'p' && hash.get('see') === 'birthday') { $('hs-menu').className = ''; go('bday'); }
 }
 // a light look for anything new: quick while texting, slower while walking around
@@ -697,7 +699,7 @@ async function peek(){
   if (peeking || !names) return; peeking = true; peekAt = Date.now();
   try {
     const r = await fetch('https://api.github.com/repos/PrachixShah/ks-inbox/git/trees/HEAD:sky', {cache:'no-store', headers:{Authorization:'Bearer ' + await ours(), Accept:'application/vnd.github+json', ...(peekTag && {'If-None-Match':peekTag})}});
-    if (r.ok) { const tree = (await r.json()).tree, l = tree.map(f => f.path); let moved = false; for (const f of tree) if ('uor'.includes(f.path[0]) && names.get(f.path) !== f.sha) { names.set(f.path, f.sha); moved = true; } if (moved) await loadStat(); peekTag = r.headers.get('etag') || ''; const fresh = l.filter(n => !names.has(n) && !bad.has(n)), gone = [...names.keys()].some(n => !l.includes(n) && !'tzj'.includes(n[0]));
+    if (r.ok) { const tree = (await r.json()).tree, l = tree.map(f => f.path); let moved = false; for (const f of tree) if ('uor'.includes(f.path[0]) && names.get(f.path) !== f.sha) { names.set(f.path, f.sha); moved = true; } if (moved) await loadStat(); peekTag = r.headers.get('etag') || ''; const fresh = l.filter(n => !names.has(n) && !bad.has(n) && !hidden_(n)), gone = [...names.keys()].some(n => !l.includes(n) && !'tzj'.includes(n[0]) && !pend()[n]);
       const zs = fresh.filter(n => n[0] === 'z'); for (const n of zs) names.set(n, ''); if (zs.length) { drawHome(); if (now === 'status') drawStatus(); }
       const js = fresh.filter(n => n[0] === 'j'); for (const n of js) names.set(n, ''); if (js.length) signal();
       if (fresh.some(n => !'tzuojr'.includes(n[0])) || gone) await sync(); else if (fresh.some(n => n[0] === 't')) { for (const n of fresh) names.set(n, ''); await sift(fresh.filter(n => n[0] === 't')); await loadTexts(); } }
@@ -1150,15 +1152,27 @@ async function ours(){
   const j = await (await fetch('friends.json', {cache:'no-store'})).json(), k = un64(data.friendKey.replace(/-/g, '+').replace(/_/g, '/'));
   return tok = new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:un64(j.iv)}, await crypto.subtle.importKey('raw', k, 'AES-GCM', false, ['decrypt']), un64(j.box)));
 }
+/* GitHub's list can run a little behind a save, and a phone can close in the middle of one. What was saved here is kept until the list has it, and sent again if it never went. */
+const pend = () => getAt('ks-pend', {}), pendSet = (n, v) => { const p = pend(); if (v) p[n] = v; else delete p[n]; keepAt('ks-pend', p); }, taken = new Map();
+const hidden_ = n => taken.has(n) && Date.now() - taken.get(n) < 9e5;
+async function catchUp(){
+  const p = pend(); for (const [n, [box, at, sent]] of Object.entries(p)) { if (sent && (names.has(n) && names.get(n) || Date.now() - at > 9e5)) { pendSet(n); continue; } if (names.has(n) && !sent) { pendSet(n); continue; } if (box && !have[n]) try { have[n] = await unseal(un64(box)); } catch { pendSet(n); continue; } names.set(n, ''); }
+}
+let resending = false;
+async function resend(){
+  if (resending || looking || !data) return; const l = Object.entries(pend()).filter(([, v]) => !v[2] && v[0] && Date.now() - v[1] > 8000); if (!l.length) return; resending = true;
+  try { const t = await ours(); for (const [n, [box, at]] of l) { try { await gh(US + '/' + n, 'PUT', {message:'Add', content:box}, false, t); } catch (e) { if (e.status !== 422) throw e; } pendSet(n, [box, Date.now(), 1]); } tell({o:1}); } catch {} resending = false;
+}
+setInterval(() => { if (!document.hidden) resend(); }, 10000);
 async function put(name, obj){
   if (looking) throw Error(`You're only looking around as ${words.k}, so that wasn't saved.`);
   const iv = crypto.getRandomValues(new Uint8Array(12)), box = new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM', iv}, await audioKey(), new TextEncoder().encode(JSON.stringify(obj))));
-  const all = new Uint8Array(12 + box.length); all.set(iv); all.set(box, 12); const body = {message:'Add', content:b64(all)}, t = await ours();
+  const all = new Uint8Array(12 + box.length); all.set(iv); all.set(box, 12); const body = {message:'Add', content:b64(all)}, small = all.length < 20000 ? body.content : null; if (small) pendSet(name, [small, Date.now(), 0]); taken.delete(name); let t; try { t = await ours(); } catch (e) { pendSet(name); throw e; }
   for (let i = 0; ; i++) {
     try { await gh(US + '/' + name, 'PUT', body, false, t); break; }
-    catch (e) { if (e.status === 409 && i < 3) { await new Promise(r => setTimeout(r, 400 + 500 * i)); continue; } if (e.status === 422) throw Error('There is already an answer saved for this one.'); throw e; }
+    catch (e) { if (e instanceof TypeError && small) { house?.toast("No connection right now. It'll save by itself when you're back."); have[name] = obj; if (names) names.set(name, ''); return; } if (!(e.status === 409 && i < 5)) pendSet(name); if (e.status === 409 && i < 5) { await new Promise(r => setTimeout(r, 400 + 500 * i)); continue; } if (e.status === 422) throw Error('There is already an answer saved for this one.'); throw e; }
   }
-  have[name] = obj; if (names) names.set(name, ''); if (!'tujo'.includes(name[0])) tell({o:1});
+  pendSet(name, [small, Date.now(), 1]); have[name] = obj; if (names) names.set(name, ''); if (!'tujo'.includes(name[0])) tell({o:1});
 }
 const bad = new Set();
 const unseal = async u => JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:u.slice(0, 12)}, await audioKey(), u.slice(12))));
@@ -1184,7 +1198,7 @@ function sync(){
     if (!names) $('a-say').textContent = 'Loading…';
     let list; try { list = await gh(US, 'GET', null, false, await ours()); } catch (e) { if (e.status !== 404) throw e; list = []; }
     if (list.length >= 1000) list = (await gh('https://api.github.com/repos/PrachixShah/ks-inbox/git/trees/HEAD:sky', 'GET', null, false, await ours())).tree.map(f => ({name:f.path, sha:f.sha}));
-    names = new Map(list.filter(f => !bad.has(f.name)).map(f => [f.name, f.sha])); { const texts = [...names.keys()].filter(n => n[0] === 't').sort().slice(-120); await sift([...[...names.keys()].filter(n => n[0] !== 't'), ...texts]); }
+    names = new Map(list.filter(f => !bad.has(f.name) && !hidden_(f.name)).map(f => [f.name, f.sha])); await catchUp(); { const texts = [...names.keys()].filter(n => n[0] === 't').sort().slice(-120); await sift([...[...names.keys()].filter(n => n[0] !== 't'), ...texts]); }
     await question(); await board(); await together(); await loadLights(); await loadTexts(); await loadStat(); countFriends(); tidy(); for (const k of SAY) if ($(k).dataset.bad) { $(k).textContent = ''; delete $(k).dataset.bad; } $('a-say').textContent = ''; if (now === 'mail') drawMail(); if (now === 'sudoku') suEnd();
   })().catch(e => { for (const k of SAY) { $(k).textContent = oops(e); $(k).dataset.bad = 1; } $('lt-top').textContent = ''; }).finally(() => { syncing = null; });
 }
@@ -1579,6 +1593,7 @@ const INBOX = 'https://api.github.com/repos/PrachixShah/ks-inbox/contents/inbox'
 async function gh(path, method = 'GET', body, raw, tk = token){
   const r = await fetch((path.startsWith('https:') ? path : API + path) + (method === 'GET' ? '?t=' + Date.now() : ''), {method, cache:'no-store',
     headers:{Authorization:'Bearer ' + tk, Accept:raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json'}, body:body && JSON.stringify(body)});
+  if (r.ok && method === 'DELETE') { const n = path.split('/').pop(); taken.set(n, Date.now()); pendSet(n); }
   if (r.ok) return raw ? new Uint8Array(await r.arrayBuffer()) : r.json();
   throw Object.assign(Error(r.status === 401 ? "GitHub didn't accept that token. Make a new one and connect again."
     : r.status === 403 || r.status === 404 ? 'That token can\'t save to this repository. Check the repository and the Contents permission.'

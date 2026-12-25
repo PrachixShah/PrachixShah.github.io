@@ -5,64 +5,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#0e172b">
-<title>Night sky</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#18111b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Our house">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<title>Our house</title>
 <style>
-:root{--bg:#141d33;--ink:#FBF3E2;--soft:#C6CFDE;--line:#fbf3e22e;--warm:#FFC46B;--on:#1b2438;--field:#0c132480;--land:19svh;--f:"Instrument Sans",system-ui,sans-serif}
+:root{--land:0px}
 *{box-sizing:border-box;border-radius:0}
 [hidden]{display:none!important}
-html{background:#0e172b;color-scheme:dark}
-body{margin:0;min-height:100svh;color:var(--ink);font:400 1.09rem/1.45 var(--f);overflow-x:hidden;-webkit-text-size-adjust:100%}
-#scene{position:fixed;inset:0;z-index:-1;overflow:hidden;--p:0;background:#0e172b}
-#scene i{position:absolute;inset:0;background:37% 100%/cover no-repeat}
-#scene .a{background-image:url(../assets/sky-night.jpg)}#scene .b{background-image:url(../assets/sky-dawn.jpg);opacity:var(--p)}
-#scene .sun{inset:auto;left:62%;bottom:calc(var(--foot) + (var(--p) - .3)*17svh);width:46px;height:46px;margin:0 0 -23px -23px;border-radius:50%;background:#fff3cf;box-shadow:0 0 24px 10px #ffe3a0,0 0 120px 60px #ffc46b99;opacity:clamp(0,calc(var(--p)*4),1)}
-#scene .l{background-image:url(../assets/land.webp)}
-#scene .t{transform-origin:50% calc(100% - var(--foot));will-change:transform}
-:root{--foot:calc(.063*max(100svh,62.5vw))}
-#birds{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
-#horizon{position:fixed;inset:auto 0 0;height:var(--land);z-index:2;touch-action:none;cursor:ns-resize;border:0;background:none;width:100%}
-#home{transition:opacity .4s;touch-action:pan-y}#home.away{opacity:0;pointer-events:none}
-.fall{position:fixed;z-index:3;width:96px;height:96px;margin:-48px;border:0;background:none;cursor:pointer;touch-action:none}
-.fall::before{content:"";position:absolute;right:50%;top:50%;width:120px;height:2px;margin-top:-1px;background:linear-gradient(90deg,#fff0,#fff)}
-.fall::after{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#fff;box-shadow:0 0 10px 4px #ffe3b0}
-.fall.still::before{display:none}
-.light{position:absolute;width:44px;height:44px;margin:-22px;border:0;background:none;padding:0}
-.light::before{content:"";position:absolute;inset:18px;border-radius:50%;background:#ffd58f;box-shadow:0 0 9px 4px #ff9f4588,0 0 26px 8px #ff9f4533}
-.light.p::before{background:#d6e6ff;box-shadow:0 0 9px 4px #8fb7ff88,0 0 26px 8px #8fb7ff33}
-.light.now::before{inset:14px;animation:tw 2.6s ease-in-out infinite}
-#leave{position:fixed;z-index:3;top:calc(max(1.1rem,env(safe-area-inset-top)) + 3.2rem);left:max(1.5rem,calc(50vw - 15rem));right:max(1.5rem,calc(50vw - 15rem))}
-#leave input{background:#0c1324c0}#leave .solid{margin-top:.7rem}#leave .line{margin-left:1.2rem}
-#read{position:fixed;z-index:3;left:max(1.5rem,calc(50vw - 15rem));right:max(1.5rem,calc(50vw - 15rem));top:calc(max(1.1rem,env(safe-area-inset-top)) + 3.2rem);pointer-events:none;font-size:1.35rem;line-height:1.3;font-weight:500;text-wrap:balance;text-shadow:0 0 14px #0e172b,0 0 5px #0e172b}
-#read small{display:block;font-size:.95rem;font-weight:400;color:var(--soft);margin-top:.2rem}
-body.dawn .view{--ink:#14213a;--soft:#2c3d5c;--line:#14213a3b;--warm:#7a2c12;--field:#ffffff59;color:var(--ink)}
-button,input,textarea,select{font:inherit;color:inherit}
-button{cursor:pointer}
-:focus-visible{outline:2px solid var(--warm);outline-offset:3px}
-h1,h2,h3{font:500 1.35rem/1.2 var(--f);letter-spacing:-.015em;margin:0;text-wrap:balance}
-h1{font-size:1.95rem;line-height:1.14;letter-spacing:-.025em}
-h1:focus{outline:0}
-p{margin:0}
-.quiet{color:var(--soft)}
-.solid{border:0;background:var(--warm);color:var(--on);font-weight:500;padding:.75rem 1.3rem;min-height:48px}
-body.dawn .view .solid{color:#fff6e6}
-.solid:hover{filter:brightness(1.08)}.solid:disabled{opacity:.5;cursor:default}
-.line,.back{border:0;background:none;padding:.4rem 0;min-height:44px;color:var(--soft);text-align:left}
-.line{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
-.line:hover,.back:hover{color:var(--ink)}
-textarea,input,select{width:100%;border:0;border-bottom:1px solid var(--soft);background:var(--field);padding:.7rem .8rem;min-height:48px}
-textarea{resize:vertical;line-height:1.5;display:block}
-textarea::placeholder,input::placeholder{color:var(--soft);opacity:1}
-label{display:block}
+body{margin:0;min-height:100svh;overflow-x:hidden;-webkit-text-size-adjust:100%}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid #b2342c;outline-offset:2px}
+h1,h2,h3{font:500 1.35rem/1.2 var(--f);margin:0;text-wrap:balance}h1:focus{outline:0}p{margin:0}.quiet{color:var(--soft)}
+.solid{border:0;font-weight:500;padding:.6rem 1.2rem;min-height:48px}.solid:disabled{opacity:.5;cursor:default}
+.line,.back{border:0;background:none;padding:.4rem 0;min-height:44px;color:var(--soft);text-align:left}.line{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}.line:hover,.back:hover{color:var(--ink)}
+textarea,input,select{width:100%;padding:.6rem .8rem;min-height:48px}textarea{resize:vertical;line-height:1.4;display:block}textarea::placeholder,input::placeholder{color:var(--soft);opacity:1}label{display:block}
 
 /* every page sits in the sky and stops above the trees */
-.view{position:fixed;inset:0 0 var(--land);overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) #0000;padding:max(1.1rem,env(safe-area-inset-top)) max(1.5rem,calc(50vw - 15rem)) 4.5rem;-webkit-mask:linear-gradient(#000 calc(100% - 3.6rem),#0000);mask:linear-gradient(#000 calc(100% - 3.6rem),#0000)}
+.view{position:fixed;inset:0 0 var(--land);overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) #0000;padding:max(1.1rem,calc(env(safe-area-inset-top) + .3rem)) max(1.5rem,calc(50vw - 15rem)) 4.5rem;-webkit-mask:linear-gradient(#000 calc(100% - 3.6rem),#0000);mask:linear-gradient(#000 calc(100% - 3.6rem),#0000)}
 .view>h1{margin:.7rem 0 1.1rem}
 .view>.quiet{margin:-.5rem 0 1.2rem}
-#home{padding-top:max(2.7rem,env(safe-area-inset-top))}#home>h1{margin:0 0 1.3rem}
+#home{padding-top:max(2.7rem,calc(env(safe-area-inset-top) + 1.2rem))}#home>h1{margin:0 0 1.3rem}
 .row{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;width:100%;border:0;border-top:1px solid var(--line);background:none;padding:.72rem 0;text-align:left;font-weight:500;font-size:1.16rem;min-height:46px}
 .row span{font-weight:400;font-size:.95rem;color:var(--soft);text-align:right;flex:none;max-width:52%}.row .hot{color:var(--warm)}
 button.row:hover{color:var(--warm)}
@@ -71,45 +37,18 @@ button.row:hover{color:var(--warm)}
 #gate{position:fixed;inset:0 0 var(--land);display:grid;place-content:center;padding:1.5rem}
 #gate label{font:500 1.95rem/1.14 var(--f);letter-spacing:-.025em;margin-bottom:1.2rem}
 #gate .go{display:flex;width:min(19rem,84vw)}#gate input{flex:1;min-width:0}
+#find label{margin-bottom:1.2rem}#find p{margin-top:1rem}
 #nope{min-height:4.4em;max-width:19rem;margin-top:1rem;color:var(--soft)}
-#intro{position:fixed;inset:0;z-index:6;display:grid;place-content:center;justify-items:start;gap:1.6rem;padding:0 max(1.5rem,calc(50vw - 15rem)) 24svh;justify-content:start;transition:opacity 1.6s}
-#intro p{font:500 2.7rem/1.08 var(--f);letter-spacing:-.03em;max-width:7.5em}
-#intro.gone{opacity:0;pointer-events:none}
-
-/* notes: the same sky, wider than the screen */
-#sky{position:fixed;inset:0;overflow:auto hidden;scrollbar-width:none;overscroll-behavior:none;cursor:grab;background:#0e172b}
-#sky::-webkit-scrollbar{display:none}
-#sky.drag{cursor:grabbing}#sky.drag button{pointer-events:none}
-#world{position:relative;height:100%;background:url(../assets/night.jpg) 0 0/100% 100%}
-#marks{position:absolute;inset:0}
-#s-back{position:fixed;z-index:2;left:max(1.5rem,calc(50vw - 15rem));top:max(1.1rem,env(safe-area-inset-top))}
-.star{position:absolute;width:9rem;margin:-22px 0 0 -4.5rem;border:0;background:none;padding:34px 0 0;text-align:center;font-size:.95rem;line-height:1.25;color:var(--soft);text-wrap:balance}
-.star::before{content:"";position:absolute;left:50%;top:18px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:#fff3dc;box-shadow:0 0 7px 2px #ffe3b0aa}
-.star.new{color:var(--ink)}.star.new::before{width:10px;height:10px;margin-left:-5px;top:17px;background:#fff;box-shadow:0 0 10px 4px #ffd796,0 0 34px 11px #ffc46b66;animation:tw 3.4s ease-in-out infinite}
-.star:hover{color:var(--warm)}
-@keyframes tw{50%{box-shadow:0 0 14px 6px #ffd796,0 0 50px 18px #ffc46b80}}
-#lock{position:absolute;width:44px;height:44px;margin:-22px;border:0;background:none;display:grid;place-items:center;opacity:.4}
-#lock svg{width:9px;fill:#fff}
-#lock.lit{opacity:1}#lock.lit svg{width:13px;fill:var(--warm)}
-#prints{position:absolute;left:0;bottom:.6%;width:100%;height:5%;pointer-events:none}
-#prints g{opacity:0;animation:walk 46s linear infinite}
-@keyframes walk{0%{opacity:0}1%,22%{opacity:.6}34%,100%{opacity:0}}
-#hint,#toast{position:fixed;left:0;right:0;z-index:4;padding:0 max(1.5rem,calc(50vw - 15rem));pointer-events:none;color:var(--ink)}
-#hint{bottom:max(.8rem,env(safe-area-inset-bottom));color:var(--soft)}
-#toast{bottom:max(.8rem,env(safe-area-inset-bottom));opacity:0;transition:opacity .6s}
-#toast.up{opacity:1}
-
 /* anything opened fills the screen with the same sky */
 dialog{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;color:var(--ink);background:url(../assets/night.jpg) 58% 100%/cover;overflow:hidden}
 dialog::backdrop{background:#0e172b}
 dialog[open]{animation:in .35s ease-out}@keyframes in{from{opacity:0}}
-body.dawn #slip{background-image:url(../assets/dawn.jpg);--ink:#14213a;--soft:#2c3d5c;--line:#14213a3b;--warm:#7a2c12}
-body.dawn #slip .solid{color:#fff6e6}
-.slip{position:absolute;inset:0 0 var(--land);overflow:hidden auto;padding:max(3.4rem,env(safe-area-inset-top)) max(1.5rem,calc(50vw - 15rem)) 4rem;-webkit-mask:linear-gradient(#000 calc(100% - 3rem),#0000);mask:linear-gradient(#000 calc(100% - 3rem),#0000)}
+.slip{position:absolute;inset:0 0 var(--land);overflow:hidden auto;padding:max(3.4rem,calc(env(safe-area-inset-top) + 1.6rem)) max(1.5rem,calc(50vw - 15rem)) 4rem;-webkit-mask:linear-gradient(#000 calc(100% - 3rem),#0000);mask:linear-gradient(#000 calc(100% - 3rem),#0000)}
 .slip .num{display:none}
 .slip h2{font-size:1.95rem;line-height:1.14;letter-spacing:-.025em}
 .slip p{margin:1.1rem 0 1.7rem;font-size:1.2rem;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere}
 #wait{margin-left:1.3rem}
+a.solid{display:inline-block;text-decoration:none}.follow{margin-bottom:.9rem}
 .voice{display:grid;grid-template-columns:auto 1fr;gap:1rem;align-items:center;width:100%;text-align:left;border:0;border-block:1px solid var(--line);background:none;padding:1rem 0;margin:1.4rem 0;position:relative}
 .voice i{width:48px;height:48px;background:var(--warm);display:grid;place-items:center}
 .voice i::before{content:"";border-left:15px solid var(--on);border-top:9px solid #0000;border-bottom:9px solid #0000;margin-left:3px}
@@ -196,13 +135,66 @@ input[type=checkbox]:checked{background:var(--warm);border-color:var(--warm)}inp
 #edit audio{width:100%;margin:.6rem 0}#edit ol{padding-left:1.2rem}#edit li{margin:.35rem 0}#edit a{color:var(--warm)}
 .in{border-top:1px solid var(--line);padding:.9rem 0}.in p{white-space:pre-line;overflow-wrap:anywhere}.in .line{margin-left:1.2rem}
 .mine{border-top:1px solid var(--line);padding:.6rem 0;display:grid;grid-template-columns:1fr auto auto;gap:.8rem;align-items:center}#edit .mine select{width:auto}.ltr{border-top:1px solid var(--line);padding:.6rem 0}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important}#prints g:nth-child(-n+5){opacity:.6}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important}}
+/* the house */
+@font-face{font-family:"Pixelify Sans";font-weight:400 500;src:url(pixel.woff2) format("woff2");font-display:block;unicode-range:U+0-2F,U+3A-24FF}
+@font-face{font-family:"Pixelify Sans";font-weight:400 500;src:url(digits.woff2) format("woff2");font-display:block;unicode-range:U+30-39;size-adjust:125%}
+:root{--ink:#4a2220;--soft:#7a4a34;--line:#7a3b2a66;--warm:#8a452c;--on:#ffe9c4;--field:#f6e0b4;--f:"Pixelify Sans",ui-monospace,monospace;--edge:#4a2220}
+*{font-variant-ligatures:none!important;-webkit-tap-highlight-color:transparent}
+html{background:#18111b;color-scheme:light}
+body{background:#18111b;font:500 1.25rem/1.42 var(--f);color:var(--ink)}
+body.in{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none}
+h1,h2,h3{font-weight:500;letter-spacing:0}h1{font-size:1.9rem}
+.solid,#hs-bt button{background:#8a452c;color:#ffe9c4;border:3px solid var(--edge)}.solid:hover,#hs-bt button:hover{background:#a3552f;filter:none}
+textarea,input,select{border:3px solid #7a3b2a;background:var(--field)}
+textarea,input,.view p,.slip p{-webkit-user-select:text;user-select:text}
+.view,dialog,#gate form{border:4px solid #c4743a;background:#efcf97;box-shadow:0 0 0 4px var(--edge)}
+.view{z-index:5;inset:max(16px,env(safe-area-inset-top)) max(12px,calc(50vw - 20rem)) max(12px,env(safe-area-inset-bottom));-webkit-mask:none;mask:none;padding:1rem 1.6rem 2rem;scrollbar-color:#8a452c #0000}
+.view>h1{margin:.3rem 0 1rem}.view>.quiet{margin:-.4rem 0 1.1rem}
+body.busy::after{content:"";position:fixed;inset:0;background:#18111b88;z-index:4}
+.back{position:sticky;top:-1rem;z-index:2;display:block;width:calc(100% + 1rem);margin:-.4rem -.5rem 0;padding:.5rem;background:#efcf97;color:var(--ink)}
+.row{font-size:1.2rem}.row span{font-size:1.05rem}
+.quiet,.said b,.past time,.opt span,.item .line,.item .quiet,.when .line,.when a,.when b small,.voice small{font-size:1.05rem}
+.play,.play .line{font-size:1.05rem}.q{font-size:1.45rem;letter-spacing:0}
+#tally b,#dc-res,#caller strong,.when b,.slip h2{letter-spacing:0}.slip h2{font-size:1.6rem}
+.voice{margin:0 0 -1px}.voice i{background:#8a452c}.choose button{border:3px solid #7a3b2a;margin-left:-3px}.choose [aria-pressed=true]{background:#8a452c;border-color:#7a3b2a}
+.two button,.two div{border:3px solid #7a3b2a}.two{gap:.6rem}
+input[type=checkbox]{border:3px solid #7a3b2a;background:var(--field)}
+#card button{background:#f6e0b4;border:2px solid #b98a5c;font-size:1.3rem}#card [aria-pressed=true]{background:#8a452c;border-color:#4a2220}#card .hit{background:#b2342c!important}
+.knob{background:#eab05a}.knob::before,.chute{background:#3a1b1e}.body{background:#b2342c}.body::before,.foot{background:#7f2526}
+.drop,.kept button{color:#3a1b1e}
+dialog{margin:auto;width:min(36rem,calc(100vw - 24px));height:fit-content;max-height:calc(100dvh - 40px);overflow:auto}dialog::backdrop{background:#18111b99}
+.slip{position:static;padding:1.6rem 1.7rem 1.4rem;-webkit-mask:none;mask:none;overflow:visible}
+.slip p{font-size:1.25rem;line-height:1.45;margin:.9rem 0 1.4rem}
+#gate{inset:0;background:#18111b}#gate form{padding:1.7rem 1.8rem}#gate label{font-size:1.6rem;letter-spacing:0}#nope{min-height:3em}
+#nope:empty{min-height:0;margin:0}
+#ml-t{min-height:7rem}#ml-list .row{align-items:center}
+.lit{display:grid;grid-template-columns:auto 1fr;gap:.9rem;border-top:1px solid var(--line);padding:.7rem 0;overflow-wrap:anywhere}.lit i{width:14px;height:14px;margin-top:.45rem;background:#ffd070;border:3px solid var(--edge);box-sizing:content-box}.lit i.k{background:#ff9db8}.lit small{display:block;color:var(--soft);font-size:1.05rem}
+#su{display:grid;grid-template-columns:repeat(9,1fr);width:min(100%,26rem);margin:0 auto;border:3px solid var(--edge);background:var(--edge);gap:1px}
+#su button{aspect-ratio:1;border:0;padding:0;min-width:0;background:#f6e0b4;font-size:clamp(1.15rem,5vw,1.6rem);line-height:1;display:grid;place-items:center;color:#a03a22}
+#su button.g{color:#4a2220}#su button.same{background:#efc887}#su button.sel{background:#e0954f}#su button.bad{background:#b2342c;color:#fff1d6}#su button.r{box-shadow:inset -2px 0 0 var(--edge)}#su button.b{box-shadow:inset 0 -2px 0 var(--edge)}#su button.r.b{box-shadow:inset -2px -2px 0 var(--edge)}
+#su small{font-size:.72rem;line-height:1.05;letter-spacing:.06em;color:#7a4a34;word-break:break-all;padding:1px}
+#su-pad{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:min(100%,26rem);margin:.9rem auto}#su-pad button{min-height:48px;border:3px solid #7a3b2a;background:#e9b978;padding:0;font-size:1.3rem}#su-pad button:last-child{font-size:1.05rem}#su-pad [aria-pressed=true]{background:#8a452c;color:#ffe9c4}
+#su-top{display:flex;justify-content:space-between;width:min(100%,26rem);margin:0 auto .6rem}#su-done{width:min(100%,26rem);margin:1rem auto 0}
+#edit{background:#efcf97;box-shadow:0 0 0 100vmax #18111b}
+/* walking around */
+#hs-c{position:fixed;left:0;top:0;display:block;image-rendering:pixelated;touch-action:none;outline:0}
+#house button{cursor:pointer;touch-action:manipulation}#house{-webkit-user-select:none;user-select:none}
+#hs-box,#hs-menu button,#hs-do{border:4px solid var(--edge);background:#e9b978;box-shadow:inset 0 0 0 4px #c4743a,inset 0 0 0 6px #7a3b2a}
+#hs-wrap{position:fixed;inset:0;display:none;place-items:end center;padding:18px 18px max(22px,env(safe-area-inset-bottom));background:#18111b66;z-index:3}#hs-wrap.on{display:grid}
+#hs-box{width:min(640px,100%);max-height:86vh;max-height:86dvh;padding:26px 28px 22px;display:grid;grid-template-rows:minmax(0,1fr) auto}#hs-box.paper,#hs-box.puz,#hs-box.list{align-self:center}#hs-box.paper{background:#efcf97}
+#hs-in{overflow:auto;touch-action:pan-y}#hs-in h2{font-size:1.6rem}#hs-in p{margin-top:12px}#hs-in>*:first-child{margin-top:0}
+#hs-bt{display:flex;flex-wrap:wrap;gap:10px 14px;justify-content:flex-end;margin-top:20px}#hs-bt button{min-height:46px;padding:0 18px}.list #hs-bt{display:grid;justify-content:stretch;max-height:62vh;overflow:auto}.list #hs-bt button{text-align:left;padding:8px 18px}
+#hs-in input{width:190px;margin-top:14px;letter-spacing:.08em}#pz{display:block;width:min(384px,100%);image-rendering:pixelated;border:4px solid var(--edge);margin-top:14px}
+#hs-do{position:fixed;transform:translate(-50%,-100%);display:none;padding:7px 15px;font-size:18px;white-space:nowrap;z-index:2}#hs-do.on{display:block}
+#hs-toast,#hs-count,#hs-quiet{position:fixed;color:#ffefd2;text-shadow:0 3px 0 #18111b,3px 0 0 #18111b,-3px 0 0 #18111b,0 -3px 0 #18111b;pointer-events:none;z-index:2}
+#hs-toast{left:0;right:0;bottom:max(34px,env(safe-area-inset-bottom));text-align:center;padding:0 20px;opacity:0;transition:opacity .3s}#hs-toast.on{opacity:1}#hs-count{right:22px;top:max(16px,env(safe-area-inset-top))}
+#hs-quiet{left:50%;transform:translateX(-50%);top:max(24px,env(safe-area-inset-top));width:min(560px,calc(100% - 40px));text-align:center;font-size:27px;line-height:1.3;display:none}#hs-quiet.on{display:block}#hs-quiet p{animation:in 1.4s both}
+#hs-menu{position:fixed;inset:0;display:none;place-content:center;justify-items:center;gap:22px;text-align:center;background:#18111b8c;color:#ffefd2;z-index:4;padding:20px}#hs-menu.on{display:grid}#hs-hi{font-size:clamp(2.4rem,7vw,4.2rem);line-height:1.05}#hs-menu #hs-cr{border:0;background:none;box-shadow:none;color:#e9c79a;font-size:17px;padding:8px}#hs-menu button{color:var(--ink);padding:12px 30px;font-size:24px}
+@media(max-width:480px){.view{padding-inline:1.25rem}#hs-box{padding:22px 20px 18px}}
 </style>
 </head>
 <body>
-
-<div id="scene" aria-hidden="true"><i class="a"></i><i class="b"></i><i class="sun"></i><i class="l"></i><i class="t" style="background-image:url(../assets/t1.webp)"></i><i class="t" style="background-image:url(../assets/t2.webp)"></i><i class="t" style="background-image:url(../assets/t3.webp)"></i></div>
-<canvas id="birds" aria-hidden="true"></canvas>
 
 <main id="gate">
   <form id="login" autocomplete="off">
@@ -210,30 +202,45 @@ input[type=checkbox]:checked{background:var(--warm);border-color:var(--warm)}inp
     <div class="go"><input id="who" name="who" autocapitalize="characters" spellcheck="false" required><button class="solid">Open</button></div>
     <p id="nope" role="status"></p>
   </form>
+  <form id="find" hidden autocomplete="off"><label for="link">Paste your link</label><div class="go"><input id="link" inputmode="url" required><button class="solid">Save</button></div><p id="find-say" class="quiet" role="status">You only have to do this once.</p></form>
 </main>
 
-<div id="intro" hidden><p id="i-line"></p><button class="solid" id="enter">Come in</button></div>
+<section id="house" hidden><canvas id="hs-c" tabindex="-1" aria-label="A small house you can walk around in"></canvas>
+<button id="hs-do"><span></span></button><div id="hs-count"></div><div id="hs-toast" role="status"></div><div id="hs-quiet" aria-live="polite"></div>
+<div id="hs-wrap"><section id="hs-box" role="dialog" aria-modal="true"><div id="hs-in"></div><div id="hs-bt"></div></section></div>
+<div id="hs-menu" class="on"><h1 id="hs-hi"></h1><p id="hs-sub"></p><button id="hs-in-b">Come in</button><button id="hs-cr">Art credits</button></div></section>
 
-<main class="view" id="home" hidden>
-  <h1 id="h-head" tabindex="-1"></h1>
-  <div id="nudges"></div>
-  <div id="rows-h"></div>
-</main>
-
-<button id="horizon" hidden aria-label="Raise or lower the sun"></button>
-<main id="sky" hidden aria-label="The sky"><button class="back" id="s-back">Back</button>
-  <div id="world"><div id="marks"></div></div>
-</main>
-<form id="leave" hidden autocomplete="off"><input id="lt" maxlength="90" aria-label="A few words" placeholder="A few words from today"><button class="solid">Leave it here</button> <button type="button" class="line" id="l-no">Move it</button><p id="lt-say" role="status"></p></form>
-<p id="read" role="status"></p>
-<p id="hint" hidden></p>
-<p id="toast" role="status"></p>
-
-<main class="view" id="letters" hidden>
+<main class="view" id="mail" hidden>
   <button class="back">Back</button>
-  <h1 id="l-head" tabindex="-1">Letters for later</h1>
-  <p class="quiet" id="l-none">Sealed until you need them.</p>
-  <div id="envelopes"></div>
+  <h1 id="ml-head" tabindex="-1">The mailbox</h1>
+  <button class="row" id="ml-today">Today's question<span id="ml-q" class="hot"></span></button>
+  <form class="panel" id="ml"><label for="ml-t" id="ml-for">Write a letter</label><textarea id="ml-t" rows="5" maxlength="2400"></textarea><p style="margin-top:.8rem"><button class="solid">Mail it</button> <span id="ml-say" role="status"></span></p></form>
+  <h2>Letters</h2><p class="quiet" id="ml-none">Nothing yet. Be the first one to write.</p>
+  <div id="ml-list" style="margin-top:.6rem"></div>
+</main>
+
+<main class="view" id="voice" hidden>
+  <button class="back">Back</button>
+  <h1 id="vo-head" tabindex="-1">The answering machine</h1>
+  <div id="vo-list"></div>
+</main>
+
+<main class="view" id="lights" hidden>
+  <button class="back">Back</button>
+  <h1 id="lt-head" tabindex="-1">Our lights</h1>
+  <p class="quiet" id="lt-top"></p>
+  <form id="leave" class="row2" autocomplete="off"><input id="lt" maxlength="90" aria-label="A few words" placeholder="A few words from today"><button class="solid">Light it</button></form>
+  <p id="lt-say" role="status"></p>
+  <div id="lt-list"></div>
+</main>
+
+<main class="view" id="sudoku" hidden>
+  <button class="back">Back</button>
+  <h1 id="su-head" tabindex="-1">Today's Sudoku</h1>
+  <p class="quiet">You both get the same one. Fastest wins.</p>
+  <div id="su-top"><span id="su-left"></span><span id="su-time"></span></div>
+  <div id="su"></div><div id="su-pad"></div>
+  <p id="su-say" role="status"></p><div id="su-done"></div>
 </main>
 
 <main class="view" id="today" hidden>
@@ -262,14 +269,6 @@ input[type=checkbox]:checked{background:var(--warm);border-color:var(--warm)}inp
   <div id="plays"></div>
 </main>
 
-<main class="view" id="pick" hidden>
-  <button class="back">Back</button>
-  <h1 id="hi" tabindex="-1">Games</h1>
-  <button class="row" id="go-score">The scoreboard<span id="s-line">Who's winning</span></button>
-  <button class="row" id="go-bingo">Bingo for two<span>Winner gets a code</span></button>
-  <button class="row" id="go-open">The prize machine<span>Or type in a code</span></button>
-</main>
-
 <main class="view" id="decide" hidden>
   <button class="back">Back</button>
   <h1 id="dc-head" tabindex="-1">What are we doing?</h1>
@@ -290,6 +289,7 @@ input[type=checkbox]:checked{background:var(--warm);border-color:var(--warm)}inp
   <form class="row2" id="li-add"><input id="li-new" maxlength="80" aria-label="Add to the list" placeholder="Add something"><button class="solid">Add</button></form>
   <p id="li-say" role="status"></p>
   <div id="li-open"></div>
+  <button class="solid" id="li-pick" style="margin-top:1rem">Pick one for us</button>
   <details class="past" id="li-past" hidden><summary>Done</summary><div id="li-done"></div></details>
 </main>
 
@@ -298,14 +298,6 @@ input[type=checkbox]:checked{background:var(--warm);border-color:var(--warm)}inp
   <h1 id="da-head" tabindex="-1">Dates</h1>
   <div id="da-list"></div>
   <form class="panel" id="da-add"><h2>Add a date</h2><label>What's happening <input id="da-t" maxlength="80" required></label><label>When <input id="da-d" type="date" required></label><button class="solid">Add it</button> <span id="da-say" role="status"></span></form>
-</main>
-
-<main class="view" id="check" hidden>
-  <button class="back">Back</button>
-  <h1 id="ck-head" tabindex="-1">Check in</h1>
-  <p class="quiet" id="ck-top"></p>
-  <form id="ck"></form>
-  <p id="ck-say" role="status"></p>
 </main>
 
 <main class="view" id="bday" hidden>
@@ -348,7 +340,7 @@ input[type=checkbox]:checked{background:var(--warm);border-color:var(--warm)}inp
 </main>
 
 <section id="edit" hidden>
-  <h1>Your side of the sky</h1>
+  <h1>Your side of the house</h1>
 
   <div class="plate" id="setup">
     <h2>Connect this phone, once</h2>
@@ -364,7 +356,7 @@ input[type=checkbox]:checked{background:var(--warm);border-color:var(--warm)}inp
   </div>
 
   <div id="tools" hidden>
-    <p><a id="as-me" href="">Open the sky as you</a>. This is where you answer the daily question and add scores. <a id="as-bday" href="" target="_blank">Look at the birthday part</a>.</p>
+    <p><a id="as-me" href="">Walk around the house</a>. This is where you answer the daily question, write letters and add scores. <a id="as-bday" href="" target="_blank">Look at the birthday part</a>.</p>
     <div class="plate">
       <h2>Notes from friends</h2>
       <div id="f-setup" hidden>
@@ -396,7 +388,7 @@ input[type=checkbox]:checked{background:var(--warm);border-color:var(--warm)}inp
         <audio id="hear" controls></audio>
         <label>Name it <input id="v-title" maxlength="60" placeholder="For when you wake up"></label>
         <label>From <input class="from" id="v-from" maxlength="40" placeholder="Leave blank if it's from you"></label>
-        <label>When does she get it? <select id="v-when"><option value="xmas">Christmas, as a star<option value="bday">Birthday, as a constellation</select></label>
+        <label>When does she get it? <select id="v-when"><option value="xmas">Christmas, in the house<option value="bday">Birthday</select></label>
         <button class="solid" id="send">Send it</button>
       </div>
       <p id="v-say" role="status"></p>
@@ -406,18 +398,18 @@ input[type=checkbox]:checked{background:var(--warm);border-color:var(--warm)}inp
       <label>Title <input id="l-title" maxlength="60" placeholder="Read this one slowly"></label>
       <label>Note <textarea id="l-text" rows="5"></textarea></label>
       <label>From <input id="l-from" maxlength="40" placeholder="Leave blank if it's from you"></label>
-      <label>When does she get it? <select id="l-when"><option value="xmas">Christmas, as a star<option value="bday">Birthday, as a constellation</select></label>
+      <label>When does she get it? <select id="l-when"><option value="xmas">Christmas, in the house<option value="bday">Birthday</select></label>
       <button class="solid" id="l-send">Save the note</button> <span id="l-say" role="status"></span>
     </div>
     <div class="plate">
       <h2>Open when letters</h2>
-      <p>She only sees an envelope once it has something inside.</p>
+      <p>These sit on the bookshelf. She only sees one once it has something inside.</p>
       <div id="ltrs"></div>
       <p><button class="solid" id="o-save">Save the letters</button> <button class="line" id="o-more">Add another</button> <span id="o-say" role="status"></span></p>
     </div>
     <div class="plate">
-      <h2>What falling stars leave behind</h2>
-      <p>One per line. She gets a random one each time she catches a star.</p>
+      <h2>Little things you love</h2>
+      <p>One per line. She finds them on the ornaments on the tree.</p>
       <label><textarea id="drops" rows="9" aria-label="One per line"></textarea></label>
       <button class="solid" id="dr-save">Save these</button> <span id="dr-say" role="status"></span>
     </div>
@@ -428,29 +420,23 @@ input[type=checkbox]:checked{background:var(--warm);border-color:var(--warm)}inp
     <h2>Bingo wins</h2>
     <p>Either of you can win these, so write them for "the winner".</p>
     <div id="wins"></div>
-    <label>Code that opens the sky <input id="e-word"></label>
+    <label>Code that opens the house <input id="e-word"></label>
     <p><button class="solid" id="save">Save the balls and wins</button> <span id="saved" role="status"></span></p>
     <button class="line" id="forget">Disconnect this phone</button>
   </div>
 </section>
 
 <dialog id="slip" aria-labelledby="t">
-  <div class="slip" id="paper"><div class="num" id="num"></div><h2 id="t"></h2><p id="x"></p><div id="slot"></div><button class="solid" id="keep">Close</button> <button class="line" id="more" hidden>Another one</button></div>
-</dialog>
-
-<dialog id="slip" aria-labelledby="t">
   <div class="slip" id="paper"><div class="num" id="num"></div><h2 id="t"></h2><p id="x"></p><div id="slot"></div><button class="solid" id="keep">Close</button> <button class="line" id="wait" hidden>Not yet</button></div>
 </dialog>
-<dialog id="vault" aria-label="Four empty boxes">
-  <form class="in4" id="four" autocomplete="off"><div class="digits" id="digits"></div><p id="until" role="status"></p><button type="button" class="line" id="v-shut">Close</button></form>
-</dialog>
 
+<script src="house.js?v=b4f90fa5"></script>
 <script>
 /* Notes and voice notes are encrypted before they reach GitHub. Opening them takes the
    long secret in the link (after #box=) plus the name on the tag. Never commit the secret.
    To add or change things, open the same link with &edit on the end. */
 const $ = id => document.getElementById(id);
-const COLORS = ['#FFC46B','#F08A4B','#C6CFDE','#FBF3E2','#8FA9CC','#E8683A'];
+const COLORS = ['#F0B050','#F08A4B','#E89AB0','#FBF3E2','#8FB7D8','#D9553C'];
 const colour = n => COLORS[(n - 1) % COLORS.length];
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clean = s => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
@@ -460,6 +446,12 @@ const hash = new URLSearchParams(location.hash.slice(1)), editing = hash.has('ed
 let secret = hash.get('box') || '';
 try { if (secret) localStorage.setItem('ks-box', secret); else secret = localStorage.getItem('ks-box') || ''; } catch {}
 addEventListener('hashchange', () => location.reload());
+// On the Home Screen this runs apart from Safari, so it may need the link once.
+const onHome = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches, apple = /iPhone|iPad/.test(navigator.userAgent);
+let sender = hash.get('me') === 'p'; try { if (sender) localStorage.setItem('ks-me', 'p'); else sender = !hash.has('box') && localStorage.getItem('ks-me') === 'p'; } catch {}
+if (!secret && onHome) { $('login').hidden = true; $('find').hidden = false; }
+else if (secret && apple && !onHome && !editing) $('nope').textContent = 'To keep this on your phone, tap Share, then Add to Home Screen. Do that first, then open it from there.';
+$('find').onsubmit = e => { e.preventDefault(); const h = $('link').value.trim().split('#')[1] || ''; if (!new URLSearchParams(h).get('box')) { $('find-say').textContent = "That isn't the whole link. It has #box= in it."; return; } location.hash = h; };
 let data, word, opened = [], dropped = null, busy = false;
 
 async function keyFor(w, salt){
@@ -488,81 +480,57 @@ $('login').onsubmit = async e => {
   catch { $('nope').textContent = "That's not it. Check the code and try again."; $('who').select(); busy = false; return; }
   word = $('who').value; busy = false;
   if (editing) { try { await loadWords(); } catch { $('nope').textContent = "It didn't load. Try again."; return; } $('gate').hidden = true; return edit(); }
-  if (!mineHere() && Date.now() < OPENS) { $('login').querySelector('.go').hidden = true; $('login').querySelector('label').textContent = "That's the one."; $('nope').textContent = 'The sky opens on December 25. Come back with the same code.'; return; }
+  if (!mineHere() && Date.now() < OPENS) { $('login').querySelector('.go').hidden = true; $('login').querySelector('label').textContent = "That's the one."; $('nope').textContent = 'The door opens on December 25. Come back with the same code.'; return; }
   await begin();
 };
 
-/* ---------- the sky ---------- */
+/* ---------- the house ---------- */
 const OPENS = Date.parse('2026-12-25T00:00:00-05:00'), BIRTHDAY = Date.parse('2026-12-27T00:00:00-05:00');
-const LOCK = '4eccbf5be609890da0a32ee7cec504c0';
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
 const keepAt = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const getAt = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const sha = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, '0')).join('');
 // The phone that is connected to GitHub is the sender's. Every other phone is hers.
-const mineHere = () => !!token;
+const mineHere = () => !!token || sender;
 const me = () => mineHere() ? 'p' : 'k', them = () => mineHere() ? 'k' : 'p';
-let words = null, unlocked = false, isReady = false;
+let words = null, house = null, q0 = {a:false, b:false};
 async function loadWords(){
   const r = await fetch('words.json', {cache:'no-store'}); if (!r.ok) throw 0; const j = await r.json();
   const k = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', new TextEncoder().encode(secret + '|sky')), 'AES-GCM', false, ['decrypt']);
-  words = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:un64(j.iv)}, k, un64(j.box))));
+  words = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:un64(j.iv)}, k, un64(j.box)))); words.lists.wine ||= [];
 }
-// Anything from a friend waits for the birthday part, unless it was moved by hand.
-const whenIs = v => v.when || ((v.from && clean(v.from) !== clean(words.p)) || /birthday/i.test(v.title) ? 'bday' : 'xmas');
+// Anything from a friend waits for the birthday part, and anything unsigned stays hidden, unless it was moved by hand.
+const whenIs = v => v.when || ((v.from && clean(v.from) !== clean(words.p)) || /birthday/i.test(v.title) ? 'bday' : v.from ? 'xmas' : 'hide');
 const notes = w => [...(data.voices || []), ...(data.letters || [])].filter(v => whenIs(v) === w).sort((a, b) => a.at - b.at);
-const VIEWS = {home:'h-head', sky:null, letters:'l-head', today:'t-head', rivalry:'v-head', pick:'hi', machine:'hello', bingo:'b-head', bday:'b-title', decide:'dc-head', lists:'li-head', dates:'da-head', check:'ck-head'};
-const LIVE = ['home', 'sky', 'today', 'rivalry', 'decide', 'lists', 'dates', 'check'];
-let now = 'home';
-let lights = false;
-function go(id){
-  lights = id === 'lights'; if (lights) id = 'sky'; now = id; for (const k in VIEWS) $(k).hidden = k !== id;
-  // it is night until the lock opens, and morning after that
-  setSun(id === 'bday' ? 1 : id === 'home' && unlocked ? (morningOn ? 1 : 0) : 0); $('horizon').hidden = id !== 'home'; $('read').textContent = ''; $('leave').hidden = true; spot = null; if (id === 'home' || id === 'sky') falling(); else stopFall();
-  if (id === 'bingo') deal(false); if (id === 'home') drawHome(); if (LIVE.includes(id)) sync();
-  if (id === 'letters') envelopes(); if (id === 'bday') morning();
-  $('hint').hidden = true; $('toast').classList.remove('up'); player.pause(); if (id !== 'sky') $(id).scrollTop = 0;
-  if (VIEWS[id]) $(VIEWS[id]).focus({preventScroll:true}); else { paintSky(); middle(); lightHint(); if (!lights && !getAt('ks-dragged', false)) { keepAt('ks-dragged', true); hint('Drag sideways for more.', 6000); } }
+const VIEWS = {mail:'ml-head', voice:'vo-head', lights:'lt-head', today:'t-head', sudoku:'su-head', rivalry:'v-head', machine:'hello', bingo:'b-head', bday:'b-title', decide:'dc-head', lists:'li-head', dates:'da-head'};
+const LIVE = ['mail', 'lights', 'today', 'sudoku', 'rivalry', 'decide', 'lists', 'dates'], PARENT = {today:'mail'};
+let now = 'home', from = 'home';
+function go(id, kind){
+  if (id !== 'home' && now !== 'home' && id !== now) from = now; if (id === 'home') from = 'home';
+  now = id; for (const k in VIEWS) $(k).hidden = k !== id; document.body.classList.toggle('busy', id !== 'home'); player.pause();
+  if (id === 'home') { house.back(); drawHome(); return; }
+  house.away(); const v = $(id), b = v.querySelector('.back'); b.textContent = PARENT[id] || from !== 'home' ? 'Back' : 'Back to the house';
+  if (id === 'lists') { listNow = kind || listNow; drawLists(); }
+  if (id === 'decide') { if (kind) kindNow = kind; out = new Set(); $('dc-out').hidden = true; drawDecide(); }
+  if (id === 'bingo') deal(false); if (id === 'bday') morning(); if (id === 'voice') voices(); if (id === 'mail') drawMail(); if (id === 'lights') drawLights(); if (id === 'sudoku') sudoku();
+  v.scrollTop = 0; $(VIEWS[id]).focus({preventScroll:true}); if (LIVE.includes(id)) sync();
 }
-document.querySelectorAll('.back').forEach(b => { b.onclick = () => go(['rivalry', 'bingo', 'machine'].includes(now) ? 'pick' : 'home'); });
-let toastT;
-function toast(s){ $('toast').textContent = s; $('toast').classList.add('up'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('up'), 5200); }
-
-const LOCK_AT = [.93, .2];
-function middle(){ const s = $('sky'); s.scrollLeft = s.scrollWidth * .42 - s.clientWidth / 2; }
+const leave = () => { const to = PARENT[now] || from; from = 'home'; if (to === now || to === 'home') go('home'); else { now = 'home'; go(to); } };
+document.querySelectorAll('.back').forEach(b => { b.onclick = leave; });
+addEventListener('keydown', e => { if (e.key === 'Escape' && now !== 'home' && !$('slip').open) { e.preventDefault(); leave(); } });
 async function begin(){
-  busy = true;
-  try { await loadWords(); }
-  catch { $('nope').textContent = "The sky didn't load. Check your connection and try again."; busy = false; return; }
-  busy = false;
-  const preview = mineHere() && hash.get('see') === 'birthday';
-  unlocked = preview || getAt('ks-unlocked', false);
-  start(); $('gate').hidden = true;
-  fetch('../ready.json?t=' + Date.now(), {cache:'no-store'}).then(r => r.json()).then(j => { isReady = j.ready === true; $('lock')?.classList.toggle('lit', isReady || unlocked); }).catch(() => {});
-  wakeUp(); if (preview) return go('bday');
-  if (getAt('ks-inside', false)) { go('home'); hello(); }
-  else { $('i-line').textContent = words.intro; $('intro').hidden = false; $('enter').focus({preventScroll:true}); }
+  busy = true; try { await loadWords(); } catch { $('nope').textContent = "The house didn't load. Check your connection and try again."; busy = false; return; } busy = false;
+  start(); $('gate').hidden = true; $('house').hidden = false; document.body.classList.add('in'); const T = words.house, d = Date.now();
+  T.p = words.p; if (d >= BIRTHDAY - 864e5) T.home = ''; T.hi = () => d < BIRTHDAY - 864e5 ? T.xmas : d < BIRTHDAY ? T.back : d < BIRTHDAY + 864e5 ? T.bday : T.back;
+  house = House(T, {go, drops:() => data.drops?.length ? data.drops : words.drops, letters:() => (data.open || []).filter(l => l.text).map(l => ({h:l.title, p:l.text.split(/\n+/)})),
+    voices:() => { const v = notes('xmas').filter(v => !v.text); return {all:v.length, fresh:v.filter(v => !heard.includes(v.id)).length}; }});
+  drawHome(); sync(); if (mineHere() && hash.get('see') === 'birthday') { $('hs-menu').className = ''; go('bday'); }
 }
-$('enter').onclick = () => { keepAt('ks-inside', true); $('intro').classList.add('gone'); setTimeout(() => { $('intro').hidden = true; go('home'); hello(); }, still ? 0 : 1300); };
-const TIPS = ['Swipe the trees.', 'A goose has been spotted heading your way.', 'The horizon moves. Drag it up.', 'Falling stars can be caught.', 'A goose has been spotted heading your way.'];
-function hello(){ const n = getAt('ks-visits', 0); keepAt('ks-visits', n + 1); setTimeout(() => { const t = TIPS[n % TIPS.length]; if (!$('home').hidden && !(unlocked && /goose/.test(t))) toast(t); }, still ? 0 : 3500); }
-let hintT; function hint(s, ms){ clearTimeout(hintT); $('hint').textContent = s; $('hint').hidden = !s; if (ms) hintT = setTimeout(() => { $('hint').hidden = true; }, ms); }
-
-function paintSky(){ $('world').style.width = Math.max(innerWidth, Math.round(innerHeight * 1.6)) + 'px'; marks(); }
-function marks(){
-  const at = (e, x, y) => { e.style.left = x * 100 + '%'; e.style.top = y * 100 + '%'; return e; };
-  const bits = [];
-  bits.push(prints());
-  // spreads out from the middle, and a note keeps its place when new ones arrive
-  let i = 0; const near = (x, y, q, r) => Math.hypot((x - q[0]) * 1.6, y - q[1]) < r;
-  if (lights) { bits2(at, bits); } else for (const v of notes('xmas')) {
-    let x, y; do { const k = (i * .61803 + .35) % 1, side = i % 2 ? 1 : -1; x = .42 + side * Math.min(.38, .05 + .026 * i) + (k - .5) * .03; y = .13 + k * .47; i++; } while (near(x, y, LOCK_AT, .12) || x > .97 || x < .03);
-    const b = at(el('button', v.title, 'star' + (heard.includes(v.id) ? '' : ' new')), x, y); b.setAttribute('aria-label', (v.text ? 'Note: ' : 'Voice note: ') + v.title); b.onclick = () => { showNote(v); b.classList.remove('new'); }; bits.push(b);
-  }
-  const k = at(el('button'), ...LOCK_AT); k.id = 'lock'; k.setAttribute('aria-label', 'A faint star'); k.classList.toggle('lit', isReady || unlocked);
-  k.innerHTML = '<svg viewBox="0 0 12 16" aria-hidden="true"><path fill-rule="evenodd" d="M3 6V4a3 3 0 0 1 6 0v2h1.500a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zm1.500 0h3V4a1.500 1.500 0 0 0-3 0zM6 9.200a1.300 1.300 0 0 0-.7 2.400V13.500h1.400v-1.900A1.300 1.300 0 0 0 6 9.200z"/></svg>';
-  k.onclick = () => unlocked ? go('bday') : vault(); bits.push(k);
-  $('marks').replaceChildren(...bits);
+setInterval(() => { if (house && !document.hidden && now === 'home') sync(); }, 180000);
+document.addEventListener('visibilitychange', () => { if (house && !document.hidden) sync(); });
+function drawHome(){
+  if (!house) return; const w = k => bits.g.filter(x => x.who === k).length, v = notes('xmas');
+  house.update({score:[w('p'), w('k')], lights:lamps.map(l => l.by), mail:unread().length || !!names && !q0.a, phone:v.some(x => !x.text && !heard.includes(x.id))});
 }
 function showNote(v){
   player.pause(); plain(true); $('t').textContent = v.title; $('x').hidden = !v.text; $('x').textContent = signed(v);
@@ -570,160 +538,77 @@ function showNote(v){
   if (!heard.includes(v.id)) { heard.push(v.id); keepAt('ks-heard', heard); }
   $('slip').showModal();
 }
-function prints(){
-  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), W = Math.max(innerWidth, innerHeight * 1.6), H = innerHeight * .05, n = 34; s.id = 'prints'; s.setAttribute('viewBox', `0 0 ${W} ${H}`); s.setAttribute('aria-hidden', 'true');
-  let h = ''; const p = t => [W * (.24 + .4 * t), H * .5 + H * .22 * Math.sin(t * 9)];
-  for (let i = 0; i < n; i++) {
-    const t = i / (n - 1), [x, y] = p(t), [u, w] = p(t + .01), a = Math.atan2(w - y, u - x), o = i % 2 ? 6 : -6;
-    h += `<g style="animation-delay:${(11 + i * .5).toFixed(2)}s"><path transform="translate(${(x - Math.sin(a) * o).toFixed(1)} ${(y + Math.cos(a) * o).toFixed(1)}) rotate(${(a * 180 / Math.PI + 90 + (i % 2 ? 12 : -12)).toFixed(1)}) scale(.62)" fill="#C6CFDE" stroke="#C6CFDE" stroke-width="1.6" stroke-linejoin="round" d="M0 10-10-7Q-4-4 0-13 4-4 10-7z"/></g>`;
-  }
-  s.innerHTML = h; return s;
-}
-{ // drag with a mouse; phones scroll on their own
-  const s = $('sky'); let from = null;
-  s.onpointerdown = e => { if (e.pointerType === 'mouse' && e.button === 0) from = [e.clientX, e.clientY, s.scrollLeft]; };
-  addEventListener('pointermove', e => { if (!from) return; const dx = e.clientX - from[0], dy = e.clientY - from[1]; if (Math.hypot(dx, dy) > 5) s.classList.add('drag'); s.scrollLeft = from[2] - dx; });
-  addEventListener('pointerup', () => { from = null; setTimeout(() => s.classList.remove('drag'), 0); });
-  let t, was = innerWidth; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { if (!s.hidden && innerWidth !== was) { was = innerWidth; paintSky(); middle(); } }, 300); });
-}
-
-
-/* ---------- things to play with ---------- */
-let sunP = 0, morningOn = getAt('ks-unlocked', false), sway = [0, 0, 0], vel = [0, 0, 0], swayOn = false, lastFlock = 0;
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), layers = [...document.querySelectorAll('#scene .t')];
-function setSun(p, ease = true){
-  const from = sunP, t0 = performance.now(), id = setSun.id = (setSun.id || 0) + 1, end = () => document.body.classList.toggle('dawn', p > .5);
-  if (!ease || still || Math.abs(p - from) < .01) { sunP = p; $('scene').style.setProperty('--p', p); return end(); }
-  if (p > .5) end(); // dark words before the light arrives, light words once it has gone
-  (function step(t){ if (id !== setSun.id) return; const k = clamp((t - t0) / (1500 * Math.abs(p - from) + 250), 0, 1), e = k * k * (3 - 2 * k); sunP = from + (p - from) * e; $('scene').style.setProperty('--p', sunP); k < 1 ? requestAnimationFrame(step) : end(); })(t0);
-}
-// trees: a push, then a spring back to upright
-function push(v){ if (still) return; [1, .72, 1.25].forEach((k, i) => { vel[i] = clamp(vel[i] + v * k, -1.5, 1.5); }); if (!swayOn) { swayOn = true; let last = 0; requestAnimationFrame(function f(t){ const n = clamp(Math.round((t - (last || t - 16)) / 16), 1, 3); last = t; let live = false; sway.forEach((s, i) => { for (let j = 0; j < n; j++) { vel[i] += -sway[i] * [.013, .017, .01][i]; vel[i] *= .972; sway[i] = clamp(sway[i] + vel[i], -11, 11); } if (Math.abs(sway[i]) > .02 || Math.abs(vel[i]) > .01) live = true; layers[i].style.transform = `skewX(${(-sway[i]).toFixed(2)}deg)`; }); if (live && !document.hidden) requestAnimationFrame(f); else swayOn = false; }); } }
-let flock = [], flying = false;
-function birds(dir, x){
-  if (still || Date.now() - lastFlock < 2600) return; lastFlock = Date.now();
-  const n = 7 + rand(6); for (let i = 0; i < n; i++) flock.push({x:x + (Math.random() - .5) * innerWidth * .4, y:innerHeight * (.79 + Math.random() * .07), vx:dir * (1.1 + Math.random() * 1.5), vy:-(1.2 + Math.random() * 1.3), s:3.5 + Math.random() * 3.5, f:Math.random() * 6, w:.2 + Math.random() * .12, d:rand(26)});
-  if (flying) return; flying = true; const cv = $('birds'), k = Math.min(devicePixelRatio || 1, 2), g = cv.getContext('2d'); cv.width = innerWidth * k; cv.height = innerHeight * k;
-  let last = 0; requestAnimationFrame(function f(t){ const m = clamp((t - (last || t - 16)) / 16, .5, 3); last = t; g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, innerWidth, innerHeight); g.strokeStyle = '#0c0d16'; g.lineCap = g.lineJoin = 'round';
-    flock = flock.filter(b => { if ((b.d -= m) > 0) return true; b.x += b.vx * m; b.y += b.vy * m; b.vy += .004 * m; b.vx *= 1 + .003 * m; b.f += b.w * m; const u = Math.sin(b.f), a = clamp((b.y / innerHeight - .3) * 5, 0, 1); g.globalAlpha = a; g.lineWidth = b.s * .27; g.beginPath(); g.moveTo(b.x - b.s * 1.5, b.y - u * b.s * .9); g.quadraticCurveTo(b.x - b.s * .6, b.y - u * b.s * .5 - b.s * .25, b.x, b.y); g.quadraticCurveTo(b.x + b.s * .6, b.y - u * b.s * .5 - b.s * .25, b.x + b.s * 1.5, b.y - u * b.s * .9); g.stroke(); return a > 0 && b.x > -30 && b.x < innerWidth + 30; });
-    if (flock.length) requestAnimationFrame(f); else { flying = false; g.clearRect(0, 0, innerWidth, innerHeight); } });
-}
-function wakeUp(){
-  let px = null, py = 0, pt = 0, drag = null;
-  addEventListener('pointermove', e => {
-    if (now !== 'home' || drag || (e.pointerType === 'mouse' && e.clientY < innerHeight * .62)) { px = null; return; }
-    if (px !== null && e.timeStamp - pt < 120) { const dx = e.clientX - px, dy = e.clientY - py; if (Math.abs(dx) > Math.abs(dy)) { push(clamp(dx * .014, -.45, .45)); if (Math.abs(dx) / Math.max(8, e.timeStamp - pt) > .55) birds(Math.sign(dx), e.clientX); } } px = e.clientX; py = e.clientY; pt = e.timeStamp;
-  }, {passive:true});
-  const z = $('horizon'); let moved = 0;
-  z.onpointerdown = e => { drag = {y:e.clientY, x:e.clientX, p:sunP, way:0}; moved = 0; z.setPointerCapture(e.pointerId); };
-  z.onpointermove = e => {
-    if (!drag) return; const dy = drag.y - e.clientY, dx = e.clientX - drag.x;
-    if (!drag.way && Math.hypot(dx, dy) > 7) drag.way = Math.abs(dy) > Math.abs(dx) ? 'sun' : 'wind';
-    if (drag.way === 'wind') { const v = e.clientX - (drag.lx ?? drag.x), ms = Math.max(8, e.timeStamp - (drag.lt || e.timeStamp - 16)); push(clamp(v * .014, -.45, .45)); if (Math.abs(v) / ms > .55) birds(Math.sign(v), e.clientX); drag.lx = e.clientX; drag.lt = e.timeStamp; }
-    if (drag.way === 'sun') { if (!moved) stopFall(); moved = 1; setSun.id = (setSun.id || 0) + 1; sunP = clamp(drag.p + dy / (innerHeight * .42), 0, 1); $('scene').style.setProperty('--p', sunP); $('home').classList.add('away'); }
-  };
-  const done = () => { if (!drag) return; const was = drag; drag = null; if (was.way !== 'sun') return; settleSun(sunP); };
-  z.onpointerup = z.onpointercancel = done;
-  z.onclick = e => { if (!moved && e.detail === 0) settleSun(unlocked ? (sunP > .5 ? 0 : 1) : 1); };
-  setInterval(() => { if (!document.hidden && now === 'home') push((Math.random() - .35) * .16); }, 9000);
-}
-function settleSun(p){
-  if (unlocked) { morningOn = p > .5; setSun(morningOn ? 1 : 0); }
-  else { if (p > .5) toast('Not yet. Soon.'); setSun(0); } // it only stays up once the lock is open
-  setTimeout(() => $('home').classList.remove('away'), still ? 0 : 420); if (now === 'home') falling(false);
-}
-
-/* falling stars */
-let fallT, star = null;
-const drops = () => data.drops?.length ? data.drops : words.drops;
-function stopFall(){ clearTimeout(fallT); star?.remove(); star = null; }
-function falling(first = true){ clearTimeout(fallT); fallT = setTimeout(fall, first ? 7000 + Math.random() * 5000 : 24000 + Math.random() * 36000); }
-function fall(){
-  if (document.hidden || $('slip').open || $('vault').open || !['home', 'sky'].includes(now) || !$('leave').hidden || document.body.classList.contains('dawn')) return falling(false);
-  const b = star = el('button', null, 'fall' + (still ? ' still' : '')); b.setAttribute('aria-label', 'Catch the falling star'); document.body.append(b);
-  const W = innerWidth, H = innerHeight, dir = Math.random() < .5 ? 1 : -1, len = Math.min(W * 1.15, 900), y0 = H * (.05 + Math.random() * .16), drop = len * .34, x0 = W / 2 - dir * len / 2, a = Math.atan2(drop, dir * len), at = (x, y) => `translate(${x}px,${y}px) rotate(${a}rad)`;
-  b.style.left = b.style.top = 0; b.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); caught(b); }; b.onclick = () => caught(b);
-  if (still) { b.style.transform = `translate(${W * .7}px,${H * .12}px)`; setTimeout(() => { if (star === b) { stopFall(); falling(false); } }, 7000); return; }
-  b.animate([{transform:at(x0, y0), opacity:0}, {opacity:1, offset:.12}, {opacity:1, offset:.8}, {transform:at(x0 + dir * len, y0 + drop), opacity:0}], {duration:2900, easing:'linear', fill:'both'}).onfinish = () => { if (star === b) { stopFall(); falling(false); } };
-}
-function caught(b){
-  if (star !== b) return; stopFall(); const all = drops(); let got = getAt('ks-caught', []).filter(x => all.includes(x)), left = all.filter(x => !got.includes(x)); if (!left.length) { got = []; left = all; }
-  const d = left[rand(left.length)]; got.push(d); keepAt('ks-caught', got); player.pause(); plain(true); $('t').textContent = 'You caught one.'; $('x').hidden = false; $('x').textContent = d; $('slot').append(el('p', `${got.length} of ${all.length} so far`, 'quiet')); $('slip').showModal(); falling(false);
-}
-
-/* one light a day each */
-let lamps = [], spot = null;
-const seenL = () => getAt('ks-lights', []);
-const lightName = async (n, w) => 'w' + (await sha(data.audioKey + '|light|' + n + '|' + w)).slice(0, 24);
-async function loadLights(){ lamps = (await Promise.all([...names.keys()].filter(k => k[0] === 'w').map(async k => ({k, ...await get(k)})))).sort((a, b) => a.at - b.at); if (now === 'home') drawHome(); else if (lights && !spot) { marks(); lightHint(); } }
-const placed = () => lamps.some(l => l.by === me() && l.n === today());
-function lightHint(){ if (lights) hint(!names ? 'Loading…' : placed() ? `${lamps.length} ${lamps.length === 1 ? 'light' : 'lights'} so far. Yours is up for today.` : 'Tap the sky to leave today\'s light.'); }
-function bits2(at, out){
-  for (const l of lamps) { const b = at(el('button', null, 'light ' + l.by + (l.by === them() && !seenL().includes(l.k) ? ' now' : '')), l.x, l.y); b.setAttribute('aria-label', `${words[l.by]}, ${niceDay(l.at)}`);
-    b.onclick = e => { e.stopPropagation(); if (spot) return; b.classList.remove('now'); const r = $('read'); r.replaceChildren(l.text, el('small', `${l.by === me() ? 'You' : words[l.by]}, ${niceDay(l.at)}`)); keepAt('ks-lights', [...new Set([...seenL(), l.k])].slice(-900)); }; out.push(b); }
-  if (spot) out.push(at(el('i', null, 'light now ' + me()), ...spot));
-}
-$('world').onclick = e => {
-  if (!lights || !names || placed() || $('sky').classList.contains('drag') || e.target.closest('button')) return;
-  const r = $('world').getBoundingClientRect(), y = (e.clientY - r.top) / r.height; if (y > .7) return;
-  spot = [clamp((e.clientX - r.left) / r.width, .02, .98), clamp(y, .05, .68)].map(v => +v.toFixed(4)); $('read').textContent = ''; marks(); $('leave').hidden = false; $('lt-say').textContent = ''; hint(''); $('lt').focus({preventScroll:true});
-};
-$('l-no').onclick = () => { spot = null; $('leave').hidden = true; marks(); lightHint(); };
-$('leave').onsubmit = async e => {
-  e.preventDefault(); const text = $('lt').value.trim(), b = e.submitter || $('leave').querySelector('.solid'); if (!text) { $('lt-say').textContent = 'Write a few words first.'; return; } if (!spot) return; b.disabled = true; $('lt-say').textContent = 'Leaving it…';
-  try { const n = today(), k = await lightName(n, me()), l = {n, x:spot[0], y:spot[1], text, by:me(), at:Date.now()}; await put(k, l); lamps.push({k, ...l}); spot = null; $('lt').value = ''; $('lt').blur(); $('leave').hidden = true; marks(); lightHint(); } catch (x) { $('lt-say').textContent = oops(x); }
-  b.disabled = false;
-};
-
-/* ---------- the lock ---------- */
-$('digits').append(...[0, 1, 2, 3].map(i => {
-  const b = el('input'); b.inputMode = 'numeric'; b.maxLength = 1; b.pattern = '[0-9]'; b.setAttribute('aria-label', `Box ${i + 1} of 4`);
-  b.oninput = () => { b.value = b.value.replace(/\D/g, '').slice(-1); if (b.value) (b.nextElementSibling || b).focus(); tryLock(); };
-  b.onkeydown = e => { if (e.key === 'Backspace' && !b.value && b.previousElementSibling) b.previousElementSibling.focus(); };
-  b.onfocus = () => b.select(); return b;
-}));
-const boxes = () => [...$('digits').children];
-$('digits').onpaste = e => { const s = e.clipboardData.getData('text').replace(/\D/g, ''); if (s.length === 4) { e.preventDefault(); boxes().forEach((b, i) => { b.value = s[i]; }); tryLock(); } };
-$('four').onsubmit = e => { e.preventDefault(); tryLock(); };
-$('v-shut').onclick = () => $('vault').close();
-let untilT;
-function until(){
-  const m = Math.floor((BIRTHDAY - Date.now()) / 60000), d = Math.floor(m / 1440), h = Math.floor(m / 60) % 24, n = (x, w) => x + ' ' + w + (x === 1 ? '' : 's');
-  $('until').textContent = m < 0 ? '' : (d ? n(d, 'day') + ', ' + n(h, 'hour') : h ? n(h, 'hour') + ', ' + n(m % 60, 'minute') : n(m + 1, 'minute')) + ' to go';
-}
-function vault(){ boxes().forEach(b => { b.value = ''; }); until(); clearInterval(untilT); untilT = setInterval(until, 20000); $('vault').showModal(); boxes()[0].focus(); }
-$('vault').onclose = () => clearInterval(untilT);
-async function tryLock(){
-  const s = boxes().map(b => b.value).join(''); if (s.length < 4) return;
-  if ((await sha(s + '|' + secret)).slice(0, 32) !== LOCK) {
-    $('digits').classList.add('no'); setTimeout(() => { $('digits').classList.remove('no'); boxes().forEach(b => { b.value = ''; }); boxes()[0].focus(); }, 450); return;
-  }
-  unlocked = morningOn = true; keepAt('ks-unlocked', true); $('vault').close(); go('bday');
-}
-
-/* ---------- birthday morning ---------- */
+function voices(){ $('vo-list').replaceChildren(...notes('xmas').filter(v => !v.text).map(v => { const b = row(v), f = b.onclick; b.querySelector('small').textContent = niceDay(v.at) + (v.secs ? ', ' + mmss(v.secs) : ''); b.onclick = () => { if (!heard.includes(v.id)) { heard.push(v.id); keepAt('ks-heard', heard); } f(); }; return b; })); }
 function morning(){
   const list = notes('bday'); $('b-title').textContent = data.hello; $('b-sub').textContent = 'Everyone here wrote you something.';
   $('cons').replaceChildren(...list.map(v => { const b = el('button', v.title, 'row'), s = el('span', v.from || words.p, heard.includes(v.id) ? '' : 'hot'); b.append(s); b.onclick = () => { showNote(v); s.className = ''; }; return b; }));
 }
 
-/* ---------- letters for later ---------- */
-function envelopes(){
-  const done = getAt('ks-letters', {}), all = (data.open || []).filter(l => l.text);
-  $('l-none').textContent = all.length ? 'Sealed until you need them.' : 'Nothing sealed yet. Check back soon.';
-  $('envelopes').replaceChildren(...all.map(l => {
-    const b = el('button', l.title, 'row'); b.append(el('span', done[l.id] ? 'Opened ' + new Date(done[l.id]).toLocaleDateString(undefined, {month:'long', day:'numeric'}) : 'Sealed', done[l.id] ? '' : 'hot'));
-    b.onclick = () => {
-      plain(true); $('t').textContent = l.title; $('x').hidden = false;
-      const show = () => { $('x').textContent = l.text; $('wait').hidden = true; $('keep').textContent = 'Close'; $('keep').onclick = () => $('slip').close(); };
-      if (done[l.id]) show();
-      else {
-        $('x').textContent = 'You can only open it for the first time once. Is it time?'; $('wait').hidden = false; $('wait').onclick = () => $('slip').close(); $('keep').textContent = 'Open it';
-        $('keep').onclick = () => { done[l.id] = Date.now(); keepAt('ks-letters', done); show(); envelopes(); };
-      }
-      $('slip').showModal();
-    }; return b;
-  }));
+/* the mailbox: today's question, and letters to each other */
+const post = () => [...bits.m.map(m => ({id:m.k, by:m.by, text:m.text || m.act || '', at:m.at, mine:m.by === me()})), ...notes('xmas').filter(v => v.text).map(v => ({id:v.id, by:'p', title:v.title, text:v.text, at:v.at, mine:me() === 'p', kept:true}))].sort((a, b) => b.at - a.at);
+const unread = () => post().filter(m => !m.mine && !heard.includes(m.id));
+function drawMail(){
+  $('ml-q').textContent = !names ? '' : q0.a && q0.b ? 'Both in' : q0.a ? `Waiting for ${words[them()]}` : q0.b ? `${words[them()]} answered` : 'Your turn'; $('ml-for').textContent = `Write ${words[them()]} a letter`;
+  const l = post(); $('ml-none').hidden = !!l.length;
+  $('ml-list').replaceChildren(...l.map(m => { const b = el('button', m.title || (m.text.length > 34 ? m.text.slice(0, 32).trimEnd() + '…' : m.text), 'row'), fresh = !m.mine && !heard.includes(m.id); b.append(el('span', fresh ? 'New' : (m.mine ? 'You, ' : '') + niceDay(m.at), fresh ? 'hot' : ''));
+    b.onclick = () => { plain(true); $('t').textContent = m.title || (m.mine ? `To ${words[them()]}` : `From ${words[m.by]}`); $('x').hidden = false; $('x').textContent = m.text; $('slot').append(el('p', niceDay(m.at), 'quiet')); if (m.mine && !m.kept) $('slot').append(removeBtn(m.id, () => $('slip').close())); if (fresh) { heard.push(m.id); keepAt('ks-heard', heard.slice(-900)); } $('slip').showModal(); drawMail(); }; return b; }));
+}
+$('ml-t').value = getAt('ks-letter', ''); $('ml-t').oninput = () => keepAt('ks-letter', $('ml-t').value);
+$('ml').onsubmit = async e => { e.preventDefault(); const t = $('ml-t').value.trim(), b = $('ml').querySelector('.solid'); if (!t) { $('ml-say').textContent = 'Write something first.'; return; } b.disabled = true; $('ml-say').textContent = 'Mailing it…'; try { await put(stamp('m'), {by:me(), text:t, act:'', at:Date.now()}); $('ml-t').value = ''; keepAt('ks-letter', ''); await together(); $('ml-say').textContent = 'Mailed.'; } catch (x) { $('ml-say').textContent = oops(x); } b.disabled = false; };
+
+/* one light a day each */
+let lamps = [];
+const lightName = async (n, w) => 'w' + (await sha(data.audioKey + '|light|' + n + '|' + w)).slice(0, 24);
+async function loadLights(){ lamps = (await Promise.all([...names.keys()].filter(k => k[0] === 'w').map(async k => ({k, ...await get(k)})))).sort((a, b) => a.at - b.at); drawHome(); drawLights(); }
+function drawLights(){
+  const up = lamps.some(l => l.by === me() && l.n === today()); $('leave').hidden = up || !names; $('lt-top').textContent = !names ? 'Loading…' : up ? 'Yours is up for today.' : 'Leave a few words from today and one more bulb lights up over the windows.';
+  $('lt-list').replaceChildren(...[...lamps].reverse().map(l => { const d = el('div', null, 'lit'), t = el('div', l.text); t.append(el('small', `${l.by === me() ? 'You' : words[l.by]}, ${niceDay(l.at)}`)); d.append(el('i', null, l.by), t); return d; }));
+}
+$('leave').onsubmit = async e => {
+  e.preventDefault(); const text = $('lt').value.trim(), b = $('leave').querySelector('.solid'); if (!text) { $('lt-say').textContent = 'Write a few words first.'; return; } b.disabled = true; $('lt-say').textContent = 'Lighting it…';
+  try { const n = today(), k = await lightName(n, me()), l = {n, x:+(.1 + rand(800) / 1000).toFixed(3), y:+(.08 + rand(500) / 1000).toFixed(3), text, by:me(), at:Date.now()}; await put(k, l); lamps.push({k, ...l}); $('lt').value = $('lt-say').textContent = ''; drawHome(); drawLights(); } catch (x) { $('lt-say').textContent = oops(x); }
+  b.disabled = false;
+};
+
+/* the same Sudoku for both of you, every day */
+const SEEDS = ["000000789450080123009020400034000091507801200001230007000070000670002000910000678", "000000709400780000089020006200007000060800034001004067040000002608012005900305600", "003456000006780120000000000200060801060890200090204560040008910608902345002000000", "023000080406089100700000050030000800000001200890030067000600910008910005010345000", "020006789000000000080100406000500001500000234091030560340078012600000340000000008", "120050009400009003000100050034007000000001204890204060040608002078010000902040000", "000400789456089100009120406030567890060000004800004567000008012078010300010300678", "020456709056089000000000406234500001560000000801030500040600012608000040000340670", "020000709400700100089020056000500001060001204090004060040000010000902300012305070", "003006780456080103089000056200560801067091034800000500300670010600012005912040600", "000056780050700100089023050030007090060800200001200000340070000608010000000005678", "100450700450009100009123006034500801007890200890230000305678910070010340000305008"];
+let su = null, suT;
+const suName = async (n, w) => 's' + (await sha(data.audioKey + '|sudoku|' + n + '|' + w)).slice(0, 24);
+function daily(day){
+  let s = Number(day.replaceAll('-', '')); const r = n => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return Math.floor(s / 4294967296 * n); };
+  const mix = a => { for (let i = a.length - 1; i > 0; i--) { const j = r(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }, axis = () => mix([0,1,2]).flatMap(g => mix([0,1,2]).map(i => 3 * g + i));
+  const seed = SEEDS[r(SEEDS.length)], rows = axis(), cols = axis(), pal = [0, ...mix([1,2,3,4,5,6,7,8,9])]; return rows.flatMap(y => cols.map(x => pal[+seed[9 * y + x]]));
+}
+const NINE = [1,2,3,4,5,6,7,8,9], sees = (i, j) => i !== j && (i % 9 === j % 9 || (i / 9 | 0) === (j / 9 | 0) || ((i / 27 | 0) === (j / 27 | 0) && (i % 9 / 3 | 0) === (j % 9 / 3 | 0)));
+function solve(b){ let at = -1, best = null; for (let i = 0; i < 81; i++) if (!b[i]) { const c = NINE.filter(n => !b.some((v, j) => v === n && sees(i, j))); if (!best || c.length < best.length) { at = i; best = c; if (c.length < 2) break; } } if (at < 0) return true; for (const n of best) { b[at] = n; if (solve(b)) return true; } b[at] = 0; return false; }
+async function sudoku(){
+  const day = dayName(Date.now()); if (su?.day !== day) { const old = getAt('ks-sudoku', null), clues = daily(day), done = [...clues]; solve(done); su = {day, n:today(), clues, done, v:[...clues], p:{}, ms:0, end:0, ...(old?.day === day ? {v:old.v, p:old.p, ms:old.ms, end:old.end} : {}), sel:-1, pen:false}; }
+  drawSu(); clearInterval(suT); let last = Date.now(); suT = setInterval(() => { const t = Date.now(); if (now !== 'sudoku') return clearInterval(suT); if (!su.end && !document.hidden) { su.ms += Math.min(t - last, 1500); $('su-time').textContent = mmss(su.ms / 1000 | 0); if ((su.ms / 1000 | 0) % 5 === 0) keepSu(); } last = t; }, 1000); await suEnd();
+}
+const keepSu = () => keepAt('ks-sudoku', {day:su.day, v:su.v, p:su.p, ms:su.ms, end:su.end});
+function drawSu(){
+  const pick = su.v[su.sel], had = $('su').contains(document.activeElement); $('su-time').textContent = mmss(su.ms / 1000 | 0); $('su-left').textContent = su.end ? 'Finished' : su.v.filter(v => !v).length + ' to go';
+  $('su').replaceChildren(...su.v.map((v, i) => { const b = el('button', v || null), x = i % 9, y = i / 9 | 0, bad = v && !su.clues[i] && su.v.some((w, j) => w === v && sees(i, j)); b.type = 'button';
+    if (!v && su.p[i]?.length) b.append(el('small', su.p[i].join('')));
+    b.className = [su.clues[i] && 'g', (x === 2 || x === 5) && 'r', (y === 2 || y === 5) && 'b', bad ? 'bad' : i === su.sel ? 'sel' : pick && v === pick ? 'same' : ''].filter(Boolean).join(' '); b.setAttribute('aria-label', `Row ${y + 1}, column ${x + 1}, ${v || 'empty'}`); b.onclick = () => { su.sel = i; drawSu(); }; return b; }));
+  if (had && su.sel >= 0) $('su').children[su.sel].focus({preventScroll:true}); $('su-pad').hidden = !!su.end; $('su-pad').children[9].setAttribute('aria-pressed', su.pen);
+}
+function setSu(n){
+  const i = su.sel; if (su.end) return; if (i < 0) { $('su-say').textContent = 'Tap a square first.'; return; } if (su.clues[i]) return; $('su-say').textContent = '';
+  if (su.pen && n) { const p = su.p[i] || []; su.v[i] = 0; su.p[i] = p.includes(n) ? p.filter(x => x !== n) : [...p, n].sort(); }
+  else { su.v[i] = su.v[i] === n ? 0 : n; delete su.p[i]; if (su.v[i]) for (const j in su.p) if (sees(i, +j)) su.p[j] = su.p[j].filter(x => x !== n); }
+  if (su.v.every((v, j) => v === su.done[j])) { su.end = Date.now(); suEnd(); } else if (su.v.every(Boolean)) $('su-say').textContent = "It's full, but something's off."; keepSu(); drawSu();
+}
+$('su-pad').append(...NINE.map(n => { const b = el('button', n); b.type = 'button'; b.onclick = () => setSu(n); return b; }), (() => { const b = el('button', 'Pencil'); b.type = 'button'; b.onclick = () => { su.pen = !su.pen; drawSu(); }; return b; })());
+addEventListener('keydown', e => { if (now !== 'sudoku' || $('slip').open || e.metaKey || e.ctrlKey) return; const m = {ArrowLeft:-1, ArrowRight:1, ArrowUp:-9, ArrowDown:9}[e.key]; if (m) { e.preventDefault(); su.sel = su.sel < 0 ? 40 : (su.sel + m + 81) % 81; drawSu(); } else if (/^[1-9]$/.test(e.key)) setSu(+e.key); else if (['Backspace', 'Delete', '0'].includes(e.key)) { e.preventDefault(); if (su.sel >= 0 && !su.clues[su.sel]) { su.v[su.sel] = 0; delete su.p[su.sel]; keepSu(); drawSu(); } } else if (e.key === 'p') { su.pen = !su.pen; drawSu(); } });
+async function suEnd(){
+  const o = words[them()], box = $('su-done'), say = t => { $('su-say').textContent = t; }; if (!names) return;
+  try {
+    const mine = await suName(su.n, me()), theirs = await suName(su.n, them()); if (su.end && !names.has(mine)) await put(mine, {n:su.n, ms:su.ms, at:Date.now()});
+    const y = names.has(theirs) ? await get(theirs) : null; box.replaceChildren(); if (!su.end) { if (y) say(`${o} finished today's. Your turn.`); return; } say('');
+    const x = await get(mine), a = Math.round(x.ms / 1000), b = y && Math.round(y.ms / 1000); box.append(el('h2', !y ? `You finished in ${mmss(a)}.` : a === b ? 'A tie. Exactly.' : a < b ? 'You won.' : `${o} won.`), el('p', y ? `You ${mmss(a)}, ${o} ${mmss(b)}.` : `${o} hasn't done today's yet.`));
+    if (y) { const s = el('button', 'Put it on the scoreboard', 'solid'); s.style.marginTop = '.8rem'; s.onclick = () => { go('rivalry'); $('g-game').value = 'Sudoku'; $('g-game').onchange(); who = a === b ? null : a < b ? me() : them(); whoPick(); }; box.append(s); }
+  } catch (e) { say(oops(e)); }
 }
 
 /* ---------- things you both add: answers and scores ----------
@@ -751,14 +636,15 @@ async function get(name){
   return have[name] = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:u.slice(0, 12)}, await audioKey(), u.slice(12))));
 }
 const oops = e => e instanceof TypeError ? "Couldn't connect. Check your internet and try again." : [401, 403, 404].includes(e.status) ? "This part isn't reachable right now. Tell " + words.p + ' to check the friends token.' : e.status ? "That didn't go through. Try again in a minute." : e.message;
+const SAY = ['a-say', 'g-say', 'ml-say', 'lt-say', 'li-say', 'dc-say', 'da-say', 'su-say'];
 function sync(){
   return syncing ||= (async () => {
-    if (!names) { $('a-say').textContent = 'Loading…'; $('g-say').textContent = ''; }
+    if (!names) $('a-say').textContent = 'Loading…';
     let list; try { list = await gh(US, 'GET', null, false, await ours()); } catch (e) { if (e.status !== 404) throw e; list = []; }
     if (list.length >= 1000) list = (await gh('https://api.github.com/repos/PrachixShah/ks-inbox/git/trees/HEAD:sky', 'GET', null, false, await ours())).tree.map(f => ({name:f.path, sha:f.sha}));
     names = new Map(list.map(f => [f.name, f.sha]));
-    await question(); await board(); await together(); await loadLights(); $('a-say').textContent = '';
-  })().catch(e => { $('a-say').textContent = oops(e); $('g-say').textContent = oops(e); }).finally(() => { syncing = null; });
+    await question(); await board(); await together(); await loadLights(); for (const k of SAY) if ($(k).dataset.bad) { $(k).textContent = ''; delete $(k).dataset.bad; } $('a-say').textContent = ''; if (now === 'mail') drawMail(); if (now === 'sudoku') suEnd();
+  })().catch(e => { for (const k of SAY) { $(k).textContent = oops(e); $(k).dataset.bad = 1; } $('lt-top').textContent = ''; }).finally(() => { syncing = null; });
 }
 setInterval(() => { if (!document.hidden && data && words && !$('today').hidden && document.activeElement?.tagName !== 'TEXTAREA') sync(); }, 60000);
 const dayName = t => new Intl.DateTimeFormat('en-CA', {timeZone:'America/Toronto', year:'numeric', month:'2-digit', day:'2-digit'}).format(t);
@@ -798,16 +684,16 @@ async function question(){
 /* ---------- deciding, lists, dates and checking in ----------
    Same store as the answers. First letter of the file name says what it is:
    d daily pick, c a decision, l list item, x list item done, e date, k check-in nudge. */
-let bits = {g:[], c:[], l:[], x:[], e:[], k:[], d:[]}, kindNow = 'food', listNow = 'here', out = new Set(), extra = {}, result = '', vetoed = false;
-const KINDS = {food:'Food', here:'In person', online:'Online'};
+let bits = {g:[], c:[], l:[], x:[], e:[], m:[], d:[]}, kindNow = 'food', listNow = 'here', out = new Set(), extra = {}, result = '', vetoed = false;
+const KINDS = {food:'Food', wine:'Wine', here:'In person', online:'Online'};
 const stamp = l => l + Date.now() + newId().slice(0, 6);
 const weekday = t => new Date(t).toLocaleDateString('en-CA', {weekday:'long', timeZone:'America/Toronto'});
 const niceDay = t => new Date(t).toLocaleDateString(undefined, {month:'long', day:'numeric'});
 const bin = async (k, after) => { const t = await ours(), f = await gh(US + '/' + k, 'GET', null, false, t); await gh(US + '/' + k, 'DELETE', {message:'Remove', sha:f.sha}, false, t); names.delete(k); await together(); after?.(); };
 function removeBtn(k){ const b = el('button', 'Remove', 'line'); b.type = 'button'; b.onclick = async () => { if (b.textContent === 'Remove') { b.textContent = 'Sure?'; return; } b.disabled = true; try { await bin(k); } catch (e) { b.textContent = 'Try again'; b.disabled = false; } }; return b; }
 async function together(){
-  for (const l of 'gclxek') bits[l] = (await Promise.all([...names.keys()].filter(k => k[0] === l).sort().map(async k => ({k, ...await get(k)}))));
-  await pickDay(); drawHome(); drawDecide(); drawLists(); drawDates(); if (!$('ck').children.length) drawCheck();
+  for (const l of 'gclxem') bits[l] = (await Promise.all([...names.keys()].filter(k => k[0] === l).sort().map(async k => ({k, ...await get(k)}))));
+  await pickDay(); drawHome(); drawDecide(); drawLists(); drawDates(); if (now === 'mail') drawMail();
 }
 const listed = kind => { const done = new Set(bits.x.map(x => x.ref)); return [...words.lists[kind].map(text => ({k:'seed-' + kind + '-' + text, text})), ...bits.l.filter(x => x.kind === kind)].map(x => ({...x, done:done.has(x.k)})); };
 
@@ -855,7 +741,8 @@ $('dc-yes').onclick = async () => { const b = $('dc-yes'); b.disabled = true; tr
 $('dc-add').onsubmit = e => { e.preventDefault(); const v = $('dc-new').value.trim(); if (!v) return; (extra[kindNow] ||= []).push(v); $('dc-new').value = ''; $('dc-out').hidden = true; drawDecide(); };
 
 function drawLists(){
-  choose('li-kind', KINDS, listNow, k => { listNow = k; $('li-say').textContent = ''; drawLists(); });
+  $('li-head').textContent = listNow === 'food' ? 'Things to eat' : listNow === 'wine' ? 'Wine to try' : 'Things to do'; $('li-kind').hidden = PLAY[listNow] == null;
+  choose('li-kind', PLAY, listNow, k => { listNow = k; $('li-say').textContent = ''; drawLists(); });
   const line = x => {
     const l = el('div', null, 'item'), c = el('input'), s = el('span', x.text); c.type = 'checkbox'; c.checked = x.done; c.setAttribute('aria-label', 'Done: ' + x.text);
     c.onchange = async () => { c.disabled = true; try { if (c.checked) await put(stamp('x'), {ref:x.k, by:me(), at:Date.now()}); else for (const d of bits.x.filter(d => d.ref === x.k)) await bin(d.k); await together(); } catch (e) { $('li-say').textContent = oops(e); c.checked = !c.checked; c.disabled = false; } };
@@ -863,6 +750,7 @@ function drawLists(){
   };
   const all = listed(listNow), done = all.filter(x => x.done); $('li-open').replaceChildren(...all.filter(x => !x.done).reverse().map(line)); $('li-done').replaceChildren(...done.map(line)); $('li-past').hidden = !done.length;
 }
+const PLAY = {here:KINDS.here, online:KINDS.online}; $('li-pick').onclick = () => go('decide', listNow); $('ml-today').onclick = () => go('today');
 $('li-add').onsubmit = async e => { e.preventDefault(); const v = $('li-new').value.trim(), b = e.target.querySelector('button'); if (!v) return; b.disabled = true; $('li-say').textContent = 'Adding…'; try { await put(stamp('l'), {kind:listNow, text:v, by:me(), at:Date.now()}); $('li-new').value = ''; $('li-say').textContent = ''; await together(); } catch (x) { $('li-say').textContent = oops(x); } b.disabled = false; };
 
 const away = d => Math.round((Date.parse(d) - (FIRST + (Date.parse(dayName(Date.now())) - FIRST))) / 864e5);
@@ -875,33 +763,6 @@ function drawDates(){
   }) : [el('p', 'Nothing yet. When do you see each other next?', 'quiet')]));
 }
 $('da-add').onsubmit = async e => { e.preventDefault(); const b = e.submitter || e.target.querySelector('.solid'); b.disabled = true; $('da-say').textContent = 'Adding…'; try { await put(stamp('e'), {title:$('da-t').value.trim(), date:$('da-d').value, by:me(), at:Date.now()}); e.target.reset(); $('da-say').textContent = 'Added.'; await together(); } catch (x) { $('da-say').textContent = oops(x); } b.disabled = false; };
-
-/* answers stay on this phone; only the lines someone chooses to share are sent */
-const SCALE = ['Yes', 'Mostly', 'Needs some love'], WEEK = 7 * 864e5;
-function drawCheck(){
-  const f = $('ck'), last = getAt('ks-check', null), other = words[them()], a = {}; $('ck-top').textContent = `Once a week or so. Your answers stay on this phone, and ${other} only gets the ones you choose to share.`;
-  const share = (d, text) => { const l = el('label'), c = el('input'); c.type = 'checkbox'; c.dataset.share = ''; l.append(c, `Tell ${other}`); d.append(l); d.said = text; };
-  const rows = words.check.map((q, i) => { const d = el('div', null, 'ck'), g = el('div', null, 'choose'); d.append(el('p', q)); g.setAttribute('role', 'group'); g.setAttribute('aria-label', q);
-    g.append(...SCALE.map((s, j) => { const b = el('button', s); b.type = 'button'; b.setAttribute('aria-pressed', 'false'); b.onclick = () => { a[i] = j; [...g.children].forEach((y, k) => y.setAttribute('aria-pressed', k === j)); }; return b; }));
-    if (last?.a?.[i] != null) d.append(el('p', 'Last time: ' + SCALE[last.a[i]].toLowerCase(), 'quiet')); d.append(g); share(d, () => a[i] == null ? '' : `${q}: ${SCALE[a[i]].toLowerCase()}`); return d; });
-  for (const q of ['Something that\'s really working', 'Something I\'d love more of']) { const d = el('div', null, 'ck'), t = el('textarea'), p = el('p', q); t.rows = 2; t.maxLength = 400; t.setAttribute('aria-label', q); d.append(p, t); share(d, () => t.value.trim() ? `${q}: ${t.value.trim()}` : ''); rows.push(d); }
-  const b = el('button', 'Finish', 'solid wide'); f.replaceChildren(...rows, b);
-  f.onsubmit = async e => {
-    e.preventDefault(); const send = rows.filter(d => d.querySelector('[data-share]').checked).map(d => d.said()).filter(Boolean); b.disabled = true; $('ck-say').textContent = send.length ? 'Sending…' : '';
-    try { if (send.length) await put(stamp('k'), {lines:send, by:me(), at:Date.now()}); keepAt('ks-check', {a, at:Date.now()}); f.replaceChildren(); $('ck-say').textContent = send.length ? `Done. ${other} will see what you shared.` : 'Done. That one stays with you.'; await together(); drawCheck(); } catch (x) { $('ck-say').textContent = oops(x); b.disabled = false; }
-  };
-}
-let q0 = {a:false, b:false};
-function drawHome(){
-  const other = words[them()], fresh = notes('xmas').filter(v => !heard.includes(v.id)).length, sealed = (data.open || []).filter(l => l.text && !getAt('ks-letters', {})[l.id]).length, l = coming()[0], c = getAt('ks-check', null), seenN = getAt('ks-nudges', []);
-  const w = k => bits.g.filter(x => x.who === k).length, a = w(me()), b = w(them()), ideas = Object.keys(KINDS).reduce((s, k) => s + listed(k).filter(x => !x.done).length, 0), left = notes('bday').filter(v => !heard.includes(v.id)).length;
-  $('h-head').textContent = unlocked && left ? data.hello : q0.b && !q0.a ? `${other} answered. Your turn.` : fresh ? (fresh === 1 ? 'There\'s a new note for you.' : `There are ${fresh} notes for you.`) : `Hi, ${words[me()]}.`;
-  const mineUp = lamps.some(l => l.by === me() && l.n === today()), newL = lamps.filter(l => l.by === them() && !seenL().includes(l.k)).length;
-  const rows = [['today', 'Today\'s question', q0.a && q0.b ? 'Both in' : q0.a ? `Waiting for ${other}` : 'Your turn', !q0.a], ['sky', 'Notes', fresh ? fresh + ' new' : 'All read', fresh], ['lights', 'Our lights', newL ? newL + ' new' : mineUp ? lamps.length + ' up there' : 'Leave today\'s', newL || !mineUp], ['letters', 'Letters for later', sealed ? sealed + ' sealed' : ''], ['decide', 'Decide something', bits.c.length ? 'Last: ' + bits.c.at(-1).pick : 'So nobody has to pick'], ['lists', 'Things to do', ideas + ' ideas'], ['dates', 'Dates', l ? (l.n === 0 ? l.title + ' today' : `${l.n} ${l.n === 1 ? 'day' : 'days'} to ${l.title}`) : 'Add one'], ['check', 'Check in', !c ? 'How are we doing?' : Date.now() - c.at > WEEK ? 'It\'s been a week' : 'Done ' + niceDay(c.at)], ['pick', 'Games', a + b ? (a === b ? `Tied at ${a}` : a > b ? `You lead ${a} to ${b}` : `${other} leads ${b} to ${a}`) : '']];
-  if (unlocked) rows.unshift(['bday', 'Your birthday', left ? left + ' to open' : 'All opened', left]);
-  $('rows-h').replaceChildren(...rows.map(([id, name, s, hot]) => { const b = el('button', name, 'row'); b.append(el('span', s, hot ? 'hot' : '')); b.dataset.go = id; b.onclick = () => go(id); return b; })); $('s-line').textContent = a + b ? `${a} to ${b}` : 'Who\'s winning';
-  $('nudges').replaceChildren(...bits.k.filter(k => k.by === them() && !seenN.includes(k.k)).map(k => { const d = el('div', null, 'nudge'), b = el('button', 'Got it', 'solid'); d.append(el('span', `${words[k.by]} wanted you to know`), el('p', k.lines.join('\n')), b); b.onclick = () => { keepAt('ks-nudges', [...seenN, k.k].slice(-60)); drawHome(); }; return d; }));
-}
 
 let who = null;
 function whoPick(){
@@ -1042,14 +903,14 @@ function step(){
 function settle(){ for (let i = 0; i < 400; i++) step(); }
 function draw(){
   c.clearRect(0, 0, 600, 600);
-  c.fillStyle = '#1b2743'; c.beginPath(); c.arc(300, 300, R, 0, 7); c.fill();
-  c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '500 40px "Instrument Sans",sans-serif';
+  c.fillStyle = '#7f9db0'; c.beginPath(); c.arc(300, 300, R, 0, 7); c.fill();
+  c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '500 40px "Pixelify Sans",monospace';
   for (const b of balls) {
     c.save(); c.translate(b.x, b.y); c.rotate(b.a);
     c.fillStyle = colour(b.n); c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill();
-    c.fillStyle = '#1b2438'; c.fillText(b.n, 0, 3); c.restore();
+    c.fillStyle = '#3a1b1e'; c.fillText(b.n, 0, 3); c.restore();
   }
-  c.strokeStyle = '#FBF3E2'; c.lineWidth = 12; c.beginPath(); c.arc(300, 300, R, 0, 7); c.stroke();
+  c.strokeStyle = '#4a2220'; c.lineWidth = 12; c.beginPath(); c.arc(300, 300, R, 0, 7); c.stroke();
   c.lineCap = 'round'; c.lineWidth = 16; c.beginPath(); c.arc(300, 300, R - 36, 3.6, 4.25); c.stroke();
 }
 function frame(){
@@ -1123,10 +984,7 @@ $('fresh').onclick = () => {
   sure = false; $('fresh').textContent = 'New card'; $('b-say').textContent = ''; deal(true);
 };
 $('w-go').onclick = () => { go('machine'); $('n').value = ''; $('n').focus(); $('say').textContent = 'Type your code: ' + card.code; };
-$('go-open').onclick = () => go('machine');
 $('w-score').onclick = () => { go('rivalry'); $('g-game').value = 'Bingo'; $('g-game').onchange(); $('g-note').focus(); };
-$('go-score').onclick = () => go('rivalry');
-$('go-bingo').onclick = () => go('bingo');
 
 /* ---------- voice notes ---------- */
 const audioKey = () => crypto.subtle.importKey('raw', un64(data.audioKey), 'AES-GCM', false, ['encrypt','decrypt']);
@@ -1208,7 +1066,7 @@ async function edit(){
     f.querySelector('legend').textContent = f.querySelector('b').textContent = w.code;
     f.querySelector('input').value = w.title; f.querySelector('textarea').value = w.text; return f;
   }));
-  const base = '#box=' + secret; $('as-me').href = base; $('as-bday').href = base + '&see=birthday';
+  const base = '#box=' + secret + '&me=p'; $('as-me').href = base; $('as-bday').href = base + '&see=birthday';
   $('ltrs').replaceChildren(...data.open.map(ltr)); $('drops').value = (data.drops || words.drops).join('\n'); mine(); friends();
 }
 function mine(){

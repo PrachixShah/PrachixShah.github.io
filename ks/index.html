@@ -232,6 +232,12 @@ body.busy #hs-who,#hs-shelf.on~#hs-who{visibility:hidden}
 #mx-game h2{margin:.2rem 0}#mx-game p{margin:.2rem 0 .8rem}#mix.done :is(#mx-p,#mx-t,#mx-g,#mx-dump){display:none}#mx-free:not([hidden]){display:block}#mix:has(#mx-game[hidden]) #mx-serve{display:none}
 #mx-p button[hidden]{display:none}#mix .back{z-index:3}#mx-top{position:sticky;top:1.4rem;z-index:2;background:#efcf97;padding:.3rem 0}
 #hs-look{position:fixed;z-index:9;left:0;right:0;bottom:0;margin:0;padding:.5rem 1rem max(.5rem,env(safe-area-inset-bottom));background:#8a452c;color:#ffe9c4;text-align:center;font-size:1rem}#hs-look[hidden]{display:none}#hs-look button{border:0;background:none;color:inherit;text-decoration:underline;padding:.3rem;min-height:36px}
+/* Sunday */
+#su .sn{position:relative;background:#cfe0ee}#su .sn::after{content:'\2744\FE0E';position:absolute;right:1px;top:-1px;font:14px/1 sans-serif;color:#2f63a8;pointer-events:none}#su-snow{margin:.2rem 0 .7rem}
+#rc{position:relative;margin:.6rem 0 1rem}#rc>div{position:absolute;left:0;right:0;height:24px;display:flex;align-items:center;gap:.5rem;transition:transform .5s,opacity .3s}#rc span{flex:none;width:6.6rem;white-space:nowrap}#rc i{height:17px;width:0;border:2px solid var(--edge);transition:width .4s}#rc b{font-weight:400;white-space:pre}#rc .on b{color:#8a2f24}#rc-when{min-height:1.4em;margin:0}.ends #rc-now{white-space:normal;min-height:1.3em}
+#ck-tip{min-height:3.2em}
+#ck-c{display:block;width:min(100%,calc((100dvh - 260px)*1.13));aspect-ratio:150/132;margin:.4rem auto 1rem;image-rendering:pixelated;border:4px solid var(--edge);touch-action:none}
+#hs-in .row{width:100%}
 </style>
 </head>
 <body>
@@ -300,8 +306,26 @@ body.busy #hs-who,#hs-shelf.on~#hs-who{visibility:hidden}
   <button class="back">Back</button>
   <h1 id="fr-head" tabindex="-1">Friends' notes</h1>
   <p class="quiet">She only sees the ones you add, and not until her birthday part opens.</p>
+  <p><button class="solid" id="fr-try">Walk through the party</button></p>
   <p id="fr-say" role="status"></p>
   <div id="fr-list"></div>
+</main>
+
+<main class="view" id="race" hidden>
+  <button class="back">Back</button>
+  <h1 id="rc-head" tabindex="-1">The fight for Chair</h1>
+  <div class="ends"><span id="rc-now" role="status"></span></div><p class="quiet" id="rc-when"></p>
+  <div id="rc"></div>
+  <button class="line" id="rc-skip">Skip to the end</button>
+  <div id="rc-end" hidden><div id="rc-you"></div><p><button class="solid" id="rc-go">Go back to everyone</button></p></div>
+</main>
+
+<main class="view" id="cake" hidden>
+  <button class="back">Back</button>
+  <h1 id="ck-head" tabindex="-1"></h1>
+  <p id="ck-tip" role="status"></p>
+  <canvas id="ck-c" aria-label="A cake with 22 candles"></canvas>
+  <div id="ck-end" hidden><div id="ck-say"></div><p><button class="solid" id="ck-go">Back to the party</button></p></div>
 </main>
 
 <main class="view" id="clean" hidden>
@@ -383,6 +407,7 @@ body.busy #hs-who,#hs-shelf.on~#hs-who{visibility:hidden}
   <h1 id="su-head" tabindex="-1">Today's Sudoku</h1>
   <p class="quiet">You both get the same one. Fastest wins.</p>
   <div id="su-top"><span id="su-left"></span><span id="su-time"></span></div>
+  <p id="su-snow" hidden></p>
   <div id="su"></div><div id="su-pad"></div>
   <p id="su-say" role="status"></p><div id="su-done"></div>
 </main>
@@ -574,7 +599,7 @@ body.busy #hs-who,#hs-shelf.on~#hs-who{visibility:hidden}
   <div class="slip" id="paper"><div class="num" id="num"></div><h2 id="t"></h2><p id="x"></p><div id="slot"></div><button class="solid" id="keep">Close</button> <button class="line" id="wait" hidden>Not yet</button></div>
 </dialog>
 
-<script src="house.236515d781.js"></script>
+<script src="house.712b45908a.js"></script>
 <script>
 /* Notes and voice notes are encrypted before they reach GitHub. Opening them takes the
    long secret in the link (after #box=) plus the name on the tag. Never commit the secret.
@@ -650,7 +675,7 @@ async function loadWords(){
 // Anything from a friend waits for the birthday part, and anything unsigned stays hidden, unless it was moved by hand.
 const whenIs = v => v.when || ((v.from && clean(v.from) !== clean(words.p)) || /birthday/i.test(v.title) ? 'bday' : v.from ? 'xmas' : 'hide');
 const notes = w => [...(data.voices || []), ...(data.letters || []), ...bits.n.map(n => ({...n, id:n.k, when:'bday'}))].filter(v => whenIs(v) === w).sort((a, b) => a.at - b.at);
-const VIEWS = {chat:'ch-head', hundred:'hu-head', mail:'ml-head', voice:'vo-head', lights:'lt-head', today:'t-head', sudoku:'su-head', rivalry:'v-head', machine:'hello', bingo:'b-head', bday:'b-title', decide:'dc-head', lists:'li-head', dates:'da-head', write:'wr-head', status:'st-head', friends:'fr-head', auto:'au-head', clean:'cl-head', pantry:'pa-head', mix:'mx-head'};
+const VIEWS = {chat:'ch-head', hundred:'hu-head', mail:'ml-head', voice:'vo-head', lights:'lt-head', today:'t-head', sudoku:'su-head', rivalry:'v-head', machine:'hello', bingo:'b-head', bday:'b-title', decide:'dc-head', lists:'li-head', dates:'da-head', write:'wr-head', status:'st-head', friends:'fr-head', auto:'au-head', clean:'cl-head', race:'rc-head', cake:'ck-head', pantry:'pa-head', mix:'mx-head'};
 const LIVE = ['voice', 'write', 'hundred', 'chat', 'mail', 'lights', 'today', 'sudoku', 'rivalry', 'decide', 'lists', 'dates'], PARENT = {today:'mail', friends:'mail', auto:'status'};
 // before Christmas she can be in the house, but everything written for her waits until midnight
 const early = () => role === 'k' && !looking && Date.now() < OPENS;
@@ -665,7 +690,7 @@ function go(id, kind){
   house.away(); const v = $(id), b = v.querySelector('.back'); b.textContent = PARENT[id] || from !== 'home' ? 'Back' : 'Back to the house';
   if (id === 'lists') { listNow = kind || listNow; drawLists(); }
   if (id === 'decide') { if (kind) kindNow = kind; out = new Set(); $('dc-out').hidden = true; drawDecide(); }
-  if (id === 'bingo') deal(false); if (id === 'bday') morning(); if (id === 'voice') voices(); if (id === 'mail') drawMail(); if (id === 'chat') drawChat(true); if (id === 'hundred') hundred(); if (id === 'write') drawBooks(); if (id === 'status') drawStatus(); if (id === 'friends') approvals(); if (id === 'auto') autoPage(); if (id === 'clean') cleanMenu(); if (id === 'pantry') pantry(); if (id === 'mix') mixer(); if (id === 'lights') drawLights(); if (id === 'sudoku') sudoku();
+  if (id === 'bingo') deal(false); if (id === 'bday') morning(); if (id === 'voice') voices(); if (id === 'mail') drawMail(); if (id === 'chat') drawChat(true); if (id === 'hundred') hundred(); if (id === 'write') drawBooks(); if (id === 'status') drawStatus(); if (id === 'friends') approvals(); if (id === 'auto') autoPage(); if (id === 'clean') cleanMenu(); if (id === 'race') race(); if (id === 'cake') cakeView(); if (id === 'pantry') pantry(); if (id === 'mix') mixer(); if (id === 'lights') drawLights(); if (id === 'sudoku') sudoku();
   v.scrollTop = 0; $(VIEWS[id]).focus({preventScroll:true}); if (LIVE.includes(id)) sync();
 }
 const leave = () => { const to = PARENT[now] || from; from = 'home'; if (to === now || to === 'home') go('home'); else { now = 'home'; go(to); } };
@@ -687,8 +712,8 @@ let wordTag = '';
 async function begin(){
   busy = true; try { await loadWords(); } catch { $('nope').textContent = "The house didn't load. Check your connection and try again."; busy = false; return; } busy = false;
   start(); $('gate').hidden = true; $('house').hidden = false; document.body.classList.add('in'); const T = words.house, d = Date.now();
-  T.p = words.p; T.k = words.k; T.me = me(); const o = words[them()]; T.leaveV = `Leave ${o} a message`; T.writeL = `Write for ${o}`; T.addL = `Add one about ${o}`; if (T.me === 'p') { T.xmas = T.bday = T.back = `Welcome home, ${T.p}.`; T.mine = `You left something in here for ${o}.`; T.minePz = `This one's for ${o}. She has to find the pieces.`; T.pzSome = (n, of) => `${o} has found ${n} of ${of} pieces.`; T.pzAll = `${o} finished it.`; T.laptop = {h:`${o}'s laptop.`, p:T.laptop.p}; T.until = 'until she’s 22.'; } T.textL = `Text ${words[them()]}`; T.baitL = 'Rage bait her'; T.callL = 'Ask her to call you'; T.called = `${words[them()]} will see it next time she's here.`; T.poked = `${words[them()]} poked you back.`; if (d >= BIRTHDAY - 864e5 || T.me === 'p') T.home = ''; T.early = early(); if (T.early) { T.xmas = T.back; T.home = `Look around. The rest is wrapped until midnight.`; T.wait = () => ({h:'Not until midnight.', p:[`${untilOpen()} to go.`]}); } if (looking) T.home = `This is how ${T.k} sees it. Nothing you do here is saved.`; T.hi = () => d < BIRTHDAY - 864e5 ? T.xmas : d < BIRTHDAY ? T.back : d < BIRTHDAY + 864e5 ? T.bday : T.back;
-  try { house = House(T, {go, poke, text, layout, found:l => { if (early()) return; setStat({found:[...l]}).then(() => tell({o:1}), () => {}); }, letters:books, things:() => things(them()).map(x => x.text), isNew:t => !getAt('ks-drawers', []).includes(t), saw:t => { const s = getAt('ks-drawers', []); if (!s.includes(t)) keepAt('ks-drawers', [...s, t]); }, seen:id => { if (id && !heard.includes(id)) { heard.push(id); keepAt('ks-heard', heard); drawHome(); } }, out:() => { try { localStorage.removeItem('ks-word'); } catch {} location.reload(); },
+  T.p = words.p; T.k = words.k; T.me = me(); const o = words[them()]; T.leaveV = `Leave ${o} a message`; T.writeL = `Write for ${o}`; T.addL = `Add one about ${o}`; if (T.me === 'p') { T.xmas = T.bday = T.back = `Welcome home, ${T.p}.`; T.mine = `You left something in here for ${o}.`; T.minePz = `This one's for ${o}. She has to find the pieces.`; T.pzSome = (n, of) => `${o} has found ${n} of ${of} pieces.`; T.pzAll = `${o} finished it.`; T.laptop = {h:`${o}'s laptop.`, p:T.laptop.p}; T.until = 'until she’s 22.'; } T.textL = `Text ${words[them()]}`; T.baitL = 'Rage bait her'; T.callL = 'Ask her to call you'; T.called = `${words[them()]} will see it next time she's here.`; T.poked = `${words[them()]} poked you back.`; if (d >= BIRTHDAY - 864e5 || T.me === 'p') T.home = ''; if (T.me === 'k' && d >= BIRTHDAY && d < BIRTHDAY + 864e5) T.home = T.party.sub; T.early = early(); if (T.early) { T.xmas = T.back; T.home = `Look around. The rest is wrapped until midnight.`; T.wait = () => ({h:'Not until midnight.', p:[`${untilOpen()} to go.`]}); } if (looking) T.home = `This is how ${T.k} sees it. Nothing you do here is saved.`; T.hi = () => d < BIRTHDAY - 864e5 ? T.xmas : d < BIRTHDAY ? T.back : d < BIRTHDAY + 864e5 ? T.bday : T.back;
+  try { house = House(T, {dial, guest, cake:() => go('cake'), came:() => !!S_()?.includes('#cake'), go, poke, text, layout, found:l => { if (early()) return; setStat({found:[...l]}).then(() => tell({o:1}), () => {}); }, letters:books, things:() => things(them()).map(x => x.text), isNew:t => !getAt('ks-drawers', []).includes(t), saw:t => { const s = getAt('ks-drawers', []); if (!s.includes(t)) keepAt('ks-drawers', [...s, t]); }, seen:id => { if (id && !heard.includes(id)) { heard.push(id); keepAt('ks-heard', heard); drawHome(); } }, out:() => { try { localStorage.removeItem('ks-word'); } catch {} location.reload(); },
     voices:() => { const v = said(them()); return {all:v.length, fresh:v.filter(v => !heard.includes(v.id)).length}; }}); } catch (e) { console.error(e); anew('house'); $('gate').hidden = false; $('house').hidden = true; $('nope').textContent = "The house didn't open. Close this and open it again."; return; }
   if (looking) { const b = $('hs-look'); b.hidden = false; b.firstChild.textContent = `You're looking around as ${words.k}. Nothing you do here is saved.`; b.querySelector('button').onclick = () => { try { delete Storage.prototype.x; } catch {} location.hash = new URLSearchParams({box:secret}); location.reload(); }; }
   drawHome(); sync().then(async () => { recN = await recName(me()); beat(true); keepRec(true); }, () => {}); if (me() === 'p' && hash.get('see') === 'birthday') { $('hs-menu').className = ''; go('bday'); }
@@ -724,7 +749,7 @@ const fold = (id, title, kids) => { const d = $(id), open = d.open; d.hidden = !
 const HELD = 1798166509810, held = (v, who) => { const q = bits.q.filter(q => q.ref === v.id).at(-1); return q ? q.hold : who === 'p' && v.at < HELD; };
 const said = who => mineSaid(who).filter(v => !held(v, who));
 const mineSaid = who => [...(who === 'p' ? notes('xmas').filter(v => !v.text) : []), ...bits.v.filter(v => v.by === who).map(v => ({...v, id:v.k, kept:false, title:v.title || 'A message'}))].sort((a, b) => b.at - a.at);
-const books = () => [...(me() === 'k' ? (data.open || []).filter(l => l.text).map(l => ({h:l.title, p:l.text.split(/\n+/)})) : []), ...bits.b.filter(b => b.by === them()).map(b => ({id:b.k, h:b.title, p:b.text.split(/\n+/)}))];
+const books = () => [...(me() === 'k' ? (data.open || []).filter(l => l.text).map(l => ({h:l.title, p:l.text.split(/\n+/)})) : []), ...(me() === 'k' ? crowd().filter(c => (house?.S.guests || []).includes(c.id)).flatMap(c => c.notes.filter(rainy).map(n => ({id:n.id, h:`Open when it's a bad day, from ${c.id}`, s:`Bad day, ${c.id}`, p:n.text.split(/\n+/)}))) : []), ...bits.b.filter(b => b.by === them()).map(b => ({id:b.k, h:b.title, p:b.text.split(/\n+/)}))];
 function voices(){
   const o = words[them()], one = v => { const b = row(v), f = b.onclick; b.querySelector('small').textContent = niceDay(v.at) + (v.secs ? ', ' + mmss(v.secs) : ''); b.onclick = () => { if (!heard.includes(v.id)) { heard.push(v.id); keepAt('ks-heard', heard); } f(); }; return b; }, l = said(them());
   $('vo-from').textContent = l.length ? `From ${o}` : `Nothing from ${o} yet.`; $('vo-list').replaceChildren(...l.map(one)); fold('vo-mine', `Your recordings for ${o}`, mineSaid(me()).map(v => {
@@ -796,6 +821,7 @@ const NINE = [1,2,3,4,5,6,7,8,9], sees = (i, j) => i !== j && (i % 9 === j % 9 |
 function solve(b){ let at = -1, best = null; for (let i = 0; i < 81; i++) if (!b[i]) { const c = NINE.filter(n => !b.some((v, j) => v === n && sees(i, j))); if (!best || c.length < best.length) { at = i; best = c; if (c.length < 2) break; } } if (at < 0) return true; for (const n of best) { b[at] = n; if (solve(b)) return true; } b[at] = 0; return false; }
 async function sudoku(){
   const day = dayName(Date.now()); if (su?.day !== day) { const old = getAt('ks-sudoku', null), clues = daily(day), done = [...clues]; solve(done); su = {day, n:today(), clues, done, v:[...clues], p:{}, ms:0, end:0, ...(old?.day === day ? {v:old.v, p:old.p, ms:old.ms, end:old.end} : {}), sel:-1, pen:false}; }
+  $('su-snow').hidden = !snowy().length; if (snowy().length) $('su-snow').textContent = words.house.party[su.end ? 'dial' : 'snow'];
   drawSu(); clearInterval(suT); let last = Date.now(); suT = setInterval(() => { const t = Date.now(); if (now !== 'sudoku') return clearInterval(suT); if (!su.end && !document.hidden) { su.ms += Math.min(t - last, 1500); $('su-time').textContent = mmss(su.ms / 1000 | 0); if ((su.ms / 1000 | 0) % 5 === 0) keepSu(); } last = t; }, 1000); await suEnd();
 }
 const keepSu = () => keepAt('ks-sudoku', {day:su.day, v:su.v, p:su.p, ms:su.ms, end:su.end});
@@ -803,14 +829,14 @@ function drawSu(){
   const pick = su.v[su.sel], had = $('su').contains(document.activeElement); $('su-time').textContent = mmss(su.ms / 1000 | 0); $('su-left').textContent = su.end ? 'Finished' : su.v.filter(v => !v).length + ' to go';
   $('su').replaceChildren(...su.v.map((v, i) => { const b = el('button', v || null), x = i % 9, y = i / 9 | 0, bad = v && !su.clues[i] && su.v.some((w, j) => w === v && sees(i, j)); b.type = 'button';
     if (!v && su.p[i]?.length) b.append(el('small', su.p[i].join('')));
-    b.className = [su.clues[i] && 'g', (x === 2 || x === 5) && 'r', (y === 2 || y === 5) && 'b', bad ? 'bad' : i === su.sel ? 'sel' : pick && v === pick ? 'same' : ''].filter(Boolean).join(' '); b.setAttribute('aria-label', `Row ${y + 1}, column ${x + 1}, ${v || 'empty'}`); b.onclick = () => { su.sel = i; drawSu(); }; return b; }));
+    b.className = [su.clues[i] && 'g', (x === 2 || x === 5) && 'r', (y === 2 || y === 5) && 'b', snowy().includes(i) && 'sn', bad ? 'bad' : i === su.sel ? 'sel' : pick && v === pick ? 'same' : ''].filter(Boolean).join(' '); b.setAttribute('aria-label', `Row ${y + 1}, column ${x + 1}, ${v || 'empty'}`); b.onclick = () => { su.sel = i; drawSu(); }; return b; }));
   if (had && su.sel >= 0) $('su').children[su.sel].focus({preventScroll:true}); $('su-pad').hidden = !!su.end; $('su-pad').children[9].setAttribute('aria-pressed', su.pen);
 }
 function setSu(n){
   const i = su.sel; if (su.end) return; if (i < 0) { $('su-say').textContent = 'Tap a square first.'; return; } if (su.clues[i]) return; $('su-say').textContent = '';
   if (su.pen && n) { const p = su.p[i] || []; su.v[i] = 0; su.p[i] = p.includes(n) ? p.filter(x => x !== n) : [...p, n].sort(); }
   else { su.v[i] = su.v[i] === n ? 0 : n; delete su.p[i]; if (su.v[i]) for (const j in su.p) if (sees(i, +j)) su.p[j] = su.p[j].filter(x => x !== n); }
-  if (su.v.every((v, j) => v === su.done[j])) { su.end = Date.now(); suEnd(); } else if (su.v.every(Boolean)) $('su-say').textContent = "It's full, but something's off."; keepSu(); drawSu();
+  if (su.v.every((v, j) => v === su.done[j])) { su.end = Date.now(); suEnd(); if (snowy().length) $('su-snow').textContent = words.house.party.dial; } else if (su.v.every(Boolean)) $('su-say').textContent = "It's full, but something's off."; keepSu(); drawSu();
 }
 $('su-pad').append(...NINE.map(n => { const b = el('button', n); b.type = 'button'; b.onclick = () => setSu(n); return b; }), (() => { const b = el('button', 'Pencil'); b.type = 'button'; b.onclick = () => { su.pen = !su.pen; drawSu(); }; return b; })());
 addEventListener('keydown', e => { if (now !== 'sudoku' || $('slip').open || e.metaKey || e.ctrlKey) return; const m = {ArrowLeft:-1, ArrowRight:1, ArrowUp:-9, ArrowDown:9}[e.key]; if (m) { e.preventDefault(); su.sel = su.sel < 0 ? 40 : (su.sel + m + 81) % 81; drawSu(); } else if (/^[1-9]$/.test(e.key)) setSu(+e.key); else if (['Backspace', 'Delete', '0'].includes(e.key)) { e.preventDefault(); if (su.sel >= 0 && !su.clues[su.sel]) { su.v[su.sel] = 0; delete su.p[su.sel]; keepSu(); drawSu(); } } else if (e.key === 'p') { su.pen = !su.pen; drawSu(); } });
@@ -915,6 +941,7 @@ $('st').onsubmit = async e => { e.preventDefault(); $('st-t').blur(); $('st-say'
 let waiting = 0, inKey = null;
 async function countFriends(){ if (me() !== 'p' || !data.inboxKey) return; try { waiting = (await gh(INBOX, 'GET', null, false, await ours())).filter(f => f.name.endsWith('.bin')).length; } catch (e) { if (e.status === 404) waiting = 0; } drawHome(); if (now === 'mail') drawMail(); }
 async function approvals(){
+  $('fr-try').onclick = () => { go('home'); trial = []; house.partyOff(); startParty(); house.toast('A run-through. Nothing here is saved, and she can\'t see it.'); };
   const say = $('fr-say'), box = $('fr-list'); say.textContent = 'Looking…'; box.replaceChildren();
   try {
     const t = await ours(); let files; try { files = await gh(INBOX, 'GET', null, false, t); } catch (e) { if (e.status !== 404) throw e; files = []; } files = files.filter(f => f.type === 'file' && f.name.endsWith('.bin')); waiting = files.length; drawHome();
@@ -938,7 +965,7 @@ function approve(f, v, t, count){
 
 /* a direct line between the two phones while both are home. The encrypted store only passes the introductions. */
 let pc = null, dc = null, line_ = 0, tries = 0, tryAt = 0, callId = '', heardAt = 0, theirAct = '', lastPos = '', posAt = 0;
-const ACTS = {chat:'Texting you', shelf:'At the bookshelf', panel:'Reading something', deco:'Moving furniture', sudoku:'Doing the Sudoku', rivalry:'At the scoreboard', bingo:'Playing bingo', machine:'At the prize machine', mail:'Checking the mail', today:"Answering today's question", lists:'Looking at the list', decide:'Deciding something', lights:'Looking at our lights', voice:'At the answering machine', write:'Writing you something', dates:'Looking at our dates', status:'Changing her status', clean:'Cleaning', pantry:'Organizing the pantry', mix:'Making a drink', hundred:'Writing you something'};
+const ACTS = {chat:'Texting you', shelf:'At the bookshelf', panel:'Reading something', deco:'Moving furniture', sudoku:'Doing the Sudoku', rivalry:'At the scoreboard', bingo:'Playing bingo', machine:'At the prize machine', mail:'Checking the mail', today:"Answering today's question", lists:'Looking at the list', decide:'Deciding something', lights:'Looking at our lights', voice:'At the answering machine', write:'Writing you something', dates:'Looking at our dates', status:'Changing her status', clean:'Cleaning', race:'Watching the fight for Chair', cake:'Blowing out her candles', pantry:'Organizing the pantry', mix:'Making a drink', hundred:'Writing you something'};
 const linked = () => line_ === 1 && dc?.readyState === 'open' && Date.now() - heardAt < 6000;
 const tell = m => { try { if (dc?.readyState === 'open') dc.send(JSON.stringify(m)); } catch {} };
 const RTC = {iceServers:[{urls:['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478']}]};
@@ -1099,13 +1126,13 @@ $('mx-none').onclick = () => { house.drink(0); go('home'); };
 
 /* what each of us has done in here, kept in the shared box as well as on the phone, so a new phone, a new icon or an update starts where we left off.
    Nothing is ever written before the saved copy has been read, and the two are always combined. */
-const recName = async w => 'r' + (await sha(data.audioKey + '|kept|' + w)).slice(0, 24), LATE = ['opened', 'card', 'called', 'drink', 'su'], MANY = ['found', 'heard', 'drawers'], MOST = ['sat', 'goose', 'clean', 'chat'];
+const recName = async w => 'r' + (await sha(data.audioKey + '|kept|' + w)).slice(0, 24), LATE = ['opened', 'card', 'called', 'drink', 'su'], MANY = ['found', 'heard', 'drawers', 'guests'], MOST = ['sat', 'goose', 'clean', 'chat'];
 let recN = '', recSha = null, recWas = '', recBusy = false, recNext = 0, looked = false;
 const noMs = x => JSON.stringify(x, (k, v) => k === 'ms' ? undefined : v), blank = v => !v || Array.isArray(v) && !v.length;
 function mineNow(){
   const S = house.S, day = dayName(Date.now()), s = getAt('ks-sudoku', null), v = {opened, card, called, drink:S.drink || 0, su:s?.day === day ? s : null}, last = getAt('ks-last', {}), at = {}, l2 = {};
   for (const k of LATE) { const j = noMs(v[k] ?? null), o = last[k]; at[k] = !o ? (blank(v[k]) ? 0 : 1) : o[0] === j ? o[1] : k === 'su' && !v[k] ? 0 : Date.now(); l2[k] = [j, at[k]]; } keepAt('ks-last', l2);
-  return {found:me() === 'k' ? [...S.found] : [], heard:[...heard], drawers:getAt('ks-drawers', []), sat:S.sat || 0, goose:S.goose || 0, clean:getAt('ks-clean', {n:0}).n, chat:getAt('ks-chat', 0), ...v, at};
+  return {found:me() === 'k' ? [...S.found] : [], guests:me() === 'k' ? [...(S.guests || [])] : [], heard:[...heard], drawers:getAt('ks-drawers', []), sat:S.sat || 0, goose:S.goose || 0, clean:getAt('ks-clean', {n:0}).n, chat:getAt('ks-chat', 0), ...v, at};
 }
 function join(a, b){
   const o = {...b, at:{}}; for (const k of MANY) o[k] = [...new Set([...(b[k] || []), ...(a[k] || [])])]; for (const k of MOST) o[k] = Math.max(a[k] || 0, b[k] || 0);
@@ -1113,7 +1140,7 @@ function join(a, b){
 }
 function putBack(m){
   const S = house.S, last = getAt('ks-last', {}), set = (k, v, f) => { if (noMs(v ?? null) === (last[k] || [])[0]) return; f(v); last[k] = [noMs(v ?? null), m.at[k]]; };
-  if (me() === 'k') house.setFound(m.found); S.sat = m.sat; S.goose = m.goose; for (const h of m.heard) if (!heard.includes(h)) heard.push(h);
+  if (me() === 'k') { house.setFound(m.found); S.guests = [...new Set([...(S.guests || []), ...m.guests])]; } S.sat = m.sat; S.goose = m.goose; for (const h of m.heard) if (!heard.includes(h)) heard.push(h);
   keepAt('ks-heard', heard); keepAt('ks-drawers', m.drawers); keepAt('ks-clean', {n:m.clean}); keepAt('ks-chat', m.chat);
   if (now === 'home') { set('opened', m.opened, v => { opened = v || []; keepAt('ks-opened', opened); fill(); kept(); }); set('card', m.card, v => { card = v; keepAt('ks-card', v); }); set('called', m.called, v => { called = v || []; keepAt('ks-called', called); }); set('drink', m.drink, v => { S.drink = v; }); }
   if (m.su && (now === 'home' || now === 'sudoku')) set('su', m.su, v => { keepAt('ks-sudoku', v); if (su?.day === v.day) { Object.assign(su, {v:[...v.v], p:{...v.p}, ms:v.ms, end:v.end}); if (now === 'sudoku') drawSu(); } });
@@ -1139,10 +1166,89 @@ async function keepRec(hurry){
       const iv = crypto.getRandomValues(new Uint8Array(12)), box = new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM', iv}, await audioKey(), new TextEncoder().encode(JSON.stringify(m)))), all = new Uint8Array(12 + box.length); all.set(iv); all.set(box, 12); putBack(m);
       try { const q = await gh(US + '/' + recN, 'PUT', {message:'Add', content:b64(all), ...(f && {sha:f.sha})}, false, t); recSha = q.content?.sha || ''; names.set(recN, recSha); break; } catch (e) { if (i > 3 || ![409, 422].includes(e.status)) throw e; await new Promise(z => setTimeout(z, 300 + 500 * i)); }
     }
-    recWas = noMs(mineNow()); pieces();
+    recWas = noMs(mineNow()); pieces(); resume();
   } catch (e) { recNext = Date.now() + 15000; } recBusy = false;
 }
 setInterval(() => { if (!document.hidden) keepRec(); }, 3000);
+
+/* Sunday: everyone comes over */
+let trial = null, partyOn = false; const S_ = () => trial || house?.S.guests, W_ = () => words.house.party;
+const mark = x => { const l = S_() || []; if (l.includes(x)) return; if (trial) { trial.push(x); return; } if (looking) return; house.S.guests = [...l, x]; keepAt('ks-house', house.S); keepRec(true); };
+// four squares, read like a book, that spell the number: as many as possible still empty, and well spread out
+let snowOf = null; const snowy = () => {
+  if (!su || su.day !== '2026-12-27') return []; if (snowOf) return snowOf; const at = [...W_().code].map(n => su.done.flatMap((v, i) => v === +n ? [i] : [])); let best = null, top = -1;
+  for (const a of at[0]) for (const b of at[1]) if (b > a) for (const c of at[2]) if (c > b) for (const d of at[3]) if (d > c) { const l = [a, b, c, d], s = l.filter(i => !su.clues[i]).length * 100 + Math.min(b - a, c - b, d - c, 20) + (new Set(l.map(i => i % 9)).size) * 3; if (s > top) { top = s; best = l; } }
+  return snowOf = best || [];
+};
+const rainy = n => /bad day/i.test(n.title) && n.text;
+// every friend, with what they left in the order it came in; a recording and its placeholder text count once
+function crowd(){
+  if (!words?.house?.party) return []; const by = new Map(), P = W_();
+  for (const v of notes('bday')) { if (!v.from || clean(v.from) === clean(words.p)) continue; const f = v.from.trim(), id = Object.keys(P.look).find(n => clean(n) === clean(f) || f.toLowerCase().startsWith(n.toLowerCase() + ' ')) || f; if (!by.has(id)) by.set(id, []); const l = by.get(id), twin = l.find(x => x.at === v.at); if (twin) { if (v.text && v.text.length > 12) twin.text = v.text; if (!v.text) twin.voice = v; twin.ids.push(v.id); } else l.push({id:v.id, ids:[v.id], title:v.title, at:v.at, text:v.text && v.text.length > 12 ? v.text : '', voice:v.text ? null : v, raw:v.text}); }
+  let extra = 0; return [...by].map(([id, l]) => ({id, look:P.look[id] ?? extra++ % 13, say:P.say[id] || '', notes:l.sort((a, b) => a.at - b.at).map(n => ({...n, text:n.text || (n.voice ? '' : n.raw)}))}));
+}
+const waves = () => { const all = crowd(), named = new Set(W_().groups.flat()), G = W_().groups.map(g => g.map(n => all.find(c => c.id === n)).filter(Boolean)), more = all.filter(c => !named.has(c.id)); if (more.length) G.splice(-1, 0, more); return G.filter(g => g.length); };
+function dial(code){
+  if (clean(code) !== W_().code || (me() === 'k' && Date.now() < BIRTHDAY)) return W_().soon; if (partyOn) { house.close(); return true; }
+  house.panel({h:W_().hello.h, p:W_().hello.p, b:[['Not yet', () => { house.close(); house.toast(W_().later); }], ['Let them in', () => { house.close(); mark('#in'); startParty(); }]]}); return true;
+}
+function resume(){ if (partyOn || trial || me() !== 'k' || looking || !(house.S.guests || []).includes('#in') || now !== 'home' || !['play', 'menu'].includes(house.mode)) return; if (Date.now() > BIRTHDAY + 2 * 864e5 && house.S.guests.includes('#cake')) return; startParty(); }
+function startParty(){
+  partyOn = true; if (trial) mark('#in');
+  house.party('guests.png', bad => { if (bad) { partyOn = false; house.toast("The guests didn't load. Check your connection and dial again."); return; } const seen = S_() || [], G = waves(); let i = 0; while (i < G.length && G[i].every(c => seen.includes(c.id))) i++; house.arrive(G.slice(0, i).flat().map(guestOf)); if (i < G.length && G[i].some(c => seen.includes(c.id))) house.arrive(G[i].map(guestOf)); else next(); if (i >= G.length) after_(); });
+}
+const guestOf = c => ({id:c.id, look:c.look, gift:!(S_() || []).includes(c.id)}), here = id => house.guests().some(o => o.id === id), listNames = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' and ' + l.at(-1);
+function next(){
+  const G = waves(), g = G.find(g => g.some(c => !here(c.id))); if (!g) return;
+  setTimeout(() => { if (!partyOn) return; house.knock(() => { house.arrive(g.map(guestOf), true); const n = g.map(c => c.id); house.toast(n.length === 1 && n[0] === W_().loud ? W_().gossip : `${listNames(n)} ${n.length > 1 ? 'are' : 'is'} here.`); ding(784, 0, .4); ding(988, .12, .5); }); if (now === 'home') { house.toast(W_().knock); [0, .22, .44].forEach(t => ding(120, t, .12, .3)); } }, 1400);
+}
+function guest(id){
+  const c = crowd().find(c => c.id === id); if (!c) return; const got = (S_() || []).includes(id), n = c.notes.length;
+  house.panel({h:c.id, p:[el('p', n === 1 ? '1 share' : n + ' shares', 'quiet'), ...(c.say ? [c.say] : [])], b:[['In a minute', house.close], [got ? 'Read it again' : n > 1 ? 'Open them' : 'Open it', () => open_(c, 0)]]}, 'paper');
+}
+function open_(c, i){
+  player.pause(); const l = c.notes.filter(n => !rainy(n)), wet = c.notes.filter(rainy), n = l[i], same = l.filter(x => x.voice && x.title === n?.title);
+  if (!n && !l.length && wet.length) return house.panel({h:c.id, p:[`${wet.length > 1 ? 'These are' : 'This one is'} for a bad day. It's on your bookshelf for when you need it.`], b:[['Done', () => finish(c)]]}, 'paper');
+  if (!n) return finish(c);
+  for (const id of n.ids) if (!heard.includes(id)) heard.push(id); keepAt('ks-heard', heard);
+  const p = []; if (same.length > 1 && n.voice) p.push(el('p', `Part ${same.indexOf(n) + 1} of ${same.length}`, 'quiet')); if (n.text) p.push(...n.text.split(/\n+/)); if (n.voice) { const b = row(n.voice); b.querySelector('span').firstChild.textContent = 'Tap to listen'; p.push(b); }
+  const last = i === l.length - 1; if (last && wet.length) p.push(el('p', `There's one more from ${c.id}, for a bad day. It's on your bookshelf for when you need it.`, 'quiet'));
+  house.panel({h:n.title, p, b:[...(i ? [['Back', () => open_(c, i - 1)]] : []), [last ? 'Done' : 'Next one', () => open_(c, i + 1)]]}, 'paper');
+}
+function finish(c){
+  player.pause(); house.close(); const was = (S_() || []).includes(c.id); mark(c.id); house.took(c.id); ding(880, 0, .3); if (was) return;
+  const all = crowd(), left = all.filter(x => !(S_() || []).includes(x.id)), room = house.guests().filter(o => o.gift).length; if (!left.length) { house.cheer(); nice(); return after_(); }
+  if (!room) next(); else house.toast(room === 1 ? 'One more person here has something for you.' : `${room} more people here have something for you.`);
+}
+// once everyone has been opened: the fight for Chair on the TV, then the cake
+function after_(){
+  const s = S_() || []; house.tv('Watch the fight for Chair', () => go('race')); if (s.includes('#tv')) { house.cake(s.includes('#cake') ? 2 : 1); if (!s.includes('#cake')) setTimeout(() => house.toast("There's a cake on the island."), 1600); } else setTimeout(() => { if (now === 'home') house.toast('The TV just turned on.'); }, 2600);
+}
+let raceN = 0;
+function race(){
+  const id = ++raceN, C = crowd(), ev = C.flatMap(c => c.notes.map(n => ({at:n.at, id:c.id}))).sort((a, b) => a.at - b.at), n = Object.fromEntries(C.map(c => [c.id, 0])), box = $('rc'), rows = {}; let top = 0, chair = [], i = 0, skip = false;
+  $('rc-end').hidden = true; $('rc-skip').hidden = false; $('rc-now').textContent = ''; $('rc-when').textContent = ''; box.style.height = C.length * 27 + 'px'; box.replaceChildren(...C.map((c, k) => { const d = el('div'), b = el('i'); d.append(el('span', c.id), b, el('b', '')); d.style.transform = `translateY(${k * 27}px)`; d.style.opacity = 0; b.style.background = ['#b8433f', '#4d7a5c', '#4a6590', '#a85c86', '#c98a3a'][k % 5]; rows[c.id] = d; return d; }));
+  const max = Math.max(...C.map(c => c.notes.length)), order = [], place = () => { const l = [...order].sort((a, b) => n[b] - n[a] || order.indexOf(a) - order.indexOf(b)); l.forEach((x, k) => { const d = rows[x]; d.style.transform = `translateY(${k * 27}px)`; d.style.opacity = 1; d.children[1].style.width = n[x] / max * 38 + '%'; d.children[2].textContent = n[x] + (chair.includes(x) ? '  Chair' : ''); d.className = chair.includes(x) ? 'on' : ''; }); };
+  const tick = () => { if (id !== raceN || now !== 'race') return; if (i >= ev.length) return done(); const e = ev[i++]; n[e.id]++; if (!order.includes(e.id)) order.push(e.id); let say = '';
+    if (n[e.id] > top) { say = !top ? `${e.id} is first in.` : chair.length === 1 && chair[0] === e.id ? '' : `${e.id} takes the Chair.`; top = n[e.id]; chair = [e.id]; } else if (n[e.id] === top && top > 1) { say = `${e.id} ties it up with ${listNames(chair)}.`; chair.push(e.id); } else if (n[e.id] === top) chair.push(e.id);
+    if (top === 1) chair = [ev[0].id]; if (say) $('rc-now').textContent = say; $('rc-when').textContent = new Date(e.at).toLocaleString('en-CA', {timeZone:'America/Toronto', weekday:'long', hour:'numeric', minute:'2-digit'}); place(); if (!skip) { ding(300 + n[e.id] * 90, 0, .18, .03); if (say) ding(620, .08, .3, .03); setTimeout(tick, say ? 1500 : 620); } else tick(); };
+  const done = () => { $('rc-skip').hidden = true; const h = (ev.at(-1).at - ev[0].at) / 36e5 / Math.max(1, ev.length - 1), H = Math.floor(h), m = Math.round((h - H) * 12) * 5, gap = [H && `${H === 1 ? 'hour' : H + ' hours'}`, m && `${m} minutes`].filter(Boolean).join(' and '), days = Math.round((ev.at(-1).at - ev[0].at) / 864e5), nums = ['', 'one day', 'two days', 'three days', 'four days', 'five days', 'six days']; $('rc-now').textContent = `${listNames(chair)} ${chair.length > 1 ? 'have' : 'has'} the Chair.`; $('rc-when').textContent = '';
+    $('rc-you').replaceChildren(el('h2', words.k), el('p', '0 shares', 'quiet'), el('p', `${C.length} people. ${ev.length} shares. For almost ${nums[days] || days + ' days'}, somebody was writing about you roughly every ${gap}, including the middle of the night. ${W_().last}`)); $('rc-end').hidden = false; setTimeout(() => $('rc-end').scrollIntoView({behavior:'smooth', block:'end'}), 900); nice(); };
+  $('rc-skip').onclick = () => { skip = true; tick(); }; $('rc-go').onclick = () => { mark('#tv'); go('home'); if (partyOn) after_(); }; setTimeout(tick, 900);
+}
+let ck = null;
+function cakeView(){
+  const c = $('ck-c'), g = c.getContext('2d'), W = 150, H = 132; c.width = W; c.height = H; const L = [...Array.from({length:9}, (_, i) => [43 + i * 8, 44]), ...Array.from({length:13}, (_, i) => [27 + i * 8, 76])].map(([x, y], i) => ({x, y:y + (i % 2 ? 2 : 0), on:1, s:0})); ck = {L, id:(ck?.id || 0) + 1, bits:[], done:0}; const id = ck.id, O = '#4a2220'; $('ck-end').hidden = true; $('ck-tip').textContent = 'Make a wish, then swipe across the candles.'; $('ck-head').textContent = 'Twenty-two';
+  const at = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; }; let last = null;
+  const blow = ([x, y]) => { const [a, b] = last || [x, y], n = Math.max(1, Math.ceil(Math.hypot(x - a, y - b) / 3)); for (let i = 1; i <= n; i++) { const X = a + (x - a) * i / n, Y = b + (y - b) * i / n; for (const k of L) if (k.on && Math.abs(k.x - X) < 5 && Math.abs(k.y - 12 - Y) < 14) { k.on = 0; k.s = 1; ding(500 + Math.random() * 300, 0, .15, .025); } } last = [x, y]; swish(true, 700); const left = L.filter(k => k.on).length; if (left) $('ck-tip').textContent = `${left} to go.`; else if (!ck.done) win(); };
+  const win = () => { ck.done = 1; swish(false); nice(); navigator.vibrate?.(40); $('ck-tip').textContent = ''; for (let i = 0; i < 110; i++) ck.bits.push([rand(W), -rand(90), (Math.random() - .5) * .5, .5 + Math.random() * .8, i % 5]); const e = W_().end; $('ck-say').replaceChildren(el('h2', e.h), ...e.p.map(t => el('p', t)), el('p', words.p, 'quiet')); setTimeout(() => { if (now === 'cake') { $('ck-end').hidden = false; $('ck-end').scrollIntoView({behavior:'smooth', block:'end'}); } }, 1500); mark('#cake'); };
+  c.onpointerdown = e => { e.preventDefault(); c.setPointerCapture(e.pointerId); sound(); last = null; blow(at(e)); }; c.onpointermove = e => { if (last) blow(at(e)); }; c.onpointerup = c.onpointercancel = () => { last = null; swish(false); };
+  $('ck-go').onclick = () => { go('home'); house.cake(2); setTimeout(() => house.cheer(), 300); };
+  let t = 0; const paint = () => { if (ck.id !== id || now !== 'cake') { swish(false); return; } t++; const lit = L.filter(k => k.on).length / L.length, f = (q, x, y, w, h) => { g.fillStyle = q; g.fillRect(Math.round(x), Math.round(y), w, h); }; f('#24161f', 0, 0, W, H); const q = g.createRadialGradient(75, 58, 5, 75, 58, 95); q.addColorStop(0, `rgba(240,160,80,${.12 + .4 * lit})`); q.addColorStop(1, '#0000'); g.fillStyle = q; g.fillRect(0, 0, W, H); f('#5b3428', 0, 116, W, 16); f('#7a4a36', 0, 116, W, 2); f('#d9cfc4', 12, 113, 126, 4);
+    const tier = (x, y, w, h) => { f(O, x - 1, y - 1, w + 2, h + 2); f('#fff1dc', x, y, w, h); f('#e58fa4', x, y, w, 7); for (let i = 0; i < w - 3; i += 7) f('#e58fa4', x + i + 1, y + 7, 4, 2 + (i % 3) * 2); f('#ffd9e0', x, y, w, 2); f('#ecd5bb', x, y + h - 4, w, 4); for (let i = 3; i < w; i += 9) f(['#d9574f', '#f2c46a', '#6f9a86'][i / 9 % 3 | 0], x + i, y + h - 11, 3, 3); }; tier(18, 82, 114, 32); tier(36, 50, 78, 32);
+    for (const k of L) { const o = Math.floor(k.x) % 3; f(O, k.x - 2, k.y - 6, 4, 14); f(['#8fb4c4', '#f2c46a', '#f3dfc4'][o], k.x - 1, k.y - 6, 2, 13); f('#fff', k.x - 1, k.y - 3, 2, 1); if (k.on) { const w = Math.sin(t / 5 + k.x) > 0 ? 0 : 1; f('#f08a30', k.x - 2, k.y - 12 + w, 4, 5 - w); f('#ffd070', k.x - 1, k.y - 11 + w, 2, 4 - w); f('#fff6d8', k.x - 1, k.y - 9, 1, 2); } else if (k.s > 0) { k.s -= .012; for (let i = 0; i < 4; i++) { g.fillStyle = `rgba(220,214,220,${k.s * .5})`; g.fillRect(Math.round(k.x + Math.sin(t / 9 + i) * 2), Math.round(k.y - 9 - i * 4 - (1 - k.s) * 16), 2, 2); } } }
+    for (const b of ck.bits) { b[0] += b[2] + Math.sin(t / 20 + b[4]) * .2; b[1] += b[3]; f(['#d9574f', '#f2c46a', '#fff4e2', '#e58fa4', '#6f9a86'][b[4]], b[0], b[1], 2, 2); } requestAnimationFrame(paint); }; paint();
+}
 /* ---------- things you both add: answers and scores ----------
    Each one is a small encrypted file in the private inbox, never changed after it is saved. */
 const US = 'https://api.github.com/repos/PrachixShah/ks-inbox/contents/sky';

@@ -684,7 +684,7 @@ async function begin(){
   T.p = words.p; T.k = words.k; T.me = me(); const o = words[them()]; T.leaveV = `Leave ${o} a message`; T.writeL = `Write for ${o}`; T.addL = `Add one about ${o}`; if (T.me === 'p') { T.xmas = T.bday = T.back = `Welcome home, ${T.p}.`; T.mine = `You left something in here for ${o}.`; T.minePz = `This one's for ${o}. She has to find the pieces.`; T.pzSome = (n, of) => `${o} has found ${n} of ${of} pieces.`; T.pzAll = `${o} finished it.`; T.laptop = {h:`${o}'s laptop.`, p:T.laptop.p}; T.until = 'until she’s 22.'; } T.textL = `Text ${words[them()]}`; T.baitL = 'Rage bait her'; T.callL = 'Ask her to call you'; T.called = `${words[them()]} will see it next time she's here.`; T.poked = `${words[them()]} poked you back.`; if (d >= BIRTHDAY - 864e5 || T.me === 'p') T.home = ''; T.early = early(); if (T.early) { T.xmas = T.back; T.home = `Look around. The rest is wrapped until midnight.`; T.wait = () => ({h:'Not until midnight.', p:[`${untilOpen()} to go.`]}); } if (looking) T.home = `This is how ${T.k} sees it. Nothing you do here is saved.`; T.hi = () => d < BIRTHDAY - 864e5 ? T.xmas : d < BIRTHDAY ? T.back : d < BIRTHDAY + 864e5 ? T.bday : T.back;
   try { house = House(T, {go, poke, text, layout, found:l => { if (early()) return; setStat({found:[...l]}).then(() => tell({o:1}), () => {}); }, letters:books, things:() => things(them()).map(x => x.text), isNew:t => !getAt('ks-drawers', []).includes(t), saw:t => { const s = getAt('ks-drawers', []); if (!s.includes(t)) keepAt('ks-drawers', [...s, t]); }, seen:id => { if (id && !heard.includes(id)) { heard.push(id); keepAt('ks-heard', heard); drawHome(); } }, out:() => { try { localStorage.removeItem('ks-word'); } catch {} location.reload(); },
     voices:() => { const v = said(them()); return {all:v.length, fresh:v.filter(v => !heard.includes(v.id)).length}; }}); } catch (e) { console.error(e); anew('house'); $('gate').hidden = false; $('house').hidden = true; $('nope').textContent = "The house didn't open. Close this and open it again."; return; }
-  drawHome(); sync().then(() => beat(true)); if (me() === 'p' && hash.get('see') === 'birthday') { $('hs-menu').className = ''; go('bday'); }
+  drawHome(); sync().then(async () => { recN = await recName(me()); beat(true); keepRec(true); }, () => {}); if (me() === 'p' && hash.get('see') === 'birthday') { $('hs-menu').className = ''; go('bday'); }
 }
 // a light look for anything new: quick while texting, slower while walking around
 let peekTag = '', peeking = false, peekAt = 0, nudged = false;
@@ -692,14 +692,14 @@ async function peek(){
   if (peeking || !names) return; peeking = true; peekAt = Date.now();
   try {
     const r = await fetch('https://api.github.com/repos/PrachixShah/ks-inbox/git/trees/HEAD:sky', {cache:'no-store', headers:{Authorization:'Bearer ' + await ours(), Accept:'application/vnd.github+json', ...(peekTag && {'If-None-Match':peekTag})}});
-    if (r.ok) { const tree = (await r.json()).tree, l = tree.map(f => f.path); let moved = false; for (const f of tree) if ('uo'.includes(f.path[0]) && names.get(f.path) !== f.sha) { names.set(f.path, f.sha); moved = true; } if (moved) await loadStat(); peekTag = r.headers.get('etag') || ''; const fresh = l.filter(n => !names.has(n) && !bad.has(n)), gone = [...names.keys()].some(n => !l.includes(n) && !'tzj'.includes(n[0]));
+    if (r.ok) { const tree = (await r.json()).tree, l = tree.map(f => f.path); let moved = false; for (const f of tree) if ('uor'.includes(f.path[0]) && names.get(f.path) !== f.sha) { names.set(f.path, f.sha); moved = true; } if (moved) await loadStat(); peekTag = r.headers.get('etag') || ''; const fresh = l.filter(n => !names.has(n) && !bad.has(n)), gone = [...names.keys()].some(n => !l.includes(n) && !'tzj'.includes(n[0]));
       const zs = fresh.filter(n => n[0] === 'z'); for (const n of zs) names.set(n, ''); if (zs.length) { drawHome(); if (now === 'status') drawStatus(); }
       const js = fresh.filter(n => n[0] === 'j'); for (const n of js) names.set(n, ''); if (js.length) signal();
-      if (fresh.some(n => !'tzuoj'.includes(n[0])) || gone) await sync(); else if (fresh.some(n => n[0] === 't')) { for (const n of fresh) names.set(n, ''); await sift(fresh.filter(n => n[0] === 't')); await loadTexts(); } }
+      if (fresh.some(n => !'tzuojr'.includes(n[0])) || gone) await sync(); else if (fresh.some(n => n[0] === 't')) { for (const n of fresh) names.set(n, ''); await sift(fresh.filter(n => n[0] === 't')); await loadTexts(); } }
   } catch {} peeking = false;
 }
 setInterval(() => { if (!house || document.hidden || (now === 'today' && document.activeElement?.tagName === 'TEXTAREA')) return; if (nudged || Date.now() - peekAt > (now === 'chat' || isOn(them()) ? 5000 : 15000)) { nudged = false; peek(); } }, 1000);
-document.addEventListener('visibilitychange', () => { if (!house) return; if (document.hidden) { setStat({on:0}, true); return; } sync(); freshen(true); beat(true); });
+document.addEventListener('visibilitychange', () => { if (!house) return; if (document.hidden) { setStat({on:0}, true).catch(() => {}); keepRec(true); return; } sync(); freshen(true); beat(true); });
 setInterval(() => { if (house && !document.hidden && Date.now() - freshAt > 120000) freshen(); }, 10000);
 function drawHome(){
   if (!house) return; const w = k => bits.g.filter(x => x.who === k).length;
@@ -848,7 +848,7 @@ $('hu-add').onsubmit = async e => { e.preventDefault(); const t = $('hu-t').valu
 
 /* who's here, and what they're up to. The Chrome extension reads and writes the same thing. */
 const POSES = {here:'Around', online:'On my laptop', study:'Studying', class:'In class', work:'Working', gym:'At the gym', drive:'Driving', eat:'Eating', party:'Out', sleep:'Asleep'};
-let stat = {p:{}, k:{}}, statSha = {}, statLine = Promise.resolve(), statAt = 0, sent = null;
+let rawFound = 0, stat = {p:{}, k:{}}, statSha = {}, statLine = Promise.resolve(), statAt = 0, sent = null;
 const statName = async w => 'u' + (await sha(data.audioKey + '|status|' + w)).slice(0, 24);
 const isOn = w => w === them() && linked() || !!stat[w].on && Date.now() - (stat[w].at || 0) < 42e4;
 const since = t => { const m = Math.round((Date.now() - t) / 6e4); return m < 1 ? 'just now' : m < 60 ? m + ' min' : m < 1440 ? Math.round(m / 60) + ' h' : Math.round(m / 1440) + ' d'; };
@@ -859,12 +859,12 @@ async function tidy(){ if (looking) return; for (const z of pings(me()).slice(0,
 function doing(w){ const s = latest_(w), on = w === me() ? !looking : isOn(w); if (!s.at && w !== me()) return 'Not here yet'; const pose = s.pose && s.pose !== 'here' ? POSES[s.pose] + (s.set ? ', ' + since(s.set) : '') : ''; const act = w === them() && linked() ? ACTS[theirAct] || '' : ''; if (act) return [s.say || pose, act].filter(Boolean).join('. '); return [s.say || pose, on ? s.say || pose ? '' : 'Here now' : s.at ? 'Last here ' + (since(s.at) === 'just now' ? 'just now' : since(s.at) + ' ago') : ''].filter(Boolean).join('. '); }
 async function loadStat(){
   const was = isOn(them()), first = !statSha.done; statSha.done = 1;
-  for (const w of ['p', 'k']) { const n = await statName(w), v = names.get(n); if (!names.has(n) || v && v === statSha[w]) continue; try { const u = await gh(US + '/' + n, 'GET', null, true, await ours()), s = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:u.slice(0, 12)}, await audioKey(), u.slice(12)))); const both = [...new Set([...(stat[w].found || []), ...(s.found || [])])]; if (w !== me() || (s.at || 0) > (stat[w].at || 0)) stat[w] = s; if (both.length) stat[w] = {...stat[w], found:both}; statSha[w] = v; } catch {} }
+  for (const w of ['p', 'k']) { const n = await statName(w), v = names.get(n); if (!names.has(n) || v && v === statSha[w]) continue; try { const u = await gh(US + '/' + n, 'GET', null, true, await ours()), s = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:u.slice(0, 12)}, await audioKey(), u.slice(12)))); const both = [...new Set([...(stat[w].found || []), ...(s.found || [])])]; if (w === 'k') rawFound = (s.found || []).length; if (w === me() && !statSha[w]) stat[w] = {...s, ...stat[w]}; else if (w !== me() || (s.at || 0) > (stat[w].at || 0)) stat[w] = s; if (both.length) stat[w] = {...stat[w], found:both}; statSha[w] = v; } catch {} }
   drawHome(); if (now === 'status') drawStatus(); pieces(); await loadLay(); if (!was && isOn(them()) && now === 'home' && house.mode === 'play') house.toast(first ? `${words[them()]} is here too.` : `${words[them()]} just came home.`);
 }
 function setStat(change, last){
   if (looking || !names || !data) return Promise.resolve(); stat[me()] = {...stat[me()], ...change, at:Date.now()}; statAt = Date.now(); drawHome();
-  return statLine = statLine.catch(() => {}).then(async () => { statSha[me()] = await over(await statName(me()), stat[me()], last); });
+  return statLine = statLine.catch(() => {}).then(async () => { const n = await statName(me()); if (names.has(n) && !statSha[me()]) { await loadStat(); if (!statSha[me()]) { statAt = Date.now() - 27e4; throw Error("That didn't go through. Try again in a minute."); } } statSha[me()] = await over(await statName(me()), stat[me()], last); });
 }
 async function over(n, obj, last){
   const iv = crypto.getRandomValues(new Uint8Array(12)), box = new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM', iv}, await audioKey(), new TextEncoder().encode(JSON.stringify(obj)))), all = new Uint8Array(12 + box.length); all.set(iv); all.set(box, 12); const t = await ours();
@@ -875,7 +875,7 @@ async function over(n, obj, last){
 let sawPieces = false;
 function pieces(){
   const f = stat.k.found || [], [a, b] = house.setFound(f); if (me() === 'p') { if (sawPieces && b > a && now === 'home') house.toast(b >= 7 ? `${words.k} finished the puzzle!` : `${words.k} found a puzzle piece.`); }
-  else if (!looking && !early() && b > f.length && names) setStat({found:[...house.S.found]}).catch(() => {}); sawPieces = true;
+  else if (!looking && !early() && b > Math.min(f.length, rawFound) && names) { rawFound = b; setStat({found:[...house.S.found]}).catch(() => {}); } sawPieces = true;
 }
 /* where the furniture is; it's one house, so it's the same for both */
 const layName = async () => 'o' + (await sha(data.audioKey + '|layout')).slice(0, 24);
@@ -1067,6 +1067,53 @@ $('mx-stir').onclick = () => { mx.stir = true; mx.wob = 6; [0, .12, .24, .36].fo
 $('mx-take').onclick = () => { const d = drinkNow(); house.drink(d); mx = null; go('home'); house.toast(`Cheers. You made ${d.n}.`); };
 $('mx-gift').onclick = async () => { const d = drinkNow(); mx = null; go('home'); house.toast(looking ? "You're only looking around, so it wasn't sent." : `It's on the bar cart for ${words[them()]}.`); if (!looking) text('', {drink:d}); };
 $('mx-none').onclick = () => { house.drink(0); go('home'); };
+
+/* what each of us has done in here, kept in the shared box as well as on the phone, so a new phone, a new icon or an update starts where we left off.
+   Nothing is ever written before the saved copy has been read, and the two are always combined. */
+const recName = async w => 'r' + (await sha(data.audioKey + '|kept|' + w)).slice(0, 24), LATE = ['opened', 'card', 'called', 'drink', 'su'], MANY = ['found', 'heard', 'drawers'], MOST = ['sat', 'goose', 'clean', 'chat'];
+let recN = '', recSha = null, recWas = '', recBusy = false, recNext = 0, looked = false;
+const noMs = x => JSON.stringify(x, (k, v) => k === 'ms' ? undefined : v), blank = v => !v || Array.isArray(v) && !v.length;
+function mineNow(){
+  const S = house.S, day = dayName(Date.now()), s = getAt('ks-sudoku', null), v = {opened, card, called, drink:S.drink || 0, su:s?.day === day ? s : null}, last = getAt('ks-last', {}), at = {}, l2 = {};
+  for (const k of LATE) { const j = noMs(v[k] ?? null), o = last[k]; at[k] = !o ? (blank(v[k]) ? 0 : 1) : o[0] === j ? o[1] : k === 'su' && !v[k] ? 0 : Date.now(); l2[k] = [j, at[k]]; } keepAt('ks-last', l2);
+  return {found:me() === 'k' ? [...S.found] : [], heard:[...heard], drawers:getAt('ks-drawers', []), sat:S.sat || 0, goose:S.goose || 0, clean:getAt('ks-clean', {n:0}).n, chat:getAt('ks-chat', 0), ...v, at};
+}
+function join(a, b){
+  const o = {...b, at:{}}; for (const k of MANY) o[k] = [...new Set([...(b[k] || []), ...(a[k] || [])])]; for (const k of MOST) o[k] = Math.max(a[k] || 0, b[k] || 0);
+  for (const k of LATE) { const x = a.at[k] || 0, y = b.at?.[k] || 0, mine = x > y || x === y && noMs(a[k] ?? null).length > noMs(b[k] ?? null).length; o[k] = (mine ? a : b)[k] ?? null; o.at[k] = Math.max(x, y); } if (o.su && o.su.day !== dayName(Date.now())) o.su = null; return o;
+}
+function putBack(m){
+  const S = house.S, last = getAt('ks-last', {}), set = (k, v, f) => { if (noMs(v ?? null) === (last[k] || [])[0]) return; f(v); last[k] = [noMs(v ?? null), m.at[k]]; };
+  if (me() === 'k') house.setFound(m.found); S.sat = m.sat; S.goose = m.goose; for (const h of m.heard) if (!heard.includes(h)) heard.push(h);
+  keepAt('ks-heard', heard); keepAt('ks-drawers', m.drawers); keepAt('ks-clean', {n:m.clean}); keepAt('ks-chat', m.chat);
+  if (now === 'home') { set('opened', m.opened, v => { opened = v || []; keepAt('ks-opened', opened); fill(); kept(); }); set('card', m.card, v => { card = v; keepAt('ks-card', v); }); set('called', m.called, v => { called = v || []; keepAt('ks-called', called); }); set('drink', m.drink, v => { S.drink = v; }); }
+  if (m.su && (now === 'home' || now === 'sudoku')) set('su', m.su, v => { keepAt('ks-sudoku', v); if (su?.day === v.day) { Object.assign(su, {v:[...v.v], p:{...v.p}, ms:v.ms, end:v.end}); if (now === 'sudoku') drawSu(); } });
+  keepAt('ks-last', last); keepAt('ks-house', S); drawHome();
+}
+// pieces she found before this existed can still be in older copies of her status
+async function lookBack(){
+  if (looked || me() !== 'k') return null; looked = true; const n = await statName('k'), H = {Authorization:'Bearer ' + await ours()}, api = 'https://api.github.com/repos/PrachixShah/ks-inbox', refs = [], got = new Set();
+  for (let i = 1; i < 11; i++) { const q = await fetch(`${api}/commits?path=sky/${n}&since=2026-12-25T04:00:00Z&per_page=100&page=${i}`, {cache:'no-store', headers:{...H, Accept:'application/vnd.github+json'}}); if (!q.ok) throw Error('history'); const l = await q.json(); refs.push(...l.map(c => c.sha)); if (l.length < 100) break; }
+  const step = Math.max(1, refs.length / 60), pick = [...new Set(Array.from({length:Math.min(60, refs.length)}, (_, i) => refs[Math.floor(i * step)]))];
+  for (let i = 0; i < pick.length && got.size < 7; i += 6) await Promise.all(pick.slice(i, i + 6).map(async s => { try { const q = await fetch(`${US}/${n}?ref=${s}`, {headers:{...H, Accept:'application/vnd.github.raw+json'}}); for (const f of (await unseal(new Uint8Array(await q.arrayBuffer()))).found || []) got.add(f); } catch {} }));
+  return [...got];
+}
+async function keepRec(hurry){
+  if (recBusy || looking || early() || !house || !names || !data || !recN || !hurry && Date.now() < recNext) return; const same = (names.get(recN) || '') === recSha; if (same && noMs(mineNow()) === recWas) return; recBusy = true; recNext = Date.now() + 12000;
+  try {
+    const t = await ours(); let past = null;
+    for (let i = 0; ; i++) {
+      let f = null, was = null; try { f = await gh(US + '/' + recN, 'GET', null, false, t); } catch (e) { if (e.status !== 404) throw e; } if (f) was = await unseal(un64(f.content.replace(/\s/g, '')));
+      if (!was?.hist && !past) try { past = await lookBack(); } catch {}
+      const m = join(mineNow(), was || {}); if (past) { m.found = [...new Set([...m.found, ...past])]; m.hist = 1; }
+      if (was && JSON.stringify(m) === JSON.stringify({...was})) { putBack(m); recSha = f.sha; names.set(recN, f.sha); break; }
+      const iv = crypto.getRandomValues(new Uint8Array(12)), box = new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM', iv}, await audioKey(), new TextEncoder().encode(JSON.stringify(m)))), all = new Uint8Array(12 + box.length); all.set(iv); all.set(box, 12); putBack(m);
+      try { const q = await gh(US + '/' + recN, 'PUT', {message:'Add', content:b64(all), ...(f && {sha:f.sha})}, false, t); recSha = q.content?.sha || ''; names.set(recN, recSha); break; } catch (e) { if (i > 3 || ![409, 422].includes(e.status)) throw e; await new Promise(z => setTimeout(z, 300 + 500 * i)); }
+    }
+    recWas = noMs(mineNow()); pieces();
+  } catch (e) { recNext = Date.now() + 15000; } recBusy = false;
+}
+setInterval(() => { if (!document.hidden) keepRec(); }, 3000);
 /* ---------- things you both add: answers and scores ----------
    Each one is a small encrypted file in the private inbox, never changed after it is saved. */
 const US = 'https://api.github.com/repos/PrachixShah/ks-inbox/contents/sky';
@@ -1102,7 +1149,7 @@ async function get(name){
   return have[name] = v;
 }
 // one file that won't open must never stop the rest
-async function sift(list){ await Promise.all(list.filter(n => !'uyozj'.includes(n[0]) && !have[n]).map(async n => { try { await get(n); } catch (e) { names.delete(n); if (e.sealed) return void bad.add(n); peekTag = ''; if (e.status !== 404) throw e; } })); }
+async function sift(list){ await Promise.all(list.filter(n => !'uyozjr'.includes(n[0]) && !have[n]).map(async n => { try { await get(n); } catch (e) { names.delete(n); if (e.sealed) return void bad.add(n); peekTag = ''; if (e.status !== 404) throw e; } })); }
 const oops = e => e.name === 'OperationError' ? "This part didn't open. Close it and open it again, and tell " + words.p + ' if it keeps happening.' : e instanceof TypeError ? "Couldn't connect. Check your internet and try again." : [401, 403, 404].includes(e.status) ? "This part isn't reachable right now. Tell " + words.p + ' to check the friends token.' : e.status ? "That didn't go through. Try again in a minute." : e.message;
 const SAY = ['a-say', 'g-say', 'ml-say', 'lt-say', 'li-say', 'dc-say', 'da-say', 'su-say', 'ch-say', 'vo-say', 'wr-say', 'hu-say'];
 function sync(){

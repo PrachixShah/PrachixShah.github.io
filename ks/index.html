@@ -208,6 +208,13 @@ details.past{margin-top:1.6rem}details.past[open]>summary{margin-bottom:.6rem}.o
 #hs-deco{position:fixed;left:0;right:0;bottom:0;z-index:2;display:none;justify-content:center;gap:9px;padding:12px 12px max(14px,env(safe-area-inset-bottom));background:linear-gradient(#18111b00,#18111bdd 45%)}#hs-deco.on{display:flex}#hs-deco.on~#hs-who{visibility:hidden}#house #hs-deco button{min-height:48px;padding:0 15px;background:#8a452c;color:#ffe9c4;border:3px solid #4a2220;font-size:18px}#hs-deco button:disabled{opacity:.45}#house:has(#hs-deco.on) #hs-who{visibility:hidden}#house:has(#hs-deco.on) #hs-toast{bottom:92px}
 #shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}#shop button{display:grid;grid-template-rows:84px auto;justify-items:center;align-items:center;gap:4px;border:3px solid #7a3b2a;background:#f6e0b4;padding:8px 4px;font-size:16px;line-height:1.15}#shop img{image-rendering:pixelated;max-width:92px;max-height:84px;zoom:1}#shop button:hover{background:#ffeec6}
 #auto h2{margin-top:1.4rem}.steps{padding-left:1.4rem;margin:.6rem 0 1.4rem}.steps li{margin:.55rem 0}.steps b{font-weight:500;color:#8a2f1c}.steps code{display:block;font:500 .95rem/1.35 ui-monospace,monospace;overflow-wrap:anywhere;color:var(--soft)}
+/* cleaning, organizing, mixing */
+.ends{display:flex;justify-content:space-between;gap:1rem;align-items:baseline;margin-bottom:.6rem}.ends span:first-child{font-size:1.4rem}.acts{display:flex;flex-wrap:wrap;gap:.6rem 1.1rem;align-items:center;margin-top:1rem}
+.ends span:first-child{white-space:nowrap}.ends .quiet{text-align:right}.acts .line{margin-left:0}
+#cl-c{display:block;width:min(100%,calc((100dvh - 330px)*.846));min-width:200px;aspect-ratio:132/156;margin:0 auto;image-rendering:pixelated;border:4px solid var(--edge);touch-action:none;cursor:grab}
+#pa{border:8px solid #7a4530;outline:4px solid var(--edge);background:#3a1b1e;margin:1rem 4px 0;-webkit-user-select:none;user-select:none}.shf{display:grid;grid-template-columns:repeat(5,1fr);align-items:end;padding:10px 6px 0;border-bottom:9px solid #8f5638;position:relative;background:#2b1418;transition:background .3s}.shf.ok{background:#5b3a2c}.shf span{grid-column:1/-1;text-align:center;font-size:1rem;color:#ffe9c4;min-height:1.35em;line-height:1.35}.shf button{border:0;background:none;padding:0 0 1px;display:grid;justify-items:center;transition:transform .16s;touch-action:manipulation}.shf canvas{width:min(100%,54px);image-rendering:pixelated}.shf .up{transform:translateY(-9px) scale(1.12)}
+#mx-top{display:grid;grid-template-columns:auto 1fr;gap:1rem;align-items:center}#mx-top .line{margin-left:0}#mx-g button{padding:.1rem .45rem}#mx-c{width:min(38vw,170px);aspect-ratio:90/104;image-rendering:pixelated}.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button,#mx-p button{border:3px solid #7a3b2a;background:var(--field);min-height:44px;padding:.15rem .7rem}.chips [aria-pressed=true]{background:#8a452c;color:#ffe9c4}#mx-what{min-height:1.5em;margin:.5rem 0 .1rem}#mx-stir{margin-right:1rem}
+#mx-p{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:6px;margin:1rem 0 .8rem;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#mx-p button{display:flex;align-items:center;gap:.55rem;text-align:left;touch-action:none;line-height:1.1}#mx-p button:active{background:#ffdf9e}#mx-p i{flex:none;width:13px;height:19px;border:2px solid var(--edge)}#mix button:disabled{opacity:.45}
 /* what they say out loud */
 #hs-say-me,#hs-say-ot{position:fixed;transform:translate(-50%,-100%);display:none;max-width:min(300px,76vw);padding:7px 13px;background:#fff3d6;border:3px solid var(--edge);z-index:2;pointer-events:none;overflow-wrap:anywhere;line-height:1.25}#hs-say-me.on,#hs-say-ot.on{display:block}#hs-say-me::after,#hs-say-ot::after{content:"";position:absolute;left:50%;bottom:-9px;width:12px;height:6px;margin-left:-6px;background:#fff3d6;border:solid var(--edge);border-width:0 3px 3px}
 #chat:not([hidden]){display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;overflow:hidden;padding-bottom:1rem}#chat .row2{margin:0}#ch-list{overflow:auto;display:flex;flex-direction:column;gap:.45rem;padding:.4rem 0 1rem;overscroll-behavior:contain}#ch-list>:first-child{margin-top:auto}
@@ -291,6 +298,32 @@ body.busy #hs-who,#hs-shelf.on~#hs-who{visibility:hidden}
   <p class="quiet">She only sees the ones you add, and not until her birthday part opens.</p>
   <p id="fr-say" role="status"></p>
   <div id="fr-list"></div>
+</main>
+
+<main class="view" id="clean" hidden>
+  <button class="back">Back</button>
+  <h1 id="cl-head" tabindex="-1"></h1>
+  <div id="cl-menu"></div>
+  <div id="cl-game" hidden><div class="ends"><span id="cl-pct"></span><span class="quiet" id="cl-tip"></span></div><canvas id="cl-c" aria-label="Wipe to clean"></canvas><p class="acts"><button class="solid" id="cl-next" hidden>Clean something else</button> <button class="line" id="cl-list">See the list</button></p></div>
+</main>
+
+<main class="view" id="pantry" hidden>
+  <button class="back">Back</button>
+  <h1 id="pa-head" tabindex="-1">The pantry is a mess</h1>
+  <p id="pa-tip" role="status"></p>
+  <div id="pa"></div>
+  <p class="acts"><button class="solid" id="pa-next" hidden>Mess it up again</button> <button class="line" id="pa-hard"></button></p>
+</main>
+
+<main class="view" id="mix" hidden>
+  <button class="back">Back</button>
+  <h1 id="mx-head" tabindex="-1">The bar cart</h1>
+  <div id="mx-top"><canvas id="mx-c" aria-hidden="true"></canvas><div><div id="mx-g" class="chips"></div><p id="mx-what" role="status"></p><p><button class="line" id="mx-stir">Stir</button> <button class="line" id="mx-dump">Start over</button></p></div></div>
+  <div id="mx-p"></div>
+  <div id="mx-t" class="chips"></div>
+  <label style="margin-top:.9rem">Name it <input id="mx-n" maxlength="40"></label>
+  <p class="acts"><button class="solid" id="mx-take">Drink it</button> <button class="solid" id="mx-gift"></button> <button class="line" id="mx-none">Put my glass back</button></p>
+  <p id="mx-say" role="status"></p>
 </main>
 
 <main class="view" id="write" hidden>
@@ -535,7 +568,7 @@ body.busy #hs-who,#hs-shelf.on~#hs-who{visibility:hidden}
   <div class="slip" id="paper"><div class="num" id="num"></div><h2 id="t"></h2><p id="x"></p><div id="slot"></div><button class="solid" id="keep">Close</button> <button class="line" id="wait" hidden>Not yet</button></div>
 </dialog>
 
-<script src="house.js?v=f4e20c88"></script>
+<script src="house.236515d781.js"></script>
 <script>
 /* Notes and voice notes are encrypted before they reach GitHub. Opening them takes the
    long secret in the link (after #box=) plus the name on the tag. Never commit the secret.
@@ -611,7 +644,7 @@ async function loadWords(){
 // Anything from a friend waits for the birthday part, and anything unsigned stays hidden, unless it was moved by hand.
 const whenIs = v => v.when || ((v.from && clean(v.from) !== clean(words.p)) || /birthday/i.test(v.title) ? 'bday' : v.from ? 'xmas' : 'hide');
 const notes = w => [...(data.voices || []), ...(data.letters || []), ...bits.n.map(n => ({...n, id:n.k, when:'bday'}))].filter(v => whenIs(v) === w).sort((a, b) => a.at - b.at);
-const VIEWS = {chat:'ch-head', hundred:'hu-head', mail:'ml-head', voice:'vo-head', lights:'lt-head', today:'t-head', sudoku:'su-head', rivalry:'v-head', machine:'hello', bingo:'b-head', bday:'b-title', decide:'dc-head', lists:'li-head', dates:'da-head', write:'wr-head', status:'st-head', friends:'fr-head', auto:'au-head'};
+const VIEWS = {chat:'ch-head', hundred:'hu-head', mail:'ml-head', voice:'vo-head', lights:'lt-head', today:'t-head', sudoku:'su-head', rivalry:'v-head', machine:'hello', bingo:'b-head', bday:'b-title', decide:'dc-head', lists:'li-head', dates:'da-head', write:'wr-head', status:'st-head', friends:'fr-head', auto:'au-head', clean:'cl-head', pantry:'pa-head', mix:'mx-head'};
 const LIVE = ['voice', 'write', 'hundred', 'chat', 'mail', 'lights', 'today', 'sudoku', 'rivalry', 'decide', 'lists', 'dates'], PARENT = {today:'mail', friends:'mail', auto:'status'};
 // before Christmas she can be in the house, but everything written for her waits until midnight
 const early = () => role === 'k' && !looking && Date.now() < OPENS;
@@ -626,7 +659,7 @@ function go(id, kind){
   house.away(); const v = $(id), b = v.querySelector('.back'); b.textContent = PARENT[id] || from !== 'home' ? 'Back' : 'Back to the house';
   if (id === 'lists') { listNow = kind || listNow; drawLists(); }
   if (id === 'decide') { if (kind) kindNow = kind; out = new Set(); $('dc-out').hidden = true; drawDecide(); }
-  if (id === 'bingo') deal(false); if (id === 'bday') morning(); if (id === 'voice') voices(); if (id === 'mail') drawMail(); if (id === 'chat') drawChat(true); if (id === 'hundred') hundred(); if (id === 'write') drawBooks(); if (id === 'status') drawStatus(); if (id === 'friends') approvals(); if (id === 'auto') autoPage(); if (id === 'lights') drawLights(); if (id === 'sudoku') sudoku();
+  if (id === 'bingo') deal(false); if (id === 'bday') morning(); if (id === 'voice') voices(); if (id === 'mail') drawMail(); if (id === 'chat') drawChat(true); if (id === 'hundred') hundred(); if (id === 'write') drawBooks(); if (id === 'status') drawStatus(); if (id === 'friends') approvals(); if (id === 'auto') autoPage(); if (id === 'clean') cleanMenu(); if (id === 'pantry') pantry(); if (id === 'mix') mixer(); if (id === 'lights') drawLights(); if (id === 'sudoku') sudoku();
   v.scrollTop = 0; $(VIEWS[id]).focus({preventScroll:true}); if (LIVE.includes(id)) sync();
 }
 const leave = () => { const to = PARENT[now] || from; from = 'home'; if (to === now || to === 'home') go('home'); else { now = 'home'; go(to); } };
@@ -634,13 +667,14 @@ document.querySelectorAll('.back').forEach(b => { b.onclick = leave; });
 addEventListener('keydown', e => { if (e.key === 'Escape' && now !== 'home' && !$('slip').open) { e.preventDefault(); leave(); } });
 // new notes, letters and fixes arrive on their own; nobody has to refresh
 let noteTag = '', freshAt = Date.now();
-const BUILT = document.querySelector('script[src^="house.js"]').getAttribute('src');
-async function freshen(){
+const BUILT = document.querySelector('script[src^="house."]').getAttribute('src');
+const anew = v => { try { if (sessionStorage.getItem('ks-re') === v) return; sessionStorage.setItem('ks-re', v); } catch { return; } location.replace(location.pathname + '?v=' + Date.now().toString(36) + location.hash); };
+async function freshen(back){
   if (editing || !house) return; freshAt = Date.now();
   try {
     const j = await (await fetch('notes.json', {cache:'no-store'})).json(); if (j.iv !== noteTag) { data = await unlock(j, word); noteTag = j.iv; if (now === 'home') drawHome(); else if (now === 'mail') drawMail(); else if (now === 'voice' && player.paused) voices(); else if (now === 'hundred') hundred(); }
-    const w = await (await fetch('words.json', {cache:'no-store'})).json(), h = await (await fetch('./', {cache:'no-store'})).text(), v = h.match(/src="(house\.js[^"]*)"/)?.[1];
-    if ((v && v !== BUILT || wordTag && w.iv !== wordTag) && now === 'home' && ['play', 'menu'].includes(house.mode)) { try { if (sessionStorage.getItem('ks-re') === v + w.iv) return; sessionStorage.setItem('ks-re', v + w.iv); } catch { return; } location.reload(); }
+    const w = await (await fetch('words.json', {cache:'no-store'})).json(), h = await (await fetch('./', {cache:'no-store'})).text(), v = h.match(/src="(house\.[^"]*)"/)?.[1];
+    if ((v && v !== BUILT || wordTag && w.iv !== wordTag) && now === 'home' && (back || house.mode === 'menu')) anew(v + w.iv);
   } catch {}
 }
 let wordTag = '';
@@ -648,8 +682,8 @@ async function begin(){
   busy = true; try { await loadWords(); } catch { $('nope').textContent = "The house didn't load. Check your connection and try again."; busy = false; return; } busy = false;
   start(); $('gate').hidden = true; $('house').hidden = false; document.body.classList.add('in'); const T = words.house, d = Date.now();
   T.p = words.p; T.k = words.k; T.me = me(); const o = words[them()]; T.leaveV = `Leave ${o} a message`; T.writeL = `Write for ${o}`; T.addL = `Add one about ${o}`; if (T.me === 'p') { T.xmas = T.bday = T.back = `Welcome home, ${T.p}.`; T.mine = `You left something in here for ${o}.`; T.minePz = `This one's for ${o}. She has to find the pieces.`; T.pzSome = (n, of) => `${o} has found ${n} of ${of} pieces.`; T.pzAll = `${o} finished it.`; T.laptop = {h:`${o}'s laptop.`, p:T.laptop.p}; T.until = 'until she’s 22.'; } T.textL = `Text ${words[them()]}`; T.baitL = 'Rage bait her'; T.callL = 'Ask her to call you'; T.called = `${words[them()]} will see it next time she's here.`; T.poked = `${words[them()]} poked you back.`; if (d >= BIRTHDAY - 864e5 || T.me === 'p') T.home = ''; T.early = early(); if (T.early) { T.xmas = T.back; T.home = `Look around. The rest is wrapped until midnight.`; T.wait = () => ({h:'Not until midnight.', p:[`${untilOpen()} to go.`]}); } if (looking) T.home = `This is how ${T.k} sees it. Nothing you do here is saved.`; T.hi = () => d < BIRTHDAY - 864e5 ? T.xmas : d < BIRTHDAY ? T.back : d < BIRTHDAY + 864e5 ? T.bday : T.back;
-  house = House(T, {go, poke, text, layout, found:l => { if (early()) return; setStat({found:[...l]}).then(() => tell({o:1}), () => {}); }, letters:books, things:() => things(them()).map(x => x.text), isNew:t => !getAt('ks-drawers', []).includes(t), saw:t => { const s = getAt('ks-drawers', []); if (!s.includes(t)) keepAt('ks-drawers', [...s, t]); }, seen:id => { if (id && !heard.includes(id)) { heard.push(id); keepAt('ks-heard', heard); drawHome(); } }, out:() => { try { localStorage.removeItem('ks-word'); } catch {} location.reload(); },
-    voices:() => { const v = said(them()); return {all:v.length, fresh:v.filter(v => !heard.includes(v.id)).length}; }});
+  try { house = House(T, {go, poke, text, layout, found:l => { if (early()) return; setStat({found:[...l]}).then(() => tell({o:1}), () => {}); }, letters:books, things:() => things(them()).map(x => x.text), isNew:t => !getAt('ks-drawers', []).includes(t), saw:t => { const s = getAt('ks-drawers', []); if (!s.includes(t)) keepAt('ks-drawers', [...s, t]); }, seen:id => { if (id && !heard.includes(id)) { heard.push(id); keepAt('ks-heard', heard); drawHome(); } }, out:() => { try { localStorage.removeItem('ks-word'); } catch {} location.reload(); },
+    voices:() => { const v = said(them()); return {all:v.length, fresh:v.filter(v => !heard.includes(v.id)).length}; }}); } catch (e) { console.error(e); anew('house'); $('gate').hidden = false; $('house').hidden = true; $('nope').textContent = "The house didn't open. Close this and open it again."; return; }
   drawHome(); sync().then(() => beat(true)); if (me() === 'p' && hash.get('see') === 'birthday') { $('hs-menu').className = ''; go('bday'); }
 }
 // a light look for anything new: quick while texting, slower while walking around
@@ -665,11 +699,11 @@ async function peek(){
   } catch {} peeking = false;
 }
 setInterval(() => { if (!house || document.hidden || (now === 'today' && document.activeElement?.tagName === 'TEXTAREA')) return; if (nudged || Date.now() - peekAt > (now === 'chat' || isOn(them()) ? 5000 : 15000)) { nudged = false; peek(); } }, 1000);
-document.addEventListener('visibilitychange', () => { if (!house) return; if (document.hidden) { setStat({on:0}, true); return; } sync(); freshen(); beat(true); });
+document.addEventListener('visibilitychange', () => { if (!house) return; if (document.hidden) { setStat({on:0}, true); return; } sync(); freshen(true); beat(true); });
 setInterval(() => { if (house && !document.hidden && Date.now() - freshAt > 120000) freshen(); }, 10000);
 function drawHome(){
   if (!house) return; const w = k => bits.g.filter(x => x.who === k).length;
-  const o = stat[them()]; house.update({who:['p', 'k'].map(w => ({name:words[w], on:w === me() ? !looking : isOn(w), text:doing(w)})), other:{on:isOn(them()), x:o.x, y:o.y, sit:o.sit}, score:[w('p'), w('k')], lights:lamps.map(l => l.by), mail:!early() && (unread().length || waiting || !!names && !q0.a), chat:texts.some(m => m.by === them() && !m.poke && !m.call && m.at > getAt('ks-chat', 0)), phone:said(them()).some(x => !heard.includes(x.id)), shelf:!early() && bits.b.some(b => b.by === them() && !heard.includes(b.k))});
+  const o = stat[them()]; house.update({who:['p', 'k'].map(w => ({name:words[w], on:w === me() ? !looking : isOn(w), text:doing(w)})), other:{on:isOn(them()), x:o.x, y:o.y, sit:o.sit}, score:[w('p'), w('k')], lights:lamps.map(l => l.by), mail:!early() && (unread().length || waiting || !!names && !q0.a), chat:texts.some(m => m.by === them() && !line(m) && m.at > getAt('ks-chat', 0)), phone:said(them()).some(x => !heard.includes(x.id)), shelf:!early() && bits.b.some(b => b.by === them() && !heard.includes(b.k))});
 }
 function showNote(v){
   player.pause(); plain(true); $('t').textContent = v.title; $('x').hidden = !v.text; $('x').textContent = signed(v);
@@ -786,13 +820,13 @@ async function suEnd(){
 
 /* texting, and poking */
 let texts = [], poked = 0;
-const line = t => t.poke ? [`You poked ${words[them()]}.`, `${words[them()]} poked you.`] : t.call ? [`You asked ${words[them()]} to call you.`, `${words[them()]} wants you to call her.`] : null;
+const line = t => t.drink ? [`You made ${words[them()]} a drink: ${t.drink.n}.`, `${words[them()]} made you a drink: ${t.drink.n}.`] : t.poke ? [`You poked ${words[them()]}.`, `${words[them()]} poked you.`] : t.call ? [`You asked ${words[them()]} to call you.`, `${words[them()]} wants you to call her.`] : null;
 async function text(s, more = {}){ const at = Date.now(), k = stamp('t'), m = {by:me(), text:s, ...more, at}; texts.push({k, ...m}); tell({t:{k, ...m}}); try { await put(k, m); } catch (x) { texts = texts.filter(z => z.k !== k); house.toast(oops(x)); } }
 async function loadTexts(){
   const l = [...names.keys()].filter(k => k[0] === 't').sort().slice(-120), had = new Set(texts.map(t => t.k)); texts = (await Promise.all(l.map(async k => ({k, ...await get(k)})))).sort((a, b) => a.at - b.at);
   const seen = getAt('ks-chat', 0), news = texts.filter(t => t.by === them() && !had.has(t.k) && t.at > seen); drawHome(); if (now === 'chat') drawChat();
-  const p = news.filter(t => t.poke), m = news.filter(t => !t.poke && !t.call).at(-1), c = news.filter(t => t.call).at(-1); if (now === 'home' && m) { house.say('ot', m.text, 9000); if (m.bait) house.toast(`${words[them()]} is rage baiting you.`); }
-  if (c && now === 'home') { const show = () => { if (now !== 'home') return; if (house.mode !== 'play') return setTimeout(show, 1500); house.panel({h:line(c)[1], p:[]}); }; show(); if (!m) keepAt('ks-chat', Math.max(getAt('ks-chat', 0), c.at)); }
+  const p = news.filter(t => t.poke), m = news.filter(t => !line(t)).at(-1), c = news.filter(t => t.call || t.drink).at(-1); if (now === 'home' && m) { house.say('ot', m.text, 9000); if (m.bait) house.toast(`${words[them()]} is rage baiting you.`); }
+  if (c && now === 'home') { const show = () => { if (now !== 'home') return; if (house.mode !== 'play') return setTimeout(show, 1500); house.panel(c.drink ? {h:`${words[them()]} made you a drink.`, p:[c.drink.n], b:[['Not right now', house.close], ['Take it', () => { house.close(); house.drink(c.drink); house.toast('Cheers.'); }]]} : {h:line(c)[1], p:[]}); }; show(); if (!m) keepAt('ks-chat', Math.max(getAt('ks-chat', 0), c.at)); }
   if (p.length) { if (now === 'home') { house.toast(`${words[them()]} poked you.`); if (house.mode !== 'menu') house.say('me', words.house.stop); } if (!m) { const last = p.at(-1).at; if (!texts.some(t => t.by === them() && !t.poke && t.at > seen && t.at < last)) keepAt('ks-chat', last); } }
 }
 async function poke(){ if (Date.now() - poked < 15000) return; poked = Date.now(); const k = stamp('t'), m = {poke:1, by:me(), at:Date.now()}; tell({t:{k, ...m}}); try { await put(k, m); await loadTexts(); } catch {} }
@@ -897,7 +931,7 @@ function approve(f, v, t, count){
 
 /* a direct line between the two phones while both are home. The encrypted store only passes the introductions. */
 let pc = null, dc = null, line_ = 0, tries = 0, tryAt = 0, callId = '', heardAt = 0, theirAct = '', lastPos = '', posAt = 0;
-const ACTS = {chat:'Texting you', shelf:'At the bookshelf', panel:'Reading something', deco:'Moving furniture', sudoku:'Doing the Sudoku', rivalry:'At the scoreboard', bingo:'Playing bingo', machine:'At the prize machine', mail:'Checking the mail', today:"Answering today's question", lists:'Looking at the list', decide:'Deciding something', lights:'Looking at our lights', voice:'At the answering machine', write:'Writing you something', dates:'Looking at our dates', status:'Changing her status', hundred:'Writing you something'};
+const ACTS = {chat:'Texting you', shelf:'At the bookshelf', panel:'Reading something', deco:'Moving furniture', sudoku:'Doing the Sudoku', rivalry:'At the scoreboard', bingo:'Playing bingo', machine:'At the prize machine', mail:'Checking the mail', today:"Answering today's question", lists:'Looking at the list', decide:'Deciding something', lights:'Looking at our lights', voice:'At the answering machine', write:'Writing you something', dates:'Looking at our dates', status:'Changing her status', clean:'Cleaning', pantry:'Organizing the pantry', mix:'Making a drink', hundred:'Writing you something'};
 const linked = () => line_ === 1 && dc?.readyState === 'open' && Date.now() - heardAt < 6000;
 const tell = m => { try { if (dc?.readyState === 'open') dc.send(JSON.stringify(m)); } catch {} };
 const RTC = {iceServers:[{urls:['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478']}]};
@@ -932,6 +966,107 @@ setInterval(() => {
 }, 80);
 setInterval(call, 2000);
 addEventListener('pagehide', () => { try { dc?.close(); pc?.close(); } catch {} });
+
+/* soft little sounds */
+let ac = null; const sound = () => { try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; } catch { return null; } };
+const ding = (f, d = 0, l = .35, v = .05) => { const a = sound(); if (!a) return; const o = a.createOscillator(), h = a.createGain(), t = a.currentTime + d; o.type = 'triangle'; o.frequency.value = f; h.gain.setValueAtTime(0, t); h.gain.linearRampToValueAtTime(v, t + .01); h.gain.exponentialRampToValueAtTime(.0001, t + l); o.connect(h).connect(a.destination); o.start(t); o.stop(t + l + .05); };
+let hiss = null; function swish(on, tone = 1800){ const a = on || hiss ? sound() : null; if (!a) return; if (!hiss) { const b = a.createBuffer(1, a.sampleRate, a.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const s = a.createBufferSource(), f = a.createBiquadFilter(), h = a.createGain(); s.buffer = b; s.loop = true; f.type = 'bandpass'; f.Q.value = .8; h.gain.value = 0; s.connect(f).connect(h).connect(a.destination); s.start(); hiss = {f, h}; } hiss.f.frequency.setTargetAtTime(tone, a.currentTime, .03); hiss.h.gain.setTargetAtTime(on ? .045 : 0, a.currentTime, on ? .03 : .09); }
+const nice = () => [523, 659, 784, 1047].forEach((f, i) => ding(f, i * .09, .5));
+
+/* wiping things down until they shine */
+const CW = 132, CH = 156, DIRTY = {
+  window:{t:'The window', tool:'Squeegee', r:15, sq:1, tone:2600, make(c){ const g = c.createLinearGradient(0, 0, 0, CH); g.addColorStop(0, '#26365e'); g.addColorStop(.5, '#7c6b92'); g.addColorStop(.8, '#ee9560'); g.addColorStop(1, '#ffc27a'); c.fillStyle = g; c.fillRect(0, 0, CW, CH); c.fillStyle = '#fff'; for (let i = 0; i < 60; i++) c.fillRect(rand(CW), rand(CH), 1, 1 + rand(2)); c.fillStyle = '#2b2036'; for (let i = 0; i < 9; i++) { const w = 9 + rand(12), h = 14 + rand(34); c.fillRect(i * 15, CH - h, w, h); c.fillStyle = '#ffce78'; for (let k = 0; k < 4; k++) c.fillRect(i * 15 + 2 + rand(w - 4), CH - h + 3 + rand(h - 6), 2, 2); c.fillStyle = '#2b2036'; } c.fillStyle = '#e9ddd0'; c.fillRect(63, 0, 6, CH); c.fillRect(0, 74, CW, 6); }, mess(d){ d.fillStyle = '#8f8b84d8'; d.fillRect(0, 0, CW, CH); blots(d, ['#7b766ee0', '#a19b92d8', '#6a655ee0'], 70, 12); d.fillStyle = '#c9c2b8cc'; for (let i = 0; i < 5; i++) { const x = 10 + rand(100), y = 14 + rand(120); d.fillRect(x, y, 9, 9); for (let k = 0; k < 4; k++) d.fillRect(x + k * 3 - 1, y - 7 + (k % 3), 2, 7); } }},
+  floor:{t:'The kitchen floor', tool:'Mop', r:14, tone:900, make(c){ for (let y = -1; y < 9; y++) for (let x = -1; x < 7; x++) { c.fillStyle = '#f3ecdf'; c.fillRect(x * 22, y * 22, 22, 22); } c.fillStyle = '#c9ab86'; for (let y = -1; y < 9; y++) for (let x = -1; x < 7; x++) for (let k = 0; k <= 10; k++) c.fillRect(x * 22 + 11 - k, y * 22 + k, k * 2 + 1, 1), c.fillRect(x * 22 + 11 - k, y * 22 + 21 - k, k * 2 + 1, 1); }, mess(d){ d.fillStyle = '#6e5038b8'; d.fillRect(0, 0, CW, CH); blots(d, ['#4f3726d8', '#83623fcc', '#5d4a2ed8'], 80, 11); d.fillStyle = '#3a271be8'; for (let i = 0; i < 9; i++) { const x = 12 + i * 13, y = 134 - i * 13 + (i % 2) * 9; d.fillRect(x, y, 7, 3); d.fillRect(x + 2, y - 4, 3, 5); } }},
+  stove:{t:'The stove', tool:'Sponge', r:10, tone:1500, make(c){ c.fillStyle = '#e8e3da'; c.fillRect(0, 0, CW, CH); c.fillStyle = '#fbf8f0'; c.fillRect(4, 4, CW - 8, 5); for (const [x, y] of [[34, 42], [98, 42], [34, 106], [98, 106]]) { for (const [r, k] of [[25, '#b9b4bd'], [22, '#4a4454'], [15, '#6b6476'], [8, '#37313f']]) { c.fillStyle = k; for (let a = -r; a <= r; a++) { const w = Math.floor(Math.sqrt(r * r - a * a)); c.fillRect(x - w, y + a, w * 2 + 1, 1); } } } c.fillStyle = '#b8b2a8'; c.fillRect(0, 142, CW, 2); for (let i = 0; i < 4; i++) { c.fillStyle = '#4a4454'; c.fillRect(20 + i * 28, 146, 9, 8); } }, mess(d){ d.fillStyle = '#9c7a4a88'; d.fillRect(0, 0, CW, CH); blots(d, ['#a34f22e8', '#7a3a18e8', '#c98a35dd', '#51301cee'], 90, 9); }},
+  mirror:{t:'The bathroom mirror', tool:'Cloth', r:13, tone:3000, make(c){ const g = c.createLinearGradient(0, 0, CW, CH); g.addColorStop(0, '#bcd6dd'); g.addColorStop(.5, '#e6f3f4'); g.addColorStop(1, '#a4c3cd'); c.fillStyle = g; c.fillRect(0, 0, CW, CH); c.fillStyle = '#ffffff99'; for (let i = 0; i < CH; i++) { c.fillRect(90 - i * .5, i, 13, 1); c.fillRect(112 - i * .5, i, 4, 1); } c.fillStyle = '#8a5a34'; c.fillRect(0, 0, CW, 6); c.fillRect(0, CH - 6, CW, 6); c.fillRect(0, 0, 6, CH); c.fillRect(CW - 6, 0, 6, CH); }, mess(d){ d.fillStyle = '#d3dadbd9'; d.fillRect(6, 6, CW - 12, CH - 12); d.save(); d.beginPath(); d.rect(6, 6, CW - 12, CH - 12); d.clip(); blots(d, ['#f7fafaee', '#c0c9cbdd', '#ffffffee'], 90, 5); d.fillStyle = '#9fb0b4aa'; for (let i = 0; i < 16; i++) d.fillRect(10 + rand(110), 20 + rand(60), 1, 12 + rand(50)); d.restore(); }},
+  rug:{t:'The rug', tool:'Vacuum', r:16, sq:1, tone:420, make(c){ c.fillStyle = '#a8382f'; c.fillRect(0, 0, CW, CH); c.fillStyle = '#c4564a'; for (let y = -1; y < 9; y++) for (let x = -1; x < 6; x++) for (let k = 0; k < 11; k++) { const X = x * 26 + 13, Y = y * 22 + k; c.fillRect(X - k, Y, 2, 1); c.fillRect(X + k, Y, 2, 1); c.fillRect(X - 11 + k, Y + 11, 2, 1); c.fillRect(X + 11 - k, Y + 11, 2, 1); } c.fillStyle = '#ffffff14'; for (let x = 0; x < CW; x += 32) c.fillRect(x, 0, 16, CH); c.strokeStyle = '#f0c98a'; c.lineWidth = 3; c.strokeRect(6.5, 6.5, CW - 13, CH - 13); }, mess(d){ d.fillStyle = '#6f5a50a8'; d.fillRect(0, 0, CW, CH); d.fillStyle = '#e8d3a6'; for (let i = 0; i < 160; i++) d.fillRect(rand(CW), rand(CH), 1 + rand(3), 1 + rand(2)); d.fillStyle = '#3f3430cc'; for (let i = 0; i < 70; i++) d.fillRect(rand(CW), rand(CH), 1 + rand(6), 1); blots(d, ['#857066bb', '#5b4a42bb'], 34, 9); }}
+};
+function blots(d, cols, n, r){ for (let i = 0; i < n; i++) { d.fillStyle = cols[i % cols.length]; const x = rand(CW), y = rand(CH), R = 2 + rand(r); for (let a = -R; a <= R; a++) { const w = Math.floor(Math.sqrt(R * R - a * a) * (.75 + rand(50) / 100)); d.fillRect(x - w, y + a, w * 2 + 1, 1); } } }
+let job = null, jobT = 0;
+function cleanMenu(){
+  job = null; swish(false); $('cl-head').textContent = 'What needs cleaning?'; $('cl-game').hidden = true; const done = getAt('ks-clean', {n:0});
+  $('cl-menu').hidden = false; $('cl-menu').replaceChildren(...Object.entries(DIRTY).map(([k, v]) => { const b = el('button', v.t, 'row'); b.append(el('span', v.tool)); b.onclick = () => scrub(k); return b; }), el('p', done.n ? `You've cleaned ${done.n} ${done.n === 1 ? 'thing' : 'things'}. The house looks amazing.` : '', 'quiet'));
+}
+function scrub(k){
+  const s = DIRTY[k], cv = $('cl-c'), c = cv.getContext('2d'), base = el('canvas'), dirt = el('canvas'); for (const x of [cv, base, dirt]) { x.width = CW; x.height = CH; } s.make(base.getContext('2d')); const d = dirt.getContext('2d', {willReadFrequently:true}); s.mess(d); d.globalCompositeOperation = 'destination-out'; d.fillStyle = '#000';
+  const amount = () => { const p = d.getImageData(0, 0, CW, CH).data; let n = 0; for (let i = 3; i < p.length; i += 16) if (p[i] > 40) n++; return n; }, full = Math.max(1, amount());
+  job = {k, s, c, base, dirt, d, amount, full, pct:0, at:null, suds:[], stars:[], done:0, id:++jobT}; $('cl-head').textContent = s.t; $('cl-menu').hidden = true; $('cl-game').hidden = false; $('cl-pct').textContent = '0% clean'; $('cl-tip').textContent = `${s.tool}: hold and wipe`; $('cl-next').hidden = true; $('clean').scrollTop = 0; paintJob(job.id);
+}
+function wipe(x, y){
+  const j = job; if (!j || j.done) return; const {d, s} = j, [px, py] = j.at || [x, y], n = Math.max(1, Math.ceil(Math.hypot(x - px, y - py) / 3)); for (let i = 1; i <= n; i++) { const X = Math.round(px + (x - px) * i / n), Y = Math.round(py + (y - py) * i / n), R = s.r; if (s.sq) d.fillRect(X - R, Y - 9, R * 2, 18); else for (let a = -R; a <= R; a++) { const w = Math.floor(Math.sqrt(R * R - a * a)); d.fillRect(X - w, Y + a, w * 2, 1); } if (Math.random() < .5) j.suds.push([X - R + rand(R * 2), Y - 6 + rand(12), .5 + Math.random() * .5, 1 + rand(3)]); } j.at = [x, y]; swish(true, s.tone * (.9 + Math.random() * .25));
+}
+function paintJob(id, t = 0){
+  const j = job; if (!j || j.id !== id || now !== 'clean') { swish(false); return; } const {c} = j; c.drawImage(j.base, 0, 0); c.drawImage(j.dirt, 0, 0);
+  j.suds = j.suds.filter(b => (b[2] -= .03) > 0).slice(-160); for (const [x, y, a, r] of j.suds) { c.fillStyle = `rgba(255,255,255,${a})`; c.fillRect(x, y, r, r); }
+  if (j.at && !j.done) { const [x, y] = j.at, r = j.s.r; c.fillStyle = '#4a2220'; c.fillRect(x - r - 1, y - 7, r * 2 + 2, 14); c.fillStyle = j.s.sq ? '#7f8fa5' : '#f0b84e'; c.fillRect(x - r, y - 6, r * 2, 12); c.fillStyle = j.s.sq ? '#2b2431' : '#5f9c6b'; c.fillRect(x - r, y - 6, r * 2, 4); }
+  if (!j.done && (j.tick = (j.tick || 0) + 1) % 12 === 0) { j.pct = Math.min(100, Math.floor((1 - j.amount() / j.full) * 100)); $('cl-pct').textContent = j.pct + '% clean'; if (j.pct >= 97) { j.done = 1; j.d.clearRect(0, 0, CW, CH); j.d.fillRect(0, 0, CW, CH); swish(false); nice(); navigator.vibrate?.(30); $('cl-pct').textContent = 'Spotless.'; $('cl-tip').textContent = ''; $('cl-next').hidden = false; const n = getAt('ks-clean', {n:0}); keepAt('ks-clean', {n:n.n + 1}); for (let i = 0; i < 16; i++) j.stars.push([8 + rand(CW - 16), 8 + rand(CH - 16), i * 5]); } }
+  if (j.done) { j.done++; const X = j.done * 4 - 60; if (X < CW + 60) { c.fillStyle = '#ffffff55'; for (let y = 0; y < CH; y++) c.fillRect(X - y * .4, y, 22, 1); } for (const [x, y, w] of j.stars) { const a = j.done - w; if (a > 0) { const z = Math.max(0, Math.round(5 * Math.sin((a % 50) / 50 * Math.PI))); c.fillStyle = '#fff'; c.fillRect(x - z, y, z * 2 + 1, 1); c.fillRect(x, y - z, 1, z * 2 + 1); if (z > 2) c.fillRect(x - 1, y - 1, 3, 3); } } }
+  requestAnimationFrame(() => paintJob(id));
+}
+{ const cv = $('cl-c'), at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * CW, (e.clientY - r.top) / r.height * CH]; }; cv.onpointerdown = e => { if (!job) return; e.preventDefault(); cv.setPointerCapture(e.pointerId); sound(); job.at = null; wipe(...at(e)); }; cv.onpointermove = e => { if (job?.at) wipe(...at(e)); }; cv.onpointerup = cv.onpointercancel = () => { if (job) job.at = null; swish(false); }; }
+$('cl-next').onclick = () => { const l = Object.keys(DIRTY); scrub(l[(l.indexOf(job.k) + 1) % l.length]); }; $('cl-list').onclick = () => cleanMenu();
+
+/* a messy pantry, put back in order */
+const GOODS = {jar:{t:'Spices', c:['#f0c14b', '#e08a33', '#c8502c', '#8d3a22', '#5b7a3a']}, can:{t:'Cans', c:['#d9e0e2', '#8fb7d8', '#4f7fb5', '#c14b42', '#6b9a5b']}, box:{t:'Snacks', c:['#f2a7b5', '#e2703a', '#efc75e', '#7fae78', '#7a5a9a']}, bag:{t:'Pasta and rice', c:['#f6e6b8', '#e9cf8e', '#d8b06a', '#b98a4a', '#8f6236']}};
+let pan = null;
+function goodsPic(k, c){
+  const v = el('canvas'), x = v.getContext('2d'); v.width = 20; v.height = 26; const f = (q, a, b, w, h) => { x.fillStyle = q; x.fillRect(a, b, w, h); }, O = '#4a2220';
+  if (k === 'jar') { f(O, 4, 2, 12, 5); f('#c9b8a0', 5, 3, 10, 3); f(O, 2, 7, 16, 18); f('#e4eef0', 3, 8, 14, 16); f(c, 3, 12, 14, 12); f('#fff9', 4, 9, 2, 13); f('#fff3d6', 5, 15, 10, 5); }
+  if (k === 'can') { f(O, 3, 4, 14, 21); f('#b9bcc4', 4, 5, 12, 19); f(c, 4, 8, 12, 13); f('#fff8', 5, 5, 2, 19); f('#fff3d6', 7, 11, 6, 6); }
+  if (k === 'box') { f(O, 2, 1, 16, 24); f(c, 3, 2, 14, 22); f('#fff3', 3, 2, 3, 22); f('#fff3d6', 5, 5, 10, 6); f(O, 7, 15, 6, 5); f('#fff3d6', 8, 16, 4, 3); }
+  if (k === 'bag') { f(O, 4, 1, 12, 5); f('#a03a2a', 5, 2, 10, 2); f(O, 2, 5, 16, 20); f(c, 3, 6, 14, 18); f('#fff6', 4, 7, 2, 15); f('#4a222044', 13, 9, 2, 13); f('#fff3d6', 6, 12, 8, 6); }
+  return v;
+}
+function pantry(lv){
+  const kinds = Object.keys(GOODS), items = kinds.flatMap(k => GOODS[k].c.map((c, i) => ({k, i}))); for (let i = 19; i > 0; i--) { const j = rand(i + 1); [items[i], items[j]] = [items[j], items[i]]; }
+  pan = {items, sel:-1, moves:0, hard:lv ?? pan?.hard ?? false, ok:[0, 0, 0, 0], done:false}; $('pa-next').hidden = true; shelves();
+}
+const tidyRow = r => { const l = pan.items.slice(r * 5, r * 5 + 5); return l.every(x => x.k === l[0].k) && (!pan.hard || l.every((x, i) => x.i === i) || l.every((x, i) => x.i === 4 - i)); };
+function shelves(){
+  $('pa-tip').textContent = pan.done ? `Everything has a place. ${pan.moves} swaps.` : pan.hard ? 'One kind on each shelf, with the colors in order.' : 'One kind on each shelf. Tap two things to swap them.';
+  $('pa-hard').textContent = pan.hard ? 'Make it easier' : 'Colors in order too';
+  $('pa').replaceChildren(...[0, 1, 2, 3].map(r => { const ok = tidyRow(r), d = el('div', null, 'shf' + (ok ? ' ok' : '')); if (ok && !pan.ok[r]) { ding(660 + r * 90, 0, .4); ding(990 + r * 90, .07, .4); navigator.vibrate?.(15); } pan.ok[r] = ok;
+    d.append(...pan.items.slice(r * 5, r * 5 + 5).map((x, i) => { const n = r * 5 + i, b = el('button', null, pan.sel === n ? 'up' : ''); b.type = 'button'; b.setAttribute('aria-label', `${GOODS[x.k].t}, shelf ${r + 1}, spot ${i + 1}`); b.append(goodsPic(x.k, GOODS[x.k].c[x.i])); b.onclick = () => { if (pan.done) return; if (pan.sel < 0) { pan.sel = n; ding(420, 0, .12, .03); } else { if (pan.sel !== n) { [pan.items[n], pan.items[pan.sel]] = [pan.items[pan.sel], pan.items[n]]; pan.moves++; ding(300, 0, .14, .04); } pan.sel = -1; if ([0, 1, 2, 3].every(tidyRow)) { pan.done = true; setTimeout(nice, 250); $('pa-next').hidden = false; } } shelves(); }; return b; }), el('span', ok ? GOODS[pan.items[r * 5].k].t : '')); return d; }));
+}
+$('pa-next').onclick = () => pantry(); $('pa-hard').onclick = () => pantry(!pan.hard);
+
+/* mixing drinks at the bar cart */
+const POUR = {Gin:'#dfeef0', Vodka:'#eef4f5', Tequila:'#ecd9a0', Whisky:'#b9692a', 'Aperol':'#f0642c', 'Coffee liqueur':'#3a2018', Espresso:'#2a1510', 'Lime juice':'#bfd866', 'Orange juice':'#f7a62e', Cranberry:'#c2243f', 'Mango':'#f9b233', Milk:'#fbf6ea', Soda:'#e3f1f4', Tonic:'#d5eaee', Prosecco:'#f3dd8d', 'Rose syrup':'#ef7f9f'}, TOP = ['Ice', 'Lime', 'Orange slice', 'Cherry', 'Mint', 'Salt rim'], GLASS = {rocks:'Short', high:'Tall', coupe:'Coupe'};
+let mx = null, pourT = 0;
+const CLASSICS = {'Espresso martini':['coupe', ['Vodka', 'Coffee liqueur', 'Espresso']], Margarita:['rocks', ['Tequila', 'Lime juice']], 'Aperol spritz':['high', ['Prosecco', 'Aperol', 'Soda']], 'Mango lassi':['high', ['Mango', 'Milk']], 'Gin and tonic':['high', ['Gin', 'Tonic']], 'Dirty Shirley':['high', ['Vodka', 'Rose syrup', 'Soda']]};
+const mixHex = l => { let r = 0, g = 0, b = 0, n = 0; for (const x of l) { const c = parseInt(POUR[x.k].slice(1), 16), w = x.n * (['Gin', 'Vodka', 'Soda', 'Tonic'].includes(x.k) ? .12 : x.k === 'Tequila' || x.k === 'Prosecco' ? .5 : 1); r += (c >> 16) * w; g += (c >> 8 & 255) * w; b += (c & 255) * w; n += w; } return '#' + [r, g, b].map(v => Math.round(v / (n || 1)).toString(16).padStart(2, '0')).join(''); };
+const guess = () => { const k = [...new Set(mx.l.map(x => x.k))].sort().join(); const c = Object.entries(CLASSICS).find(([, [, l]]) => [...l].sort().join() === k); return c ? c[0] : ''; };
+function mixer(){ if (!mx) mx = {g:'rocks', l:[], top:[], stir:false, wob:0}; $('mx-n').value = ''; $('mx-say').textContent = ''; $('mx-gift').textContent = `Make it for ${words[them()]}`; drawMix(); glassLoop(++pourT); }
+function drawMix(){
+  const total = mx.l.reduce((s, x) => s + x.n, 0), opt = (id, list, on, fn) => $(id).replaceChildren(...list.map(([k, n]) => { const b = el('button', n); b.type = 'button'; b.setAttribute('aria-pressed', on(k)); b.onclick = () => fn(k); return b; }));
+  opt('mx-g', Object.entries(GLASS), k => k === mx.g, k => { mx.g = k; drawMix(); }); opt('mx-t', TOP.map(t => [t, t]), k => mx.top.includes(k), k => { mx.top = mx.top.includes(k) ? mx.top.filter(t => t !== k) : [...mx.top, k]; ding(880, 0, .1, .03); drawMix(); });
+  if (!$('mx-p').children.length) $('mx-p').append(...Object.entries(POUR).map(([k, c]) => { const b = el('button'), i = el('i'); b.type = 'button'; i.style.background = c; b.append(i, k); const stop = () => { mx.pour = null; swish(false); drawMix(); }; b.onpointerdown = e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch {} sound(); mx.pour = k; mx.stir = false; }; b.onpointerup = b.onpointercancel = stop; b.onkeydown = e => { if (e.key === 'Enter' && !e.repeat) { add(k, .2); drawMix(); } }; b.oncontextmenu = e => e.preventDefault(); return b; }));
+  const n = guess(); $('mx-n').placeholder = n || 'Name your drink'; $('mx-what').textContent = !total ? 'Hold a bottle to pour.' : n ? `That's ${/^[AEIOU]/.test(n) ? 'an' : 'a'} ${n}.` : total >= .995 ? 'Full to the top.' : ''; for (const i of ['mx-take', 'mx-gift', 'mx-stir', 'mx-dump']) $(i).disabled = !total;
+}
+function add(k, n){ const t = mx.l.reduce((s, x) => s + x.n, 0); n = Math.min(n, 1 - t); if (n <= 0) return false; const z = mx.l.at(-1); if (z?.k === k) z.n += n; else mx.l.push({k, n}); return true; }
+function glassLoop(id){
+  if (id !== pourT || now !== 'mix') { swish(false); return; } if (mx.pour) { const ok = add(mx.pour, .011); swish(ok, 700 + 900 * mx.l.reduce((s, x) => s + x.n, 0)); if (!ok) mx.pour = null; }
+  const v = $('mx-c'), c = v.getContext('2d'), W = 90, H = 104; if (v.width !== W) { v.width = W; v.height = H; } c.clearRect(0, 0, W, H); const O = '#4a2220', G = {rocks:[24, 44, 42, 46, 0], high:[29, 18, 32, 74, 0], coupe:[16, 34, 58, 26, 1]}[mx.g], [x, y, w, h, stem] = G, half = i => stem ? Math.round(w / 2 * Math.sqrt(1 - (i / h) ** 2 * .96)) : Math.round(w / 2 - i / h * 3), cx = x + w / 2;
+  if (stem) { c.fillStyle = O; c.fillRect(cx - 2, y + h, 4, 30); c.fillRect(cx - 14, y + h + 29, 28, 4); c.fillStyle = '#dfe9ea'; c.fillRect(cx - 1, y + h, 2, 29); }
+  for (let i = 0; i <= h; i++) { const a = half(i); c.fillStyle = O; c.fillRect(cx - a - 1, y + i, a * 2 + 2, 1); c.fillStyle = '#cfe0e3'; c.fillRect(cx - a, y + i, a * 2, 1); } c.fillStyle = O; if (!stem) c.fillRect(cx - half(h), y + h, half(h) * 2, 2);
+  const inner = h - 3; mx.wob *= .95; let up = 0; const paintL = (col, n) => { const a0 = Math.round(up * inner), a1 = Math.round((up + n) * inner); c.fillStyle = col; for (let i = a0; i < a1; i++) { const r = h - 2 - i, a = half(r) - 1; if (a > 0) c.fillRect(cx - a, y + r, a * 2, 1); } up += n; };
+  if (mx.stir) paintL(mixHex(mx.l), mx.l.reduce((s, q) => s + q.n, 0)); else for (const q of mx.l) paintL(POUR[q.k], q.n); const top = y + h - 2 - Math.round(up * inner);
+  if (up > .02) { c.fillStyle = '#ffffff66'; const a = half(Math.max(0, top - y)) - 1; c.fillRect(cx - a, top + 1, a * 2, 1); if (mx.stir) for (let i = 0; i < 5; i++) c.fillRect(cx - a + ((i * 17 + Date.now() / 40 * mx.wob) % (a * 2)), top + 4 + i * 5 % Math.max(6, up * inner - 4), 4, 1); }
+  if (mx.top.includes('Ice')) for (const [a, b] of [[-9, 2], [3, 5], [-3, 13]]) { const Y = Math.min(y + h - 14, top + b); c.fillStyle = '#ffffffb8'; c.fillRect(cx + a, Y, 9, 9); c.fillStyle = '#ffffff'; c.fillRect(cx + a, Y, 9, 2); }
+  c.fillStyle = '#ffffff88'; for (let i = 4; i < h - 6; i++) c.fillRect(cx - half(i) + 3, y + i, 2, 1); const rim = half(0);
+  if (mx.top.includes('Salt rim')) { c.fillStyle = '#fff'; for (let i = -rim; i < rim; i += 2) c.fillRect(cx + i, y - 1 - (i % 4 ? 0 : 1), 2, 2); }
+  const disc = (X, Y, r, a, b) => { for (let i = -r; i <= r; i++) { const k = Math.floor(Math.sqrt(r * r - i * i)); c.fillStyle = a; c.fillRect(X - k, Y + i, k * 2 + 1, 1); } c.fillStyle = b; for (let i = -r + 2; i <= r - 2; i++) { const k = Math.floor(Math.sqrt((r - 2) ** 2 - i * i)); c.fillRect(X - k, Y + i, k * 2 + 1, 1); } c.fillStyle = a; c.fillRect(X, Y - r + 2, 1, r * 2 - 3); c.fillRect(X - r + 2, Y, r * 2 - 3, 1); };
+  if (mx.top.includes('Orange slice')) disc(cx + rim - 2, y - 2, 9, '#ef7f22', '#ffc66a'); if (mx.top.includes('Lime')) disc(cx - rim + 3, y - 1, 8, '#4f8f3a', '#cfe89a');
+  if (mx.top.includes('Mint')) { c.fillStyle = '#3f8a4a'; for (const [a, b] of [[-5, -9], [1, -12], [5, -7], [-1, -5]]) { c.fillRect(cx + a, y + b, 6, 5); } c.fillStyle = '#7cc47a'; c.fillRect(cx - 3, y - 8, 2, 2); c.fillRect(cx + 4, y - 10, 2, 2); }
+  if (mx.top.includes('Cherry')) { c.fillStyle = O; c.fillRect(cx + 9, Math.min(top, y + 8) - 10, 1, 8); c.fillStyle = '#b3172f'; c.fillRect(cx + 5, Math.min(top, y + 8) - 3, 8, 7); c.fillStyle = '#f3a0ac'; c.fillRect(cx + 7, Math.min(top, y + 8) - 2, 2, 2); }
+  if (mx.pour) { c.fillStyle = POUR[mx.pour]; c.fillRect(cx - 1 + Math.round(Math.sin(Date.now() / 60)), 0, 3, Math.max(0, top)); c.fillStyle = '#fff8'; for (let i = 0; i < 3; i++) c.fillRect(cx - 6 + rand(12), top - 1 - rand(3), 1, 1); }
+  requestAnimationFrame(() => glassLoop(id));
+}
+const drinkNow = () => ({n:$('mx-n').value.trim().slice(0, 40) || guess() || 'a house special', c:mixHex(mx.l), g:mx.g});
+$('mx-stir').onclick = () => { mx.stir = true; mx.wob = 6; [0, .12, .24, .36].forEach((t, i) => ding(1500 + i % 2 * 260, t, .1, .025)); drawMix(); }; $('mx-dump').onclick = () => { mx.l = []; mx.top = []; mx.stir = false; ding(200, 0, .2, .04); drawMix(); };
+$('mx-take').onclick = () => { const d = drinkNow(); house.drink(d); mx = null; go('home'); house.toast(`Cheers. You made ${d.n}.`); };
+$('mx-gift').onclick = async () => { const d = drinkNow(); mx = null; go('home'); house.toast(looking ? "You're only looking around, so it wasn't sent." : `It's on the bar cart for ${words[them()]}.`); if (!looking) text('', {drink:d}); };
+$('mx-none').onclick = () => { house.drink(0); go('home'); };
 /* ---------- things you both add: answers and scores ----------
    Each one is a small encrypted file in the private inbox, never changed after it is saved. */
 const US = 'https://api.github.com/repos/PrachixShah/ks-inbox/contents/sky';

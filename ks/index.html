@@ -254,6 +254,7 @@ body.busy #hs-who,#hs-shelf.on~#hs-who{visibility:hidden}
 @keyframes write{from{clip-path:inset(-8% 100% -8% -4%)}to{clip-path:inset(-8% -6% -8% -4%)}}
 @media(min-width:700px){.ink{flex-basis:44%}.ink.half{flex-basis:28%}}
 @media(prefers-reduced-motion:reduce){.ink.on,#pr-letter section{animation:none}}
+#ask .line{margin-left:0}
 </style>
 </head>
 <body>
@@ -1374,11 +1375,15 @@ const dayName = t => new Intl.DateTimeFormat('en-CA', {timeZone:'America/Toronto
 const FIRST = Date.UTC(2026, 11, 25), today = () => Math.max(0, Math.round((Date.parse(dayName(Date.now())) - FIRST) / 864e5));
 const answerName = async (n, who) => 'a' + (await sha(data.audioKey + '|' + n + '|' + who)).slice(0, 24);
 const asked = n => words.q[n % words.q.length];
+// a changed answer is saved next to the first one, and the newest is the one that shows
+const newer = async (n, who, v) => v ? 'a' + (await sha(data.audioKey + '|' + n + '|' + who + '|again' + v)).slice(0, 24) : answerName(n, who);
+async function newest(n, who){ let v = 0, k = await newer(n, who, 0); for (;;) { const x = await newer(n, who, v + 1); if (!names.has(x)) return [k, v]; k = x; v++; } }
+let redo = null;
 async function answers(n){
-  const mine = await answerName(n, me()), theirs = await answerName(n, them()), a = names.has(mine), b = names.has(theirs), box = el('div'), other = words[them()];
+  const [mine, mineV] = await newest(n, me()), [theirs, theirsV] = await newest(n, them()), a = names.has(mine), b = names.has(theirs), box = el('div'), other = words[them()];
   if (a && b) {
     const [x, y] = await Promise.all([get(mine), get(theirs)]);
-    for (const [w, v] of [[other, y], ['You', x]]) { const d = el('div', null, 'said'); d.append(el('b', w), v.text); box.append(d); }
+    for (const [w, v] of [[other, y], ['You', x]]) { const d = el('div', null, 'said'); d.append(el('b', w), v.text); if (w === 'You' ? mineV : theirsV) d.append(el('p', 'Changed', 'quiet')); box.append(d); }
   } else if (a) box.append(el('p', `Locked in. You'll see both answers once ${other} has written one.`));
   else {
     const t = el('textarea'), s = el('button', 'Lock in my answer', 'solid'), p = el('p', b ? `${other} has answered. Write yours to see it.` : 'You each see the other answer once both are in.', 'quiet');
@@ -1391,8 +1396,25 @@ async function answers(n){
     };
     box.append(p, t, el('p'), s); box.children[2].style.margin = '.3rem';
   }
+  if (a) {
+    const old = (await get(mine)).text;
+    if (!b) { const d = el('div', null, 'said'); d.append(el('b', 'You'), old); box.append(d); }
+    if (redo !== n) { const c = el('button', 'Change my answer', 'line'); c.type = 'button'; c.onclick = () => { redo = n; again(n, box); }; box.append(c); }
+    else {
+      const t = el('textarea'), s = el('button', 'Save my new answer', 'solid'), x = el('button', 'Never mind', 'line'), p = el('p', '', 'quiet'); t.rows = 4; t.maxLength = 2000; t.setAttribute('aria-label', 'Your new answer'); t.value = getAt('ks-draft', {})['e' + n] ?? old;
+      const drop = () => { const d = getAt('ks-draft', {}); delete d['e' + n]; keepAt('ks-draft', d); redo = null; };
+      t.oninput = () => { const d = getAt('ks-draft', {}); d['e' + n] = t.value; keepAt('ks-draft', d); }; x.type = 'button'; x.onclick = () => { drop(); again(n, box); };
+      s.onclick = async () => {
+        const v = t.value.trim(); if (!v) { p.textContent = 'Write something first.'; return; } if (v === old) { drop(); return again(n, box); }
+        s.disabled = true; p.textContent = 'Saving it…';
+        try { await put(await newer(n, me(), mineV + 1), {n, text:v, at:Date.now()}); drop(); await again(n, box); } catch (e) { p.textContent = oops(e); s.disabled = false; }
+      };
+      box.append(t, p, s, ' ', x);
+    }
+  }
   return {box, a, b};
 }
+async function again(n, box){ const c = await answers(n); box.replaceWith(c.box); c.box.querySelector('textarea')?.focus(); }
 async function question(){
   const n = today(), c = await answers(n), wrap = el('div', null, 'panel'); wrap.append(el('p', asked(n), 'q'), c.box); $('ask').replaceChildren(wrap); q0 = {a:c.a, b:c.b};
   const old = [];

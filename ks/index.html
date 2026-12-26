@@ -645,7 +645,7 @@ body.busy #hs-who,#hs-shelf.on~#hs-who{visibility:hidden}
   <div class="slip" id="paper"><div class="num" id="num"></div><h2 id="t"></h2><p id="x"></p><div id="slot"></div><button class="solid" id="keep">Close</button> <button class="line" id="wait" hidden>Not yet</button></div>
 </dialog>
 
-<script src="house.036c83510c.js"></script>
+<script src="house.74f0b9f84a.js"></script>
 <script>
 /* Notes and voice notes are encrypted before they reach GitHub. Opening them takes the
    long secret in the link (after #box=) plus the name on the tag. Never commit the secret.
@@ -1268,7 +1268,7 @@ function crowd(){
   if (!words?.house?.party) return []; const by = new Map(), P = W_();
   const late = new Set(bits.n.map(n => n.k)), spoke = v => !!v.ref || (data.voices || []).includes(v);
   for (const v0 of notes('bday')) { const v = v0.from || !late.has(v0.id) ? v0 : {...v0, from:Object.keys(P.look).find(n => P.look[n] === 13)}; if (!v.from || clean(v.from) === clean(words.p)) continue; const id = sameName(v.from); if (!by.has(id)) by.set(id, []); const l = by.get(id), twin = l.find(x => x.at === v.at); if (twin) { if (v.text && v.text.length > 12) twin.text = v.text; if (spoke(v)) twin.voice = v; twin.ids.push(v.id); } else l.push({id:v.id, ids:[v.id], title:v.title, at:v.at, text:v.text && v.text.length > 12 ? v.text : '', voice:spoke(v) ? v : null, raw:v.text}); }
-  let extra = 0; return [...by].map(([id, l]) => ({id, look:P.look[id] ?? extra++ % 13, say:P.say[id] || '', notes:l.sort((a, b) => a.at - b.at).map(n => ({...n, text:n.text || (n.voice ? '' : n.raw || '')}))}));
+  let extra = 0; return [...by].map(([id, l]) => ({id, look:P.look[id] ?? 14 + extra++ % 3, say:P.say[id] || '', notes:l.sort((a, b) => a.at - b.at).map(n => ({...n, text:n.text || (n.voice ? '' : n.raw || '')}))}));
 }
 // long ones get a present of their own; the short ones sign one card together. Anyone approved later is sorted by how much they left.
 const big = c => W_().gifts.includes(c.id) || !W_().look[c.id] && W_().look[c.id] !== 0 && (c.notes.some(n => n.voice) || c.notes.filter(n => !rainy(n)).map(n => n.text).join(' ').split(/\s+/).length > 70);

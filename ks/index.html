@@ -257,6 +257,7 @@ body.busy #hs-who,#hs-shelf.on~#hs-who{visibility:hidden}
 #ask .line{margin-left:0}
 #fr-in{margin-top:1.6rem}
 #fr-check{margin-top:1.6rem;border:3px solid #7a3b2a;background:#e3c08c;padding:.9rem 1rem}#fr-check:empty{display:none}#fr-check p{margin:0 0 .5rem}#fr-check .line{margin-left:0}
+#fr-in .off>b,#fr-in .off .voice{opacity:.5}#fr-in .said .line{margin-left:0}#fr-in .said .quiet{margin:.3rem 0 0}
 </style>
 </head>
 <body>
@@ -824,7 +825,7 @@ function drawBooks(){
 for (const i of ['wr-t', 'wr-x']) { $(i).value = getAt('ks-' + i, ''); $(i).oninput = () => keepAt('ks-' + i, $(i).value); }
 $('wr').onsubmit = async e => { e.preventDefault(); const title = $('wr-t').value.trim(), t = $('wr-x').value.trim(), b = $('wr').querySelector('.solid'); if (!title || !t) { $('wr-say').textContent = 'It needs a title and a letter.'; return; } b.disabled = true; $('wr-say').textContent = 'Putting it on the shelf…'; try { await put(stamp('b'), {by:me(), title, text:t, at:Date.now()}); for (const i of ['wr-t', 'wr-x']) { $(i).value = ''; keepAt('ks-' + i, ''); } await together(); drawBooks(); $('wr-say').textContent = "It's on the shelf."; } catch (x) { $('wr-say').textContent = oops(x); } b.disabled = false; };
 function morning(){
-  const list = notes('bday'); $('b-title').textContent = data.hello; $('b-sub').textContent = 'Everyone here wrote you something.';
+  const list = notes('bday').filter(v => !isOut([v.id])); $('b-title').textContent = data.hello; $('b-sub').textContent = 'Everyone here wrote you something.';
   $('cons').replaceChildren(...list.map(v => { const b = el('button', v.title, 'row'), s = el('span', v.from || words.p, heard.includes(v.id) ? '' : 'hot'); b.append(s); b.onclick = () => { showNote(v); s.className = ''; }; return b; }));
 }
 
@@ -1009,9 +1010,9 @@ async function tally(){
   try {
     let l; try { l = await gh('https://api.github.com/repos/PrachixShah/ks-inbox/contents/board', 'GET', null, false, await ours()); } catch (e) { if (e.status !== 404) throw e; l = []; }
     const said = new Map(), here_ = new Map(), up = (m, k) => m.set(k, (m.get(k) || 0) + 1); let quiet = 0; for (const f of l) { let n = ''; try { n = new TextDecoder().decode(un64(f.name.split('~')[0].replace(/-/g, '+').replace(/_/g, '/'))).trim(); } catch {} if (n) up(said, sameName(n).toLowerCase()); else quiet++; }
-    const names_ = new Map(); for (const c of crowd()) { here_.set(c.id.toLowerCase(), c.notes.length); names_.set(c.id.toLowerCase(), c.id); } const inn = crowd().reduce((s, c) => s + c.notes.length, 0); for (const v of queue_) up(here_, sameName(v.from || 'x').toLowerCase());
+    const names_ = new Map(); for (const c of crowd(true)) { here_.set(c.id.toLowerCase(), c.notes.length); names_.set(c.id.toLowerCase(), c.id); } const inn = crowd().reduce((s, c) => s + c.notes.length, 0), off = crowd(true).reduce((s, c) => s + c.notes.length, 0) - inn; for (const v of queue_) up(here_, sameName(v.from || 'x').toLowerCase());
     for (const f of l) { try { const n = new TextDecoder().decode(un64(f.name.split('~')[0].replace(/-/g, '+').replace(/_/g, '/'))).trim(); if (n) { const i = sameName(n); if (!names_.has(i.toLowerCase())) names_.set(i.toLowerCase(), i); } } catch {} }
-    const own = said.get(clean(words.p)) || 0, short = [...said].filter(([k]) => clean(k) !== clean(words.p)).map(([k, n]) => [names_.get(k) || k, n - (here_.get(k) || 0)]).filter(([, n]) => n > 0), gap = short.reduce((s, [, n]) => s + n, 0), p = [el('p', `The friends' page says ${l.length}. ${inn} ${inn === 1 ? 'is' : 'are'} in her party${queue_.length ? ` and ${queue_.length} ${queue_.length === 1 ? 'is' : 'are'} waiting above` : ''}.${own ? ` ${own} of the ${l.length} ${own === 1 ? 'is' : 'are'} under your own name.` : ''}`)];
+    const own = said.get(clean(words.p)) || 0, short = [...said].filter(([k]) => clean(k) !== clean(words.p)).map(([k, n]) => [names_.get(k) || k, n - (here_.get(k) || 0)]).filter(([, n]) => n > 0), gap = short.reduce((s, [, n]) => s + n, 0), p = [el('p', `The friends' page says ${l.length}. ${inn} ${inn === 1 ? 'is' : 'are'} in her party${off ? `, ${off} you took out` : ''}${queue_.length ? ` and ${queue_.length} ${queue_.length === 1 ? 'is' : 'are'} waiting above` : ''}.${own ? ` ${own} of the ${l.length} ${own === 1 ? 'is' : 'are'} under your own name.` : ''}`)];
     p.push(el('p', gap ? `Missing: ${short.map(([n, c]) => `${n} (${c})`).join(', ')}.` : "Nobody's missing anything.")); if (gap && quiet) p.push(el('p', `${quiet} of the ${l.length} kept their name off that page.`));
     const b = el('button', gap ? 'Look again' : 'Check everything ever sent', 'line'), s = el('p', '', 'quiet'); b.type = 'button'; b.onclick = () => dig(b, s, short); box.replaceChildren(...p, b, s); if (gap && !dug) dig(b, s, short);
   } catch (e) { box.replaceChildren(el('p', oops(e))); }
@@ -1037,15 +1038,17 @@ async function dig(b, s, short){
 }
 // everything already in the party, by friend, so nothing has to be taken on trust
 function added(){
-  const C = crowd().sort((a, b) => a.id.localeCompare(b.id)), n = C.reduce((s, c) => s + c.notes.length, 0), late = new Set(bits.n.map(x => x.k)), extra = C.reduce((s, c) => s + c.notes.filter(x => x.ids.some(i => late.has(i))).length, 0);
-  $('fr-in').replaceChildren(el('h2', 'Already in her party'), el('p', `${C.length} people, ${n} notes.${extra ? ` ${extra} of those you added from this page.` : ''}`), ...C.map(c => { const d = el('details', null, 'past'), s = el('summary', c.id); s.append(el('time', `${c.notes.length} ${c.notes.length === 1 ? 'note' : 'notes'}, ${big(c) ? 'own present' : 'on the card'}`)); d.append(s, ...c.notes.map(x => { const k = el('div', null, 'said'); k.append(el('b', x.title), x.text || ''); if (x.voice) { const b = row(x.voice); b.querySelector('span').firstChild.textContent = 'Recording'; k.append(b); } return k; })); return d; }));
+  const A = crowd(true).sort((a, b) => a.id.localeCompare(b.id)), C = crowd(), n = C.reduce((s, c) => s + c.notes.length, 0), late = new Set(bits.n.map(x => x.k)), extra = C.reduce((s, c) => s + c.notes.filter(x => x.ids.some(i => late.has(i))).length, 0), open = new Set([...$('fr-in').querySelectorAll('details[open]')].map(d => d.dataset.n));
+  const one = x => { const k = el('div', null, 'said'), out = isOut(x.ids), b = el('button', out ? 'Put it back' : 'Take it out', 'line'), s = el('p', out ? "Taken out. She won't see this one." : '', 'quiet'); if (out) k.classList.add('off'); b.type = 'button'; k.append(el('b', x.title), x.text || ''); if (x.voice) { const v = row(x.voice); v.querySelector('span').firstChild.textContent = 'Recording'; k.append(v); }
+    b.onclick = async () => { b.disabled = true; s.textContent = 'Saving…'; try { await put(stamp('q'), {ref:x.ids[0], hold:!out, by:me(), at:Date.now()}); await together(); added(); tally(); } catch (e) { s.textContent = oops(e); b.disabled = false; } }; k.append(s, b); return k; };
+  $('fr-in').replaceChildren(el('h2', 'Already in her party'), el('p', `${C.length} people, ${n} notes.${extra ? ` ${extra} of those you added from this page.` : ''} Tap a name to read theirs, or to take one out.`), ...A.map(c => { const now_ = C.find(x => x.id === c.id), m = now_ ? now_.notes.length : 0, off = c.notes.length - m, d = el('details', null, 'past'), s = el('summary', c.id); d.dataset.n = c.id; d.open = open.has(c.id); s.append(el('time', (m ? `${m} ${m === 1 ? 'note' : 'notes'}, ${big(now_) ? 'own present' : 'on the card'}` : 'Not in the party') + (off ? `, ${off} taken out` : ''))); d.append(s, ...c.notes.map(one)); return d; }));
 }
 function approve(f, v, t, count){
   const d = el('div', null, 'in'), yes = el('button', 'Add to her birthday', 'solid'), no = el('button', 'Delete', 'line'), s = el('p', '', 'quiet'), type = /^audio\//.test(v.type) ? v.type : 'audio/mp4'; let ref = '', saved = false;
   d.append(el('h3', `${v.title || 'A note'}, from ${v.from || 'a friend'}`)); if (v.text) d.append(el('p', v.text)); if (v.audio) { const a = el('audio'); a.controls = true; a.src = URL.createObjectURL(new Blob([un64(v.audio)], {type})); d.append(a); }
-  const gone = async () => { if (f.old) { d.remove(); return; } queue_ = queue_.filter(x => x !== v); await gh(INBOX + '/' + f.name, 'DELETE', {message:'Done', sha:f.sha}, false, t); d.remove(); waiting = Math.max(0, waiting - 1); drawHome(); count(); };
+  const gone = async () => { if (f.old) { d.remove(); if (!$('fr-old').querySelector('.in')) $('fr-old').replaceChildren(); return; } queue_ = queue_.filter(x => x !== v); await gh(INBOX + '/' + f.name, 'DELETE', {message:'Done', sha:f.sha}, false, t); d.remove(); waiting = Math.max(0, waiting - 1); drawHome(); count(); };
   yes.onclick = async () => { yes.disabled = no.disabled = true; s.textContent = 'Adding…'; try { if (looking) throw Error('Nothing saves while you are looking around.'); if (v.audio && !ref) { const r = stamp('y'); await put(r, {a:v.audio}); ref = r; } if (!saved) { await put(stamp('n'), {title:String(v.title || 'A note').slice(0, 60), from:String(v.from || '').slice(0, 40), text:String(v.text || ''), ref, secs:Number(v.secs) || 0, type, at:Number(v.at) || Date.now()}); saved = true; } await gone(); await together(); added(); tally(); } catch (e) { s.textContent = oops(e); yes.disabled = no.disabled = false; } };
-  no.onclick = async () => { if (f.old) { d.remove(); return; } if (no.textContent === 'Delete') { no.textContent = 'Tap again to delete'; return; } no.disabled = true; try { await gone(); } catch (e) { s.textContent = oops(e); no.disabled = false; } };
+  no.onclick = async () => { if (f.old) return gone(); if (no.textContent === 'Delete') { no.textContent = 'Tap again to delete'; return; } no.disabled = true; try { await gone(); } catch (e) { s.textContent = oops(e); no.disabled = false; } };
   if (f.old) no.textContent = 'Leave it out'; d.append(yes, ' ', no, s); return d;
 }
 
@@ -1269,11 +1272,13 @@ let snowOf = null; const snowy = () => {
 const rainy = n => /bad day/i.test(n.title) && n.text;
 // every friend, with what they left in the order it came in; a recording and its placeholder text count once
 const sameName = s => { const f = s.trim(); return Object.keys(W_().look).find(n => clean(n) === clean(f) || f.toLowerCase().startsWith(n.toLowerCase() + ' ')) || f; };
-function crowd(){
+// a friend's note can be taken out of the party and put back; only the newest choice counts
+const isOut = ids => { const q = bits.q.filter(q => ids.includes(q.ref)).sort((a, b) => a.at - b.at).at(-1); return !!q?.hold; };
+function crowd(all){
   if (!words?.house?.party) return []; const by = new Map(), P = W_();
   const late = new Set(bits.n.map(n => n.k)), spoke = v => !!v.ref || (data.voices || []).includes(v);
   for (const v0 of notes('bday')) { const v = v0.from || !late.has(v0.id) ? v0 : {...v0, from:Object.keys(P.look).find(n => P.look[n] === 13)}; if (!v.from || clean(v.from) === clean(words.p)) continue; const id = sameName(v.from); if (!by.has(id)) by.set(id, []); const l = by.get(id), twin = l.find(x => x.at === v.at); if (twin) { if (v.text && v.text.length > 12) twin.text = v.text; if (spoke(v)) twin.voice = v; twin.ids.push(v.id); } else l.push({id:v.id, ids:[v.id], title:v.title, at:v.at, text:v.text && v.text.length > 12 ? v.text : '', voice:spoke(v) ? v : null, raw:v.text}); }
-  let extra = 0; return [...by].map(([id, l]) => ({id, look:P.look[id] ?? 14 + extra++ % 3, say:P.say[id] || '', notes:l.sort((a, b) => a.at - b.at).map(n => ({...n, text:n.text || (n.voice ? '' : n.raw || '')}))}));
+  let extra = 0; return [...by].map(([id, l]) => ({id, look:P.look[id] ?? 14 + extra++ % 3, say:P.say[id] || '', notes:l.sort((a, b) => a.at - b.at).map(n => ({...n, text:n.text || (n.voice ? '' : n.raw || '')})).filter(n => all || !isOut(n.ids))})).filter(c => c.notes.length);
 }
 // long ones get a present of their own; the short ones sign one card together. Anyone approved later is sorted by how much they left.
 const big = c => W_().gifts.includes(c.id) || !W_().look[c.id] && W_().look[c.id] !== 0 && (c.notes.some(n => n.voice) || c.notes.filter(n => !rainy(n)).map(n => n.text).join(' ').split(/\s+/).length > 70);

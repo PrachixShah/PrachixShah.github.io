@@ -275,6 +275,10 @@ body.busy #hs-who,#hs-shelf.on~#hs-who{visibility:hidden}
 #pt-in{width:100%}#pt-say{min-height:1.5em;margin:.5rem 0}#pt-time.low{color:#a02a22}#pt-play .ends{font-size:1.3rem}#pt-menu:not([hidden])~#pt-b{display:none}
 .ck-note{background:#fff6e2;border:3px solid var(--edge);padding:1rem 1.1rem;margin:1rem 0 1.6rem;font-family:'Kalam',cursive;font-size:1.12rem;line-height:1.5;color:#2f4570}.ck-note p{margin:0 0 .8rem}.ck-note p:last-child{margin:0}
 #pt-menu p:last-child{margin-top:1rem}
+
+#rc-c{display:block;width:min(100%,26rem);margin:.5rem auto .9rem;border:4px solid var(--edge);aspect-ratio:180/178;image-rendering:pixelated}
+#rc-live{background:#b2342c;color:#fff1d6;padding:.1rem .6rem}#race #rc-now{min-height:4.4em;margin:0;font-size:1.15rem}#rc-quote{min-height:3em;margin:.4rem 0 .8rem;font-family:'Kalam',cursive;font-size:1.1rem;color:#2f4570}
+#race:has(#rc-end:not([hidden])) #rc-now,#race:has(#rc-end:not([hidden])) #rc-quote{min-height:0}
 </style>
 </head>
 <body>
@@ -400,8 +404,9 @@ body.busy #hs-who,#hs-shelf.on~#hs-who{visibility:hidden}
 <main class="view" id="race" hidden>
   <button class="back">Back</button>
   <h1 id="rc-head" tabindex="-1">The fight for Chair</h1>
-  <div class="ends"><span id="rc-now" role="status"></span></div><p class="quiet" id="rc-when"></p>
-  <div id="rc"></div>
+  <div class="ends"><b id="rc-live"></b><span class="quiet" id="rc-when"></span></div>
+  <canvas id="rc-c" aria-hidden="true"></canvas>
+  <p id="rc-now" role="status"></p><p id="rc-quote"></p>
   <button class="line" id="rc-skip">Skip to the end</button>
   <div id="rc-end" hidden><div id="rc-you"></div><p><button class="solid" id="rc-go">Go back to everyone</button></p></div>
 </main>
@@ -686,7 +691,7 @@ body.busy #hs-who,#hs-shelf.on~#hs-who{visibility:hidden}
   <div class="slip" id="paper"><div class="num" id="num"></div><h2 id="t"></h2><p id="x"></p><div id="slot"></div><button class="solid" id="keep">Close</button> <button class="line" id="wait" hidden>Not yet</button></div>
 </dialog>
 
-<script src="house.851e3af886.js"></script>
+<script src="house.aa81675353.js"></script>
 <script>
 /* Notes and voice notes are encrypted before they reach GitHub. Opening them takes the
    long secret in the link (after #box=) plus the name on the tag. Never commit the secret.
@@ -1301,14 +1306,15 @@ async function keepRec(hurry){
 }
 setInterval(() => { if (!document.hidden) keepRec(); }, 3000);
 
-/* Sunday: everyone comes over */
+/* everyone comes over: from Saturday evening, a few hours early */
+const PARTY = Date.parse('2026-12-26T17:00:00-05:00');
 let trial = null, partyOn = false; const S_ = () => trial || house?.S.guests, W_ = () => words.house.party;
 const mark = x => { const l = S_() || []; if (l.includes(x)) return; if (trial) { trial.push(x); return; } if (looking) return; house.S.guests = [...l, x]; keepAt('ks-house', house.S); keepRec(true); };
 // four squares, read like a book, that spell the number: as many as possible still empty, and well spread out
 let snowOf = null; const snowy = () => {
-  if (!su || su.day !== '2026-12-27') return []; if (snowOf) return snowOf; const at = [...W_().code].map(n => su.done.flatMap((v, i) => v === +n ? [i] : [])); let best = null, top = -1;
+  if (!su || !['2026-12-26', '2026-12-27'].includes(su.day)) return []; if (snowOf?.day === su.day) return snowOf; const at = [...W_().code].map(n => su.done.flatMap((v, i) => v === +n ? [i] : [])); let best = null, top = -1;
   for (const a of at[0]) for (const b of at[1]) if (b > a) for (const c of at[2]) if (c > b) for (const d of at[3]) if (d > c) { const l = [a, b, c, d], s = l.filter(i => !su.clues[i]).length * 100 + Math.min(b - a, c - b, d - c, 20) + (new Set(l.map(i => i % 9)).size) * 3; if (s > top) { top = s; best = l; } }
-  return snowOf = best || [];
+  return snowOf = Object.assign(best || [], {day:su.day});
 };
 const rainy = n => /bad day/i.test(n.title) && n.text;
 // every friend, with what they left in the order it came in; a recording and its placeholder text count once
@@ -1325,7 +1331,7 @@ function crowd(all){
 const big = c => W_().gifts.includes(c.id) || !W_().look[c.id] && W_().look[c.id] !== 0 && (c.notes.some(n => n.voice) || c.notes.filter(n => !rainy(n)).map(n => n.text).join(' ').split(/\s+/).length > 70);
 const gifts = () => { const l = crowd().filter(big), G = W_().gifts, at = c => { const i = G.indexOf(c.id); return i < 0 ? G.length - 1.5 : i; }; return l.sort((a, b) => at(a) - at(b)); }, signers = () => crowd().filter(c => !big(c));
 function dial(code){
-  if (clean(code) !== W_().code || (me() === 'k' && Date.now() < BIRTHDAY)) return W_().soon; if (partyOn) { house.close(); return true; }
+  if (clean(code) !== W_().code || (me() === 'k' && Date.now() < PARTY)) return W_().soon; if (partyOn) { house.close(); return true; }
   house.panel({h:W_().hello.h, p:W_().hello.p, b:[['Not yet', () => { house.close(); house.toast(W_().later); }], ['Let them in', () => { house.close(); mark('#in'); startParty(); }]]}); return true;
 }
 function resume(){ if (partyOn || trial || me() !== 'k' || looking || !(house.S.guests || []).includes('#in') || now !== 'home' || !['play', 'menu'].includes(house.mode)) return; if (Date.now() > BIRTHDAY + 2 * 864e5 && house.S.guests.includes('#cake')) return; startParty(); }
@@ -1436,17 +1442,42 @@ function bigCard(){
 function after_(){
   const s = S_() || []; house.tv('Watch the fight for Chair', () => go('race')); if (s.includes('#tv')) { house.cake(s.includes('#cake') ? 2 : 1); if (!s.includes('#cake')) setTimeout(() => house.toast("There's a cake on the island."), 1600); } else setTimeout(() => { if (now === 'home') house.toast('The TV just turned on.'); }, 2600);
 }
-let raceN = 0;
+let raceN = 0, rcArt = null;
+/* the fight for Chair, as a live broadcast. Order, times and counts are real; the lines are in the private words. */
 function race(){
-  const id = ++raceN, C = crowd(), ev = C.flatMap(c => c.notes.map(n => ({at:n.at, id:c.id}))).sort((a, b) => a.at - b.at), n = Object.fromEntries(C.map(c => [c.id, 0])), box = $('rc'), rows = {}; let top = 0, chair = [], i = 0, skip = false;
-  $('rc-end').hidden = true; $('rc-skip').hidden = false; $('rc-now').textContent = ''; $('rc-when').textContent = ''; box.style.height = C.length * 27 + 'px'; box.replaceChildren(...C.map((c, k) => { const d = el('div'), b = el('i'); d.append(el('span', c.id), b, el('b', '')); d.style.transform = `translateY(${k * 27}px)`; d.style.opacity = 0; b.style.background = ['#b8433f', '#4d7a5c', '#4a6590', '#a85c86', '#c98a3a'][k % 5]; rows[c.id] = d; return d; }));
-  const max = Math.max(...C.map(c => c.notes.length)), order = [], place = () => { const l = [...order].sort((a, b) => n[b] - n[a] || order.indexOf(a) - order.indexOf(b)); l.forEach((x, k) => { const d = rows[x]; d.style.transform = `translateY(${k * 27}px)`; d.style.opacity = 1; d.children[1].style.width = n[x] / max * 38 + '%'; d.children[2].textContent = n[x] + (chair.includes(x) ? '  Chair' : ''); d.className = chair.includes(x) ? 'on' : ''; }); };
-  const tick = () => { if (id !== raceN || now !== 'race') return; if (i >= ev.length) return done(); const e = ev[i++]; n[e.id]++; if (!order.includes(e.id)) order.push(e.id); let say = '';
-    if (n[e.id] > top) { say = !top ? `${e.id} is first in.` : chair.length === 1 && chair[0] === e.id ? '' : `${e.id} takes the Chair.`; top = n[e.id]; chair = [e.id]; } else if (n[e.id] === top && top > 1) { say = `${e.id} ties it up with ${listNames(chair)}.`; chair.push(e.id); } else if (n[e.id] === top) chair.push(e.id);
-    if (top === 1) chair = [ev[0].id]; if (say) $('rc-now').textContent = say; $('rc-when').textContent = new Date(e.at).toLocaleString('en-CA', {timeZone:'America/Toronto', weekday:'long', hour:'numeric', minute:'2-digit'}); place(); if (!skip) { ding(300 + n[e.id] * 90, 0, .18, .03); if (say) ding(620, .08, .3, .03); setTimeout(tick, say ? 1500 : 620); } else tick(); };
-  const done = () => { $('rc-skip').hidden = true; const h = (ev.at(-1).at - ev[0].at) / 36e5 / Math.max(1, ev.length - 1), H = Math.floor(h), m = Math.round((h - H) * 12) * 5, gap = [H && `${H === 1 ? 'hour' : H + ' hours'}`, m && `${m} minutes`].filter(Boolean).join(' and '), days = Math.round((ev.at(-1).at - ev[0].at) / 864e5), nums = ['', 'one day', 'two days', 'three days', 'four days', 'five days', 'six days']; $('rc-now').textContent = `${listNames(chair)} ${chair.length > 1 ? 'have' : 'has'} the Chair.`; $('rc-when').textContent = '';
-    $('rc-you').replaceChildren(el('h2', words.k), el('p', '0 shares', 'quiet'), el('p', `${C.length} people. ${ev.length} shares. For almost ${nums[days] || days + ' days'}, somebody was writing about you roughly every ${gap}, including the middle of the night. ${W_().last}`)); $('rc-end').hidden = false; setTimeout(() => $('rc-end').scrollIntoView({behavior:'smooth', block:'end'}), 900); nice(); };
-  $('rc-skip').onclick = () => { skip = true; tick(); }; $('rc-go').onclick = () => { mark('#tv'); go('home'); if (partyOn) after_(); }; setTimeout(tick, 900);
+  const id = ++raceN, C = crowd(), ev = C.flatMap(c => c.notes.map(n => ({at:n.at, id:c.id}))).sort((a, b) => a.at - b.at), n = Object.fromEntries(C.map(c => [c.id, 0])), look = Object.fromEntries(C.map(c => [c.id, c.look])), total = Object.fromEntries(C.map(c => [c.id, c.notes.length])), TV = W_().tv || {};
+  if (!ev.length) return go('home'); if (!rcArt) { rcArt = new Image(); rcArt.src = 'guests.png'; }
+  let top = 0, chair = [], i = 0, skip = false, timer = 0, fin = 0, t = 0; const slot = [null, null, null, null, null], last = {}, acts = {}, bits_ = [], art = house.art();
+  const W = 180, H = 178, FL = 160, unit = Math.min(15, 92 / Math.max(...C.map(c => c.notes.length))), X = s => 20 + s * 35, seat = {x:90, y:FL, z:0}, O = '#4a2220', c = $('rc-c'), g = c.getContext('2d'); c.width = W * 2; c.height = H * 2;
+  $('rc-end').hidden = true; $('rc-skip').hidden = false; for (const k of ['rc-now', 'rc-when', 'rc-quote']) $(k).textContent = ''; $('rc-live').textContent = 'Live';
+  const say = (text, q, who) => { $('rc-now').textContent = text; $('rc-quote').textContent = q ? `“${q}” ${who}` : ''; };
+  const enter = w => { if (slot.includes(w)) return; let s = slot.indexOf(null); if (s < 0) s = slot.map((x, k) => [x, k]).filter(([x]) => !chair.includes(x)).sort((a, b) => n[a[0]] - n[b[0]] || last[a[0]] - last[b[0]])[0]?.[1] ?? 0; const old = slot[s]; if (old) delete acts[old]; slot[s] = w; acts[w] = {x:W + 24, h:Math.max(0, n[w] - 1) * unit, hop:0}; };
+  const tick = () => { if (id !== raceN || now !== 'race') return; if (i >= ev.length) return done(); const e = ev[i++], was = chair; n[e.id]++; enter(e.id); last[e.id] = i; acts[e.id].hop = 1; let got_ = '';
+    if (n[e.id] > top) { got_ = chair.length === 1 && chair[0] === e.id ? '' : 'take'; top = n[e.id]; chair = [e.id]; } else if (n[e.id] === top && top > 1) { got_ = 'tie'; chair = [...chair, e.id]; }
+    const l = TV[e.id + ':' + n[e.id]], ok = l && (!l[0] || l[0] === got_ || l[0] === 'short' && n[e.id] === top - 1 || l[0] === 'only2' && total[e.id] === 2);
+    let text = ok ? l[1] : !l && total[e.id] === 1 && !got_ ? '' : got_ === 'take' && top > 1 ? `${e.id} takes the Chair.` : got_ === 'tie' ? `${e.id} ties it up with ${listNames(was)}.` : ''; const q = ok ? l[2] : '';
+    if (!TV[e.id + ':1'] && n[e.id] === 1 && !text) text = `${e.id} enters.`;
+    $('rc-when').textContent = new Date(e.at).toLocaleString('en-CA', {timeZone:'America/Toronto', weekday:'long', hour:'numeric', minute:'2-digit'}); if (text) say(text, q, e.id);
+    if (skip) return tick(); ding(300 + n[e.id] * 90, 0, .18, .03); if (got_ && top > 1) { ding(620, .08, .3, .03); ding(780, .18, .3, .03); }
+    timer = setTimeout(tick, ok ? Math.max(2600, 1300 + (text.length + q.length) * 42) : text ? 1500 : 520); };
+  const done = () => { fin = t + 1; $('rc-skip').hidden = true; $('rc-live').textContent = 'Final'; $('rc-when').textContent = ''; say(`${listNames(chair)} ${chair.length > 1 ? 'have' : 'has'} the Chair. Wait. Everybody's getting down.`);
+    timer = setTimeout(() => { if (id !== raceN || now !== 'race') return; say(W_().sits); nice(); for (let k = 0; k < 90; k++) bits_.push([rand(W), -rand(90), .5 + Math.random() * .7, k % 5]);
+      const h = (ev.at(-1).at - ev[0].at) / 36e5 / Math.max(1, ev.length - 1), hh = Math.floor(h), m = Math.round((h - hh) * 12) * 5, gap = [hh && `${hh === 1 ? 'hour' : hh + ' hours'}`, m && `${m} minutes`].filter(Boolean).join(' and '), days = Math.round((ev.at(-1).at - ev[0].at) / 864e5), nums = ['', 'one day', 'two days', 'three days', 'four days', 'five days', 'six days'];
+      $('rc-you').replaceChildren(el('h2', words.k), el('p', '0 shares', 'quiet'), el('p', `${C.length} people. ${ev.length} shares. For almost ${nums[days] || days + ' days'}, somebody was writing about you roughly every ${gap}, including the middle of the night. ${W_().last}`)); timer = setTimeout(() => { if (now === 'race' && id === raceN) { $('rc-end').hidden = false; } }, 1800); }, 6200); };
+  $('rc-skip').onclick = () => { skip = true; clearTimeout(timer); tick(); }; $('rc-go').onclick = () => { mark('#tv'); go('home'); if (partyOn) after_(); };
+  const f = (q, x, y, w, h) => { g.fillStyle = q; g.fillRect(Math.round(x), Math.round(y), w, h); }, spr = (w, x, y, d, walk) => { if (rcArt.width) g.drawImage(rcArt, (walk ? Math.floor(t / 5) % 8 : 8) * 64, look[w] * 256 + d * 64, 64, 64, Math.round(x) - 32, Math.round(y) - 62, 64, 64); };
+  const chairBack = (x, y) => { f(O, x - 17, y - 46, 34, 40); f(O, x - 13, y - 49, 26, 4); f('#e9c07a', x - 15, y - 45, 30, 38); f('#b8433f', x - 12, y - 42, 24, 34); f('#d9675c', x - 12, y - 42, 24, 3); for (const [a, b] of [[-6, -35], [4, -35], [-1, -28]]) f('#7e2a2a', x + a, y + b, 3, 3); f('#fff1d6', x - 2, y - 48, 4, 3); }, chairFront = (x, y) => { for (const a of [-18, 12]) { f(O, x + a, y - 22, 7, 23); f('#e9c07a', x + a + 1, y - 21, 5, 5); f('#b8433f', x + a + 1, y - 16, 5, 14); } };
+  const paint = () => { if (id !== raceN || now !== 'race') { clearTimeout(timer); return; } t++; g.setTransform(2, 0, 0, 2, 0, 0); g.imageSmoothingEnabled = false;
+    f('#3a2440', 0, 0, W, H); for (let k = 0; k < 10; k++) f(k % 2 ? '#472c4d' : '#40284a', k * 18, 0, 18, FL); f('#e9c07a', 0, 0, W, 2); for (let k = 0; k < 18; k++) f((k + (t >> 4)) % 3 ? '#8a5a3a' : '#ffe08a', 4 + k * 10, 4, 3, 3); f('#6d3524', 0, FL, W, H - FL); f('#a8683e', 0, FL, W, 2);
+    if (!fin) {
+      const hold = chair.filter(w => acts[w]), w0 = hold.length ? hold[hold.length > 1 ? (t / 42 | 0) % hold.length : 0] : null; if (w0 && top > 1) { const a = acts[w0]; seat.x += (a.x - seat.x) * .16; seat.y += (FL - a.h - seat.y) * .16; const far = Math.abs(a.x - seat.x); chairBack(seat.x, seat.y - Math.min(26, far * .5)); } else if (!top || top < 2) { seat.x = 90; seat.y = 74; chairBack(90, 74); }
+      slot.forEach((w, s) => { if (!w) return; const a = acts[w], go_ = X(s) - a.x, mv = Math.abs(go_) > 1; a.x += mv ? Math.max(-3, Math.min(3, go_)) : go_; a.h += (n[w] * unit - a.h) * .12; a.hop = Math.max(0, a.hop - .035); const y = FL - a.h, on = chair.includes(w) && top > 1; f(O, a.x - 16, y - 1, 32, a.h + 1); f(on ? '#e9b04a' : ['#4d7a5c', '#4a6590', '#a85c86', '#6f7fae', '#5b8a8a'][look[w] % 5], a.x - 15, y, 30, a.h); f('#ffffff33', a.x - 15, y, 30, 2); spr(w, a.x, y - Math.sin(a.hop * 3.14) * 9, mv ? 1 : 2, mv);
+        g.textAlign = 'center'; g.fillStyle = '#fff1d6'; g.font = '8px ' + getComputedStyle(document.body).getPropertyValue('--f'); g.fillText(w.split(' ')[0], a.x, FL + 13); if (a.h > 12) { g.font = '12px ' + getComputedStyle(document.body).getPropertyValue('--f'); g.fillText(n[w], a.x, y + 12); } });
+    } else {
+      const q = t - fin, half = Math.ceil(C.length / 2); C.forEach((p, k) => { const back = k < half, m = back ? half : C.length - half, j = back ? k : k - half, u = m > 1 ? j / (m - 1) : .5, x = back ? 14 + u * (W - 28) : (u < .5 ? 14 + u * 2 * 46 : 120 + (u - .5) * 2 * 46), y = back ? 112 : 138, st = Math.min(1, q / 90 + 0), sx = x + (x < 90 ? -1 : 1) * (1 - st) * 110, mv = st < 1; spr(p.id, sx, y - (q > 385 ? Math.abs(Math.sin(t / 9 + k)) * 5 : 0), mv ? (x < 90 ? 3 : 1) : q > 385 ? 2 : back && Math.abs(x - 90) < 22 ? 2 : x < 90 ? 3 : 1, mv); });
+      chairBack(90, 168); const kx = -24 + Math.min(114, Math.max(0, q - 130) * .55), in_ = kx >= 90; if (in_ && art.sit?.width) { g.drawImage(art.sit, 128, 128, 64, 64, 58, 107, 64, 64); } else if (q > 130 && art.k?.width) g.drawImage(art.k, (Math.floor(t / 5) % 8) * 64, 192, 64, 64, Math.round(kx) - 32, 108, 64, 64); chairFront(90, 168);
+      for (const b of bits_) { b[1] += b[2]; f(['#d9574f', '#f2c46a', '#fff4e2', '#e58fa4', '#6f9a86'][b[3]], b[0] + Math.sin(t / 20 + b[3]) * 2, b[1], 2, 2); }
+    } requestAnimationFrame(paint); }; paint(); timer = setTimeout(tick, 1100);
 }
 let ck = null;
 function cakeView(){

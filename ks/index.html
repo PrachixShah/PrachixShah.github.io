@@ -989,7 +989,7 @@ let waiting = 0, inKey = null;
 async function countFriends(){ if (me() !== 'p' || !data.inboxKey) return; try { waiting = (await gh(INBOX, 'GET', null, false, await ours())).filter(f => f.name.endsWith('.bin')).length; } catch (e) { if (e.status === 404) waiting = 0; } drawHome(); if (now === 'mail') drawMail(); }
 async function approvals(){
   $('fr-try').onclick = () => { go('home'); trial = []; house.partyOff(); startParty(); house.toast('A run-through. Nothing here is saved, and she can\'t see it.'); };
-  const say = $('fr-say'), box = $('fr-list'); say.textContent = 'Looking…'; box.replaceChildren(); queue_ = []; added();
+  const say = $('fr-say'), box = $('fr-list'); say.textContent = 'Looking…'; box.replaceChildren(); queue_ = []; dug = false; $('fr-old').replaceChildren(); added();
   try {
     const t = await ours(); let files; try { files = await gh(INBOX, 'GET', null, false, t); } catch (e) { if (e.status !== 404) throw e; files = []; } files = files.filter(f => f.type === 'file' && f.name.endsWith('.bin')); waiting = files.length; drawHome();
     inKey ||= await crypto.subtle.importKey('pkcs8', un64(data.inboxKey), {name:'RSA-OAEP', hash:'SHA-256'}, false, ['decrypt']); let stuck = 0;
@@ -1011,22 +1011,28 @@ async function tally(){
     const said = new Map(), here_ = new Map(), up = (m, k) => m.set(k, (m.get(k) || 0) + 1); let quiet = 0; for (const f of l) { let n = ''; try { n = new TextDecoder().decode(un64(f.name.split('~')[0].replace(/-/g, '+').replace(/_/g, '/'))).trim(); } catch {} if (n) up(said, sameName(n).toLowerCase()); else quiet++; }
     const names_ = new Map(); for (const c of crowd()) { here_.set(c.id.toLowerCase(), c.notes.length); names_.set(c.id.toLowerCase(), c.id); } const inn = crowd().reduce((s, c) => s + c.notes.length, 0); for (const v of queue_) up(here_, sameName(v.from || 'x').toLowerCase());
     for (const f of l) { try { const n = new TextDecoder().decode(un64(f.name.split('~')[0].replace(/-/g, '+').replace(/_/g, '/'))).trim(); if (n) { const i = sameName(n); if (!names_.has(i.toLowerCase())) names_.set(i.toLowerCase(), i); } } catch {} }
-    const short = [...said].map(([k, n]) => [names_.get(k) || k, n - (here_.get(k) || 0)]).filter(([, n]) => n > 0), gap = l.length - inn - queue_.length, p = [el('p', `The friends' page says ${l.length}. ${inn} ${inn === 1 ? 'is' : 'are'} in her party${queue_.length ? ` and ${queue_.length} ${queue_.length === 1 ? 'is' : 'are'} waiting above` : ''}.`)];
-    if (gap > 0) p.push(el('p', `${gap} ${gap === 1 ? "isn't" : "aren't"} here${short.length ? ': ' + short.map(([n, c]) => `${n} (${c})`).join(', ') : ''}.${quiet ? ` ${quiet} of the ${l.length} kept their name off that page.` : ''}`)); else p.push(el('p', gap ? "Nothing's missing. She has more than that page counted." : "Nothing's missing."));
-    const b = el('button', gap > 0 ? 'Find the missing ones' : 'Look for older ones anyway', gap > 0 ? 'solid' : 'line'), s = el('p', '', 'quiet'); b.type = 'button'; b.onclick = () => dig(b, s); box.replaceChildren(...p, b, s);
+    const own = said.get(clean(words.p)) || 0, short = [...said].filter(([k]) => clean(k) !== clean(words.p)).map(([k, n]) => [names_.get(k) || k, n - (here_.get(k) || 0)]).filter(([, n]) => n > 0), gap = short.reduce((s, [, n]) => s + n, 0), p = [el('p', `The friends' page says ${l.length}. ${inn} ${inn === 1 ? 'is' : 'are'} in her party${queue_.length ? ` and ${queue_.length} ${queue_.length === 1 ? 'is' : 'are'} waiting above` : ''}.${own ? ` ${own} of the ${l.length} ${own === 1 ? 'is' : 'are'} under your own name.` : ''}`)];
+    p.push(el('p', gap ? `Missing: ${short.map(([n, c]) => `${n} (${c})`).join(', ')}.` : "Nobody's missing anything.")); if (gap && quiet) p.push(el('p', `${quiet} of the ${l.length} kept their name off that page.`));
+    const b = el('button', gap ? 'Look again' : 'Check everything ever sent', 'line'), s = el('p', '', 'quiet'); b.type = 'button'; b.onclick = () => dig(b, s, short); box.replaceChildren(...p, b, s); if (gap && !dug) dig(b, s, short);
   } catch (e) { box.replaceChildren(el('p', oops(e))); }
 }
-// anything that ever left the waiting list is still in the box's history; whatever isn't in the party is offered again
-async function dig(b, s){
-  b.disabled = true; s.textContent = 'Looking through everything that was ever sent…';
+// every note ever sent is still in the box's history, even if it was deleted since. Whatever isn't in the party or waiting is offered again.
+let dug = false;
+async function dig(b, s, short){
+  if (b.disabled) return; dug = true; b.disabled = true; s.textContent = 'Looking through everything that was ever sent…'; const old = $('fr-old'); old.replaceChildren();
   try {
-    const t = await ours(), H = {Authorization:'Bearer ' + t}, api = 'https://api.github.com/repos/PrachixShah/ks-inbox', J = async u => { const q = await fetch(u, {cache:'no-store', headers:{...H, Accept:'application/vnd.github+json'}}); if (!q.ok) throw Object.assign(Error(), {status:q.status}); return q.json(); }, gone = new Map();
+    const t = await ours(), H = {Authorization:'Bearer ' + t}, api = 'https://api.github.com/repos/PrachixShah/ks-inbox', again_ = async f => { for (let i = 0; ; i++) try { return await f(); } catch (e) { if (i > 1) throw e; await new Promise(z => setTimeout(z, 700 * (i + 1))); } }, J = u => again_(async () => { const q = await fetch(u, {cache:'no-store', headers:{...H, Accept:'application/vnd.github+json'}}); if (!q.ok) throw Object.assign(Error(), {status:q.status}); return q.json(); });
+    inKey ||= await crypto.subtle.importKey('pkcs8', un64(data.inboxKey), {name:'RSA-OAEP', hash:'SHA-256'}, false, ['decrypt']);
     const now_ = new Set(); try { for (const f of await gh(INBOX, 'GET', null, false, t)) now_.add(f.name); } catch (e) { if (e.status !== 404) throw e; }
-    for (let i = 1; i < 21; i++) { const l = await J(`${api}/commits?path=inbox&per_page=100&page=${i}`); for (const c of l) if (/^Done|^Delete|^Remove/i.test(c.commit.message)) gone.set(c.sha, c.parents[0]?.sha); if (l.length < 100) break; }
-    let n = 0, k = 0, bad = 0; const list = [...gone], seen = new Set(); $('fr-old').replaceChildren();
-    for (const [c, parent] of list) { s.textContent = `Checked ${k++} of ${list.length}…`; let d; try { d = await J(`${api}/commits/${c}`); } catch { bad++; continue; }
-      for (const f of d.files || []) { const name = f.filename.split('/').pop(); if (f.status !== 'removed' || !f.filename.startsWith('inbox/') || !name.endsWith('.bin') || seen.has(name) || now_.has(name)) continue; seen.add(name); let v = null; try { const q = await fetch(`${api}/contents/inbox/${name}?ref=${parent}`, {headers:{...H, Accept:'application/vnd.github.raw+json'}}); if (!q.ok) throw 0; v = await openNote(new Uint8Array(await q.arrayBuffer()), inKey); } catch { bad++; continue; } if (has_(v)) continue; n++; $('fr-old').append(approve({name, old:1}, v, t, () => {})); } }
-    s.textContent = (n ? `Found ${n} that ${n === 1 ? "isn't" : "aren't"} in her party. Add the ones you want.` : 'Everything that was ever sent is in her party or waiting above.') + (bad ? ` ${bad} wouldn't open.` : ''); if (n) $('fr-old').prepend(el('h2', 'Not in her party'));
+    const list = []; for (let i = 1; i < 21; i++) { const l = await J(`${api}/commits?path=inbox&per_page=100&page=${i}`); list.push(...l.map(c => c.sha)); if (l.length < 100) break; }
+    let n = 0, k = 0, bad = 0, sent = 0; const seen = new Set(), found = new Map();
+    const one = async c => { let d; try { d = await J(`${api}/commits/${c}`); } catch { bad++; return; }
+      for (const f of d.files || []) { const name = f.filename.split('/').pop(); if (f.status === 'removed' || !f.filename.startsWith('inbox/') || !name.endsWith('.bin') || seen.has(name)) continue; seen.add(name); sent++; if (now_.has(name)) continue; let v = null; try { v = await again_(async () => { const q = await fetch(`${api}/contents/inbox/${name}?ref=${c}`, {headers:{...H, Accept:'application/vnd.github.raw+json'}}); if (!q.ok) throw Error(); return openNote(new Uint8Array(await q.arrayBuffer()), inKey); }); } catch { bad++; continue; } if (has_(v)) continue; n++; const w = sameName(v.from || '').toLowerCase(); found.set(w, (found.get(w) || 0) + 1); old.append(approve({name, old:1}, v, t, () => {})); }
+      s.textContent = `Checked ${++k} of ${list.length}…`; };
+    for (let i = 0; i < list.length; i += 5) await Promise.all(list.slice(i, i + 5).map(one));
+    const still = (short || []).map(([w, c]) => [w, c - (found.get(w.toLowerCase()) || 0)]).filter(([, c]) => c > 0);
+    s.textContent = `I checked all ${sent} notes ever sent. ` + (n ? `${n} ${n === 1 ? "isn't" : "aren't"} in her party. ${n === 1 ? "It's" : "They're"} below, so add what you want.` : "All of them are in her party or waiting above.") + (still.length ? ` Not found anywhere: ${still.map(([w, c]) => `${w} (${c})`).join(', ')}. They may need to send ${still.reduce((a, x) => a + x[1], 0) === 1 ? 'it' : 'those'} again.` : '') + (bad ? ` ${bad} wouldn't load, so tap Look again.` : '');
+    if (n) old.prepend(el('h2', 'Found, not in her party yet')); $('fr-check').scrollIntoView({behavior:'smooth', block:'start'});
   } catch (e) { s.textContent = oops(e); } b.disabled = false;
 }
 // everything already in the party, by friend, so nothing has to be taken on trust
@@ -1037,11 +1043,10 @@ function added(){
 function approve(f, v, t, count){
   const d = el('div', null, 'in'), yes = el('button', 'Add to her birthday', 'solid'), no = el('button', 'Delete', 'line'), s = el('p', '', 'quiet'), type = /^audio\//.test(v.type) ? v.type : 'audio/mp4'; let ref = '', saved = false;
   d.append(el('h3', `${v.title || 'A note'}, from ${v.from || 'a friend'}`)); if (v.text) d.append(el('p', v.text)); if (v.audio) { const a = el('audio'); a.controls = true; a.src = URL.createObjectURL(new Blob([un64(v.audio)], {type})); d.append(a); }
-  if (f.old) no.textContent = 'Leave it out';
   const gone = async () => { if (f.old) { d.remove(); return; } queue_ = queue_.filter(x => x !== v); await gh(INBOX + '/' + f.name, 'DELETE', {message:'Done', sha:f.sha}, false, t); d.remove(); waiting = Math.max(0, waiting - 1); drawHome(); count(); };
   yes.onclick = async () => { yes.disabled = no.disabled = true; s.textContent = 'Adding…'; try { if (looking) throw Error('Nothing saves while you are looking around.'); if (v.audio && !ref) { const r = stamp('y'); await put(r, {a:v.audio}); ref = r; } if (!saved) { await put(stamp('n'), {title:String(v.title || 'A note').slice(0, 60), from:String(v.from || '').slice(0, 40), text:String(v.text || ''), ref, secs:Number(v.secs) || 0, type, at:Number(v.at) || Date.now()}); saved = true; } await gone(); await together(); added(); tally(); } catch (e) { s.textContent = oops(e); yes.disabled = no.disabled = false; } };
   no.onclick = async () => { if (f.old) { d.remove(); return; } if (no.textContent === 'Delete') { no.textContent = 'Tap again to delete'; return; } no.disabled = true; try { await gone(); } catch (e) { s.textContent = oops(e); no.disabled = false; } };
-  d.append(yes, ' ', no, s); return d;
+  if (f.old) no.textContent = 'Leave it out'; d.append(yes, ' ', no, s); return d;
 }
 
 /* a direct line between the two phones while both are home. The encrypted store only passes the introductions. */

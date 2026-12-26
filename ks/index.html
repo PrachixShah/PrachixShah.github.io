@@ -255,6 +255,7 @@ body.busy #hs-who,#hs-shelf.on~#hs-who{visibility:hidden}
 @media(min-width:700px){.ink{flex-basis:44%}.ink.half{flex-basis:28%}}
 @media(prefers-reduced-motion:reduce){.ink.on,#pr-letter section{animation:none}}
 #ask .line{margin-left:0}
+#fr-in{margin-top:1.6rem}
 </style>
 </head>
 <body>
@@ -326,6 +327,7 @@ body.busy #hs-who,#hs-shelf.on~#hs-who{visibility:hidden}
   <p><button class="solid" id="fr-try">Walk through the party</button></p>
   <p id="fr-say" role="status"></p>
   <div id="fr-list"></div>
+  <div id="fr-in"></div>
 </main>
 
 <main class="view" id="unwrap" hidden>
@@ -984,7 +986,7 @@ let waiting = 0, inKey = null;
 async function countFriends(){ if (me() !== 'p' || !data.inboxKey) return; try { waiting = (await gh(INBOX, 'GET', null, false, await ours())).filter(f => f.name.endsWith('.bin')).length; } catch (e) { if (e.status === 404) waiting = 0; } drawHome(); if (now === 'mail') drawMail(); }
 async function approvals(){
   $('fr-try').onclick = () => { go('home'); trial = []; house.partyOff(); startParty(); house.toast('A run-through. Nothing here is saved, and she can\'t see it.'); };
-  const say = $('fr-say'), box = $('fr-list'); say.textContent = 'Looking…'; box.replaceChildren();
+  const say = $('fr-say'), box = $('fr-list'); say.textContent = 'Looking…'; box.replaceChildren(); added();
   try {
     const t = await ours(); let files; try { files = await gh(INBOX, 'GET', null, false, t); } catch (e) { if (e.status !== 404) throw e; files = []; } files = files.filter(f => f.type === 'file' && f.name.endsWith('.bin')); waiting = files.length; drawHome();
     inKey ||= await crypto.subtle.importKey('pkcs8', un64(data.inboxKey), {name:'RSA-OAEP', hash:'SHA-256'}, false, ['decrypt']); let stuck = 0;
@@ -996,11 +998,16 @@ async function approvals(){
     count();
   } catch (e) { say.textContent = oops(e); }
 }
+// everything already in the party, by friend, so nothing has to be taken on trust
+function added(){
+  const C = crowd().sort((a, b) => a.id.localeCompare(b.id)), n = C.reduce((s, c) => s + c.notes.length, 0), late = new Set(bits.n.map(x => x.k)), extra = C.reduce((s, c) => s + c.notes.filter(x => x.ids.some(i => late.has(i))).length, 0);
+  $('fr-in').replaceChildren(el('h2', 'Already in her party'), el('p', `${C.length} people, ${n} notes.${extra ? ` ${extra} of those you added from this page.` : ''}`), ...C.map(c => { const d = el('details', null, 'past'), s = el('summary', c.id); s.append(el('time', `${c.notes.length} ${c.notes.length === 1 ? 'note' : 'notes'}, ${big(c) ? 'own present' : 'on the card'}`)); d.append(s, ...c.notes.map(x => { const k = el('div', null, 'said'); k.append(el('b', x.title), x.text || ''); if (x.voice) { const b = row(x.voice); b.querySelector('span').firstChild.textContent = 'Recording'; k.append(b); } return k; })); return d; }));
+}
 function approve(f, v, t, count){
   const d = el('div', null, 'in'), yes = el('button', 'Add to her birthday', 'solid'), no = el('button', 'Delete', 'line'), s = el('p', '', 'quiet'), type = /^audio\//.test(v.type) ? v.type : 'audio/mp4'; let ref = '', saved = false;
   d.append(el('h3', `${v.title || 'A note'}, from ${v.from || 'a friend'}`)); if (v.text) d.append(el('p', v.text)); if (v.audio) { const a = el('audio'); a.controls = true; a.src = URL.createObjectURL(new Blob([un64(v.audio)], {type})); d.append(a); }
   const gone = async () => { await gh(INBOX + '/' + f.name, 'DELETE', {message:'Done', sha:f.sha}, false, t); d.remove(); waiting = Math.max(0, waiting - 1); drawHome(); count(); };
-  yes.onclick = async () => { yes.disabled = no.disabled = true; s.textContent = 'Adding…'; try { if (looking) throw Error('Nothing saves while you are looking around.'); if (v.audio && !ref) { const r = stamp('y'); await put(r, {a:v.audio}); ref = r; } if (!saved) { await put(stamp('n'), {title:String(v.title || 'A note').slice(0, 60), from:String(v.from || '').slice(0, 40), text:String(v.text || ''), ref, secs:Number(v.secs) || 0, type, at:Number(v.at) || Date.now()}); saved = true; } await gone(); await together(); } catch (e) { s.textContent = oops(e); yes.disabled = no.disabled = false; } };
+  yes.onclick = async () => { yes.disabled = no.disabled = true; s.textContent = 'Adding…'; try { if (looking) throw Error('Nothing saves while you are looking around.'); if (v.audio && !ref) { const r = stamp('y'); await put(r, {a:v.audio}); ref = r; } if (!saved) { await put(stamp('n'), {title:String(v.title || 'A note').slice(0, 60), from:String(v.from || '').slice(0, 40), text:String(v.text || ''), ref, secs:Number(v.secs) || 0, type, at:Number(v.at) || Date.now()}); saved = true; } await gone(); await together(); added(); } catch (e) { s.textContent = oops(e); yes.disabled = no.disabled = false; } };
   no.onclick = async () => { if (no.textContent === 'Delete') { no.textContent = 'Tap again to delete'; return; } no.disabled = true; try { await gone(); } catch (e) { s.textContent = oops(e); no.disabled = false; } };
   d.append(yes, ' ', no, s); return d;
 }

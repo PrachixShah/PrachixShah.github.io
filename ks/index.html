@@ -775,6 +775,7 @@ setInterval(() => { if (!house || document.hidden || (now === 'today' && documen
 document.addEventListener('visibilitychange', () => { if (!house) return; if (document.hidden) { setStat({on:0}, true).catch(() => {}); keepRec(true); return; } sync(); freshen(true); beat(true); });
 setInterval(() => { if (house && !document.hidden && Date.now() - freshAt > 120000) freshen(); }, 10000);
 function drawHome(){
+  if (words?.house?.party && data) words.house.phone = words.house.phone.replace(/^\d+/, crowd().length || '$&');
   if (!house) return; const w = k => bits.g.filter(x => x.who === k).length;
   const o = stat[them()]; house.update({who:['p', 'k'].map(w => ({name:words[w], on:w === me() ? !looking : isOn(w), text:doing(w)})), other:{on:isOn(them()), x:o.x, y:o.y, sit:o.sit}, score:[w('p'), w('k')], lights:lamps.map(l => l.by), mail:!early() && (unread().length || waiting || !!names && !q0.a), chat:texts.some(m => m.by === them() && !line(m) && m.at > getAt('ks-chat', 0)), phone:said(them()).some(x => !heard.includes(x.id)) || !!msgs()?.fresh, shelf:!early() && bits.b.some(b => b.by === them() && !heard.includes(b.k))});
 }
@@ -1225,8 +1226,9 @@ const rainy = n => /bad day/i.test(n.title) && n.text;
 // every friend, with what they left in the order it came in; a recording and its placeholder text count once
 function crowd(){
   if (!words?.house?.party) return []; const by = new Map(), P = W_();
-  for (const v of notes('bday')) { if (!v.from || clean(v.from) === clean(words.p)) continue; const f = v.from.trim(), id = Object.keys(P.look).find(n => clean(n) === clean(f) || f.toLowerCase().startsWith(n.toLowerCase() + ' ')) || f; if (!by.has(id)) by.set(id, []); const l = by.get(id), twin = l.find(x => x.at === v.at); if (twin) { if (v.text && v.text.length > 12) twin.text = v.text; if (!v.text) twin.voice = v; twin.ids.push(v.id); } else l.push({id:v.id, ids:[v.id], title:v.title, at:v.at, text:v.text && v.text.length > 12 ? v.text : '', voice:v.text ? null : v, raw:v.text}); }
-  let extra = 0; return [...by].map(([id, l]) => ({id, look:P.look[id] ?? extra++ % 13, say:P.say[id] || '', notes:l.sort((a, b) => a.at - b.at).map(n => ({...n, text:n.text || (n.voice ? '' : n.raw)}))}));
+  const late = new Set(bits.n.map(n => n.k)), spoke = v => !!v.ref || (data.voices || []).includes(v);
+  for (const v0 of notes('bday')) { const v = v0.from || !late.has(v0.id) ? v0 : {...v0, from:Object.keys(P.look).find(n => P.look[n] === 13)}; if (!v.from || clean(v.from) === clean(words.p)) continue; const f = v.from.trim(), id = Object.keys(P.look).find(n => clean(n) === clean(f) || f.toLowerCase().startsWith(n.toLowerCase() + ' ')) || f; if (!by.has(id)) by.set(id, []); const l = by.get(id), twin = l.find(x => x.at === v.at); if (twin) { if (v.text && v.text.length > 12) twin.text = v.text; if (spoke(v)) twin.voice = v; twin.ids.push(v.id); } else l.push({id:v.id, ids:[v.id], title:v.title, at:v.at, text:v.text && v.text.length > 12 ? v.text : '', voice:spoke(v) ? v : null, raw:v.text}); }
+  let extra = 0; return [...by].map(([id, l]) => ({id, look:P.look[id] ?? extra++ % 13, say:P.say[id] || '', notes:l.sort((a, b) => a.at - b.at).map(n => ({...n, text:n.text || (n.voice ? '' : n.raw || '')}))}));
 }
 // long ones get a present of their own; the short ones sign one card together. Anyone approved later is sorted by how much they left.
 const big = c => W_().gifts.includes(c.id) || !W_().look[c.id] && W_().look[c.id] !== 0 && (c.notes.some(n => n.voice) || c.notes.filter(n => !rainy(n)).map(n => n.text).join(' ').split(/\s+/).length > 70);

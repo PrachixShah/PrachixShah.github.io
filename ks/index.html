@@ -279,6 +279,8 @@ body.busy #hs-who,#hs-shelf.on~#hs-who{visibility:hidden}
 #rc-c{display:block;width:min(100%,26rem);margin:.5rem auto .9rem;border:4px solid var(--edge);aspect-ratio:180/178;image-rendering:pixelated}
 #rc-live{background:#b2342c;color:#fff1d6;padding:.1rem .6rem}#race #rc-now{min-height:4.4em;margin:0;font-size:1.15rem}#rc-quote{min-height:3em;margin:.4rem 0 .8rem;font-family:'Kalam',cursive;font-size:1.1rem;color:#2f4570}
 #race:has(#rc-end:not([hidden])) #rc-now,#race:has(#rc-end:not([hidden])) #rc-quote{min-height:0}
+
+#hs-sh-w{display:flex;justify-content:center;gap:10px;margin:0 0 10px}#house #hs-sh-w button{min-height:44px;padding:0 16px;font-size:17px;white-space:nowrap;background:#3a1c1a;color:#e9c79a;border:3px solid #7a4a2a}#house #hs-sh-w button[aria-pressed=true]{background:#e9b46a;color:#3a1c1a;border-color:#f7dfae}
 </style>
 </head>
 <body>
@@ -295,7 +297,7 @@ body.busy #hs-who,#hs-shelf.on~#hs-who{visibility:hidden}
 <section id="house" hidden><canvas id="hs-c" tabindex="-1" aria-label="A small house you can walk around in"></canvas>
 <button id="hs-do"><span></span></button><div id="hs-count"></div><div id="hs-toast" role="status"></div><div id="hs-quiet" aria-live="polite"></div>
 <div id="hs-say-me"></div><div id="hs-say-ot"></div>
-<div id="hs-shelf"><h2 id="hs-sh-h"></h2><div id="hs-rows"></div><div id="hs-sh-f"><button id="hs-sh-b">Step back</button><button id="hs-sh-a" hidden></button></div></div><div id="hs-who"></div>
+<div id="hs-shelf"><div id="hs-sh-t"><div id="hs-sh-w" role="group" aria-label="Whose shelf"></div><h2 id="hs-sh-h"></h2></div><div id="hs-rows"></div><div id="hs-sh-f"><button id="hs-sh-b">Step back</button><button id="hs-sh-a" hidden></button></div></div><div id="hs-who"></div>
 <div id="hs-deco"><button id="hs-dk-add">Add something</button><button id="hs-dk-away">Put away</button><button id="hs-dk-done">Done</button></div>
 <div id="hs-wrap"><section id="hs-box" role="dialog" aria-modal="true"><div id="hs-in"></div><div id="hs-bt"></div></section></div>
 <p id="hs-look" hidden><span></span> <button>Go to your side</button></p><div id="hs-menu" class="on"><h1 id="hs-hi"></h1><p id="hs-sub"></p><button id="hs-in-b">Come in</button><div id="hs-low"><button id="hs-sw">Use a different code</button><button id="hs-cr">Art credits</button></div></div></section>
@@ -346,7 +348,7 @@ body.busy #hs-who,#hs-shelf.on~#hs-who{visibility:hidden}
 <main class="view" id="friends" hidden>
   <button class="back">Back</button>
   <h1 id="fr-head" tabindex="-1">Friends' notes</h1>
-  <p class="quiet">She only sees the ones you add, and not until her birthday part opens.</p>
+  <p class="quiet">New ones go straight onto her bookshelf. Tap a name below to read theirs or take one out.</p>
   <p><button class="solid" id="fr-try">Walk through the party</button></p>
   <p id="fr-say" role="status"></p>
   <div id="fr-list"></div>
@@ -691,7 +693,7 @@ body.busy #hs-who,#hs-shelf.on~#hs-who{visibility:hidden}
   <div class="slip" id="paper"><div class="num" id="num"></div><h2 id="t"></h2><p id="x"></p><div id="slot"></div><button class="solid" id="keep">Close</button> <button class="line" id="wait" hidden>Not yet</button></div>
 </dialog>
 
-<script src="house.aa81675353.js"></script>
+<script src="house.c586cc17bd.js"></script>
 <script>
 /* Notes and voice notes are encrypted before they reach GitHub. Opening them takes the
    long secret in the link (after #box=) plus the name on the tag. Never commit the secret.
@@ -805,7 +807,7 @@ async function begin(){
   busy = true; try { await loadWords(); } catch { $('nope').textContent = "The house didn't load. Check your connection and try again."; busy = false; return; } busy = false;
   start(); $('gate').hidden = true; $('house').hidden = false; document.body.classList.add('in'); const T = words.house, d = Date.now();
   T.p = words.p; T.k = words.k; T.me = me(); const o = words[them()]; T.leaveV = `Leave ${o} a message`; T.writeL = `Write for ${o}`; T.addL = `Add one about ${o}`; if (T.me === 'p') { T.xmas = T.bday = T.back = `Welcome home, ${T.p}.`; T.mine = `You left something in here for ${o}.`; T.minePz = `This one's for ${o}. She has to find the pieces.`; T.pzSome = (n, of) => `${o} has found ${n} of ${of} pieces.`; T.pzAll = `${o} finished it.`; T.laptop = {h:`${o}'s laptop.`, p:T.laptop.p}; T.until = 'until she’s 22.'; } T.textL = `Text ${words[them()]}`; T.baitL = 'Rage bait her'; T.callL = 'Ask her to call you'; T.called = `${words[them()]} will see it next time she's here.`; T.poked = `${words[them()]} poked you back.`; if (d >= BIRTHDAY - 864e5 || T.me === 'p') T.home = ''; if (T.me === 'k' && d >= BIRTHDAY && d < BIRTHDAY + 864e5) T.home = T.party.sub; T.early = early(); if (T.early) { T.xmas = T.back; T.home = `Look around. The rest is wrapped until midnight.`; T.wait = () => ({h:'Not until midnight.', p:[`${untilOpen()} to go.`]}); } if (looking) T.home = `This is how ${T.k} sees it. Nothing you do here is saved.`; T.hi = () => d < BIRTHDAY - 864e5 ? T.xmas : d < BIRTHDAY ? T.back : d < BIRTHDAY + 864e5 ? T.bday : T.back;
-  try { house = House(T, {dial, guest, cake:() => go('cake'), radio:() => go('radio'), kept:keepsakes, msgs, card:partyCard, go, poke, text, layout, found:l => { if (early()) return; setStat({found:[...l]}).then(() => tell({o:1}), () => {}); }, letters:books, things:() => things(them()).map(x => x.text), isNew:t => !getAt('ks-drawers', []).includes(t), saw:t => { const s = getAt('ks-drawers', []); if (!s.includes(t)) keepAt('ks-drawers', [...s, t]); }, seen:id => { if (id && !heard.includes(id)) { heard.push(id); keepAt('ks-heard', heard); drawHome(); } }, out:() => { try { localStorage.removeItem('ks-word'); } catch {} location.reload(); },
+  try { house = House(T, {dial, guest, cake:() => go('cake'), radio:() => go('radio'), kept:keepsakes, prizes:() => house.panel({h:'In the prize machine', p:data.balls.flatMap(b => [el('h2', b.title), ...String(b.text || '').split(/\n+/)]), b:[['Close', house.close]]}, 'paper'), msgs, card:partyCard, go, poke, text, layout, found:l => { if (early()) return; setStat({found:[...l]}).then(() => tell({o:1}), () => {}); }, letters:books, things:w => things(w === 'k' ? 'p' : 'k').map(x => x.text), isNew:t => !getAt('ks-drawers', []).includes(t), saw:t => { const s = getAt('ks-drawers', []); if (!s.includes(t)) keepAt('ks-drawers', [...s, t]); }, seen:id => { if (id && !heard.includes(id)) { heard.push(id); keepAt('ks-heard', heard); drawHome(); } }, out:() => { try { localStorage.removeItem('ks-word'); } catch {} location.reload(); },
     voices:() => { const v = said(them()); return {all:v.length, fresh:v.filter(v => !heard.includes(v.id)).length}; }}); } catch (e) { console.error(e); anew('house'); $('gate').hidden = false; $('house').hidden = true; $('nope').textContent = "The house didn't open. Close this and open it again."; return; }
   if (looking) { const b = $('hs-look'); b.hidden = false; b.firstChild.textContent = `You're looking around as ${words.k}. Nothing you do here is saved.`; b.querySelector('button').onclick = () => { try { delete Storage.prototype.x; } catch {} location.hash = new URLSearchParams({box:secret}); location.reload(); }; }
   bits.g = getAt('ks-g', []); for (const {k, ...x} of bits.g) have[k] = x; board().catch(() => {});
@@ -843,7 +845,7 @@ const fold = (id, title, kids) => { const d = $(id), open = d.open; d.hidden = !
 const HELD = 1798166509810, held = (v, who) => { const q = bits.q.filter(q => q.ref === v.id).at(-1); return q ? q.hold : who === 'p' && v.at < HELD; };
 const said = who => mineSaid(who).filter(v => !held(v, who));
 const mineSaid = who => [...(who === 'p' ? notes('xmas').filter(v => !v.text) : []), ...bits.v.filter(v => v.by === who).map(v => ({...v, id:v.k, kept:false, title:v.title || 'A message'}))].sort((a, b) => b.at - a.at);
-const books = () => [...(me() === 'k' ? (data.open || []).filter(l => l.text).map(l => ({h:l.title, p:l.text.split(/\n+/)})) : []), ...(data && !looking ? crowd().filter(c => hers() || (S_() || []).includes(c.id)).flatMap(c => c.notes.filter(rainy).map(n => ({id:n.id, h:`Open when it's a bad day, from ${c.id}`, s:`Bad day, ${c.id}`, p:n.text.split(/\n+/)}))) : []), ...bits.b.filter(b => b.by === them()).map(b => ({id:b.k, h:b.title, p:b.text.split(/\n+/)}))];
+const books = (w = me()) => [...(w === 'k' ? (data.open || []).filter(l => l.text).map(l => ({h:l.title, p:l.text.split(/\n+/)})) : []), ...(w === 'k' && data && !looking ? crowd().filter(c => hers() || (S_() || []).includes(c.id)).flatMap(c => c.notes.filter(rainy).map(n => ({id:n.id, h:`Open when it's a bad day, from ${c.id}`, s:`Bad day, ${c.id}`, p:n.text.split(/\n+/)}))) : []), ...bits.b.filter(b => b.by !== w).map(b => ({id:b.k, h:b.title, p:b.text.split(/\n+/)}))];
 function voices(){
   const o = words[them()], one = v => { const b = row(v), f = b.onclick; b.querySelector('small').textContent = niceDay(v.at) + (v.secs ? ', ' + mmss(v.secs) : ''); b.onclick = () => { if (!heard.includes(v.id)) { heard.push(v.id); keepAt('ks-heard', heard); } f(); }; return b; }, l = said(them());
   $('vo-from').textContent = l.length ? `From ${o}` : `Nothing from ${o} yet.`; $('vo-list').replaceChildren(...l.map(one)); fold('vo-mine', `Your recordings for ${o}`, mineSaid(me()).map(v => {
@@ -879,7 +881,7 @@ function morning(){
 const post = () => [...bits.m.map(m => ({id:m.k, by:m.by, text:m.text || m.act || '', at:m.at, mine:m.by === me()})), ...notes('xmas').filter(v => v.text).map(v => ({id:v.id, by:'p', title:v.title, text:v.text, at:v.at, mine:me() === 'p', kept:true}))].sort((a, b) => b.at - a.at);
 const unread = () => post().filter(m => !m.mine && !heard.includes(m.id));
 function drawMail(){
-  $('ml-q').textContent = !names ? '' : q0.a && q0.b ? 'Both in' : q0.a ? `Waiting for ${words[them()]}` : q0.b ? `${words[them()]} answered` : 'Your turn'; $('ml-friends').hidden = me() !== 'p'; $('ml-fn').textContent = waiting ? `${waiting} to approve` : 'All caught up'; $('ml-fn').className = waiting ? 'hot' : ''; $('ml-for').textContent = `Write ${words[them()]} a letter`;
+  $('ml-q').textContent = !names ? '' : q0.a && q0.b ? 'Both in' : q0.a ? `Waiting for ${words[them()]}` : q0.b ? `${words[them()]} answered` : 'Your turn'; $('ml-friends').hidden = me() !== 'p'; $('ml-fn').textContent = waiting ? `${waiting} to look at` : 'All on her shelf'; $('ml-fn').className = waiting ? 'hot' : ''; $('ml-for').textContent = `Write ${words[them()]} a letter`;
   const l = post(), got = l.filter(m => !m.mine); $('ml-from').textContent = `From ${words[them()]}`; $('ml-none').hidden = !!got.length;
   const one = m => { const b = el('button', m.title || (m.text.length > 34 ? m.text.slice(0, 32).trimEnd() + '…' : m.text), 'row'), fresh = !m.mine && !heard.includes(m.id); b.append(el('span', fresh ? 'New' : niceDay(m.at), fresh ? 'hot' : ''));
     b.onclick = () => { plain(true); $('t').textContent = m.title || (m.mine ? `To ${words[them()]}` : `From ${words[m.by]}`); $('x').hidden = false; $('x').textContent = m.text; $('slot').append(el('p', niceDay(m.at), 'quiet')); if (m.mine && !m.kept) $('slot').append(removeBtn(m.id, () => $('slip').close())); if (fresh) { heard.push(m.id); keepAt('ks-heard', heard.slice(-900)); } $('slip').showModal(); drawMail(); }; return b; };
@@ -1033,14 +1035,29 @@ $('st').onsubmit = async e => { e.preventDefault(); $('st-t').blur(); $('st-say'
 
 /* friends' notes wait here until they're approved, then they join the birthday. Needs only the owner's code. */
 let waiting = 0, inKey = null;
-async function countFriends(){ if (me() !== 'p' || !data.inboxKey) return; try { waiting = (await gh(INBOX, 'GET', null, false, await ours())).filter(f => f.name.endsWith('.bin')).length; } catch (e) { if (e.status === 404) waiting = 0; } drawHome(); if (now === 'mail') drawMail(); }
+// what friends send goes straight in, from whichever of the two phones sees it first. The name comes from the note itself, so both adding it at once still makes one.
+let adding = null, addNext = 0;
+function takeIn(){ return adding ||= (async () => {
+  if (!data?.inboxKey || looking || trial || !names) return; let files; const t = await ours(); try { files = (await gh(INBOX, 'GET', null, false, t)).filter(f => f.type === 'file' && f.name.endsWith('.bin')); } catch (e) { if (e.status !== 404) throw e; files = []; }
+  inKey ||= files.length ? await crypto.subtle.importKey('pkcs8', un64(data.inboxKey), {name:'RSA-OAEP', hash:'SHA-256'}, false, ['decrypt']) : null; let left = files.length, put_ = 0;
+  for (const f of files) try {
+    let v = null; for (const url of [INBOX + '/' + f.name, 'https://api.github.com/repos/PrachixShah/ks-inbox/git/blobs/' + f.sha]) try { v = await openNote(await gh(url, 'GET', null, true, t), inKey); break; } catch {} if (!v) continue;
+    const at = Number(v.at) || Date.now(), id = String(at).padStart(13, '0').slice(0, 13) + (await sha('in|' + f.name)).slice(0, 6), once = async (k, o) => { if (names.has(k)) return; try { await put(k, o); } catch (e) { if (e.status !== 422 && e.status !== 409) throw e; pendSet(k); } };
+    if (!has_(v)) { let ref = ''; if (v.audio) { ref = 'y' + id; await once(ref, {a:v.audio}); } await once('n' + id, {title:String(v.title || 'A note').slice(0, 60), from:String(v.from || '').slice(0, 40), text:String(v.text || ''), ref, secs:Number(v.secs) || 0, type:/^audio\//.test(v.type) ? v.type : 'audio/mp4', at}); put_++; }
+    try { await gh(INBOX + '/' + f.name, 'DELETE', {message:'Done', sha:f.sha}, false, t); } catch (e) { if (e.status !== 404 && e.status !== 409 && e.status !== 422) throw e; } left--;
+  } catch (e) { if (e.status === 401) break; }
+  waiting = left; if (put_) await together(); drawHome(); if (now === 'mail') drawMail(); })().catch(() => {}).finally(() => { adding = null; }); }
+async function countFriends(){ if (Date.now() < addNext) return; addNext = Date.now() + 45000; newNotes(); await takeIn(); newNotes(); }
+setInterval(() => { if (!document.hidden && names && data && Date.now() >= addNext) countFriends(); }, 15000);
+// a small word when something new has landed on her shelf
+function newNotes(){ if (me() !== 'k' || looking || trial || !names || !house || !got('#cake')) return; const l = bits.n.map(n => n.k), s = getAt('ks-nseen', null); if (!s) return keepAt('ks-nseen', l); const f = bits.n.filter(n => !s.includes(n.k) && !isOut([n.k])); if (!f.length || now !== 'home' || house.mode !== 'play') return; keepAt('ks-nseen', l); const w = [...new Set(f.map(n => sameName(n.from || '') || 'someone'))]; nice(); house.toast(`Something new from ${listNames(w)}. It's on your bookshelf.`); }
 async function approvals(){
   $('fr-try').onclick = () => { go('home'); trial = []; house.partyOff(); startParty(); house.toast('A run-through. Nothing here is saved, and she can\'t see it.'); };
   const say = $('fr-say'), box = $('fr-list'); say.textContent = 'Looking…'; box.replaceChildren(); queue_ = []; dug = false; $('fr-old').replaceChildren(); added();
   try {
-    const t = await ours(); let files; try { files = await gh(INBOX, 'GET', null, false, t); } catch (e) { if (e.status !== 404) throw e; files = []; } files = files.filter(f => f.type === 'file' && f.name.endsWith('.bin')); waiting = files.length; drawHome();
+    await takeIn(); added(); const t = await ours(); let files; try { files = await gh(INBOX, 'GET', null, false, t); } catch (e) { if (e.status !== 404) throw e; files = []; } files = files.filter(f => f.type === 'file' && f.name.endsWith('.bin')); waiting = files.length; drawHome();
     inKey ||= await crypto.subtle.importKey('pkcs8', un64(data.inboxKey), {name:'RSA-OAEP', hash:'SHA-256'}, false, ['decrypt']); let stuck = 0;
-    const count = () => { say.textContent = (waiting ? `${waiting} waiting for you.` : 'Nothing new.') + (stuck ? ` ${stuck} wouldn't open, but ${stuck === 1 ? 'it is' : 'they are'} still saved.` : ''); };
+    const count = () => { say.textContent = (waiting ? `${waiting} left to look at.` : 'Everything sent so far is on her shelf.') + (stuck ? ` ${stuck} wouldn't open, but ${stuck === 1 ? 'it is' : 'they are'} still saved.` : ''); };
     for (const f of files) {
       let v = null; for (const url of [INBOX + '/' + f.name, 'https://api.github.com/repos/PrachixShah/ks-inbox/git/blobs/' + f.sha]) try { v = await openNote(await gh(url, 'GET', null, true, t), inKey); break; } catch {}
       if (!v) { stuck++; continue; } queue_.push(v); box.append(approve(f, v, t, count));

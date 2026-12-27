@@ -693,7 +693,7 @@ body.busy #hs-who,#hs-shelf.on~#hs-who{visibility:hidden}
   <div class="slip" id="paper"><div class="num" id="num"></div><h2 id="t"></h2><p id="x"></p><div id="slot"></div><button class="solid" id="keep">Close</button> <button class="line" id="wait" hidden>Not yet</button></div>
 </dialog>
 
-<script src="house.c586cc17bd.js"></script>
+<script src="house.ce4d2ebdcf.js"></script>
 <script>
 /* Notes and voice notes are encrypted before they reach GitHub. Opening them takes the
    long secret in the link (after #box=) plus the name on the tag. Never commit the secret.
@@ -1050,6 +1050,7 @@ function takeIn(){ return adding ||= (async () => {
 async function countFriends(){ if (Date.now() < addNext) return; addNext = Date.now() + 45000; newNotes(); await takeIn(); newNotes(); }
 setInterval(() => { if (!document.hidden && names && data && Date.now() >= addNext) countFriends(); }, 15000);
 // a small word when something new has landed on her shelf
+let told_ = false; setInterval(() => { const l = words?.house?.letters.find(l => l.id === 'bletter'); if (told_ || !l || me() !== 'k' || looking || trial || partyOn || !house || !recN || now !== 'home' || house.mode !== 'play' || document.hidden || Date.now() < l.at || heard.includes(l.id)) return; told_ = true; nice(); house.toast(`There's a birthday letter from ${words.p} on your bookshelf.`); }, 4000);
 function newNotes(){ if (me() !== 'k' || looking || trial || !names || !house || !got('#cake')) return; const l = bits.n.map(n => n.k), s = getAt('ks-nseen', null); if (!s) return keepAt('ks-nseen', l); const f = bits.n.filter(n => !s.includes(n.k) && !isOut([n.k])); if (!f.length || now !== 'home' || house.mode !== 'play') return; keepAt('ks-nseen', l); const w = [...new Set(f.map(n => sameName(n.from || '') || 'someone'))]; nice(); house.toast(`Something new from ${listNames(w)}. It's on your bookshelf.`); }
 async function approvals(){
   $('fr-try').onclick = () => { go('home'); trial = []; house.partyOff(); startParty(); house.toast('A run-through. Nothing here is saved, and she can\'t see it.'); };

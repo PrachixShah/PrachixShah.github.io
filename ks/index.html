@@ -177,14 +177,6 @@ dialog{margin:auto;width:min(36rem,calc(100vw - 24px));height:fit-content;max-he
 #su-pad{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:min(100%,26rem);margin:.9rem auto}#su-pad button{min-height:48px;border:3px solid #7a3b2a;background:#e9b978;padding:0;font-size:1.3rem}#su-pad button:last-child{font-size:1.05rem}#su-pad [aria-pressed=true]{background:#8a452c;color:#ffe9c4}
 #su-top{display:flex;justify-content:space-between;width:min(100%,26rem);margin:0 auto .6rem}#su-done{width:min(100%,26rem);margin:1rem auto 0}
 #edit{background:#efcf97;box-shadow:0 0 0 100vmax #18111b}
-/* side quest bingo */
-#qu-top{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}#qu-top>div{border:3px solid #7a3b2a;padding:.35rem .6rem .45rem;min-width:0}#qu-top .p,#qu td .p{background:#f0bd62}#qu-top .k,#qu td .k{background:#f39ab0}
-#qu-top b{display:block;font-weight:500;overflow-wrap:anywhere}#qu-top span{letter-spacing:.12em;font-size:1.35rem}#qu-top i{font-style:normal;opacity:.28}
-#qu-turn{margin:.7rem 0 .3rem;min-height:1.4em}
-#qu{border-collapse:separate;border-spacing:3px;table-layout:fixed;width:calc(100% + 1.6rem);margin:0 -.8rem}#qu th{font:500 1.5rem/1 var(--f);color:#b2342c;padding:.2rem 0 .3rem}#qu th small{display:block;font-size:.85rem;line-height:1.3;color:var(--soft);font-weight:400}#qu td{padding:0}
-#qu td button{display:grid;place-items:center;width:100%;height:4.1rem;border:2px solid #b98a5c;background:#f6e0b4;padding:1px;font-size:.95rem;line-height:1.08;text-align:center;overflow-wrap:break-word;touch-action:manipulation}#qu td [aria-pressed=true]{border-color:var(--edge);box-shadow:inset 0 0 0 2px var(--edge)}
-#qu-one{border:3px solid #7a3b2a;background:#f6e0b4;padding:.8rem 1rem 1rem;margin:.7rem 0}#qu-one p{margin:.4rem 0}#qu-one .win{color:#8a2f1c}
-#qu-env{border:3px solid var(--edge);background:#fff1d6;padding:.8rem 1rem;margin-top:.8rem}
 /* walking around */
 #hs-c{position:fixed;left:0;top:0;display:block;image-rendering:pixelated;touch-action:none;outline:0}
 #house button{cursor:pointer;touch-action:manipulation}#house{-webkit-user-select:none;user-select:none}
@@ -578,25 +570,6 @@ body.busy #hs-who,#hs-shelf.on~#hs-who{visibility:hidden}
   <div id="cons"></div>
 </main>
 
-<main class="view" id="quest" hidden>
-  <button class="back">Back</button>
-  <h1 id="qu-head" tabindex="-1">Side quest bingo</h1>
-  <p class="quiet">Every square is a duel. Win one in each letter first.</p>
-  <div id="qu-top"></div>
-  <p id="qu-turn" role="status"></p>
-  <table id="qu"></table>
-  <div id="qu-one" hidden></div>
-  <p id="qu-say" role="status"></p>
-  <button class="line" id="qu-deal">Can't choose? Pick one for us</button>
-  <div id="qu-env"></div>
-  <details class="past"><summary>House rules</summary><ul class="steps">
-    <li>Whoever loses a square picks the next one.</li>
-    <li>Can't agree who won? Ask a stranger. No stranger around? Flip a coin.</li>
-    <li>You each get one veto and one double or nothing.</li>
-    <li>The winner gets one favour, good forever.</li>
-  </ul></details>
-</main>
-
 <main class="view" id="bingo" hidden>
   <button class="back">Back</button>
   <h1 id="b-head" tabindex="-1">Bingo for two</h1>
@@ -720,7 +693,7 @@ body.busy #hs-who,#hs-shelf.on~#hs-who{visibility:hidden}
   <div class="slip" id="paper"><div class="num" id="num"></div><h2 id="t"></h2><p id="x"></p><div id="slot"></div><button class="solid" id="keep">Close</button> <button class="line" id="wait" hidden>Not yet</button></div>
 </dialog>
 
-<script src="house.d726295a4d.js"></script>
+<script src="house.ce4d2ebdcf.js"></script>
 <script>
 /* Notes and voice notes are encrypted before they reach GitHub. Opening them takes the
    long secret in the link (after #box=) plus the name on the tag. Never commit the secret.
@@ -796,8 +769,8 @@ async function loadWords(){
 // Anything from a friend waits for the birthday part, and anything unsigned stays hidden, unless it was moved by hand.
 const whenIs = v => v.when || ((v.from && clean(v.from) !== clean(words.p)) || /birthday/i.test(v.title) ? 'bday' : v.from ? 'xmas' : 'hide');
 const notes = w => [...(data.voices || []), ...(data.letters || []), ...bits.n.map(n => ({...n, id:n.k, when:'bday'}))].filter(v => whenIs(v) === w).sort((a, b) => a.at - b.at);
-const VIEWS = {chat:'ch-head', hundred:'hu-head', mail:'ml-head', voice:'vo-head', lights:'lt-head', today:'t-head', sudoku:'su-head', rivalry:'v-head', machine:'hello', bingo:'b-head', quest:'qu-head', bday:'b-title', decide:'dc-head', lists:'li-head', dates:'da-head', write:'wr-head', status:'st-head', friends:'fr-head', auto:'au-head', clean:'cl-head', race:'rc-head', unwrap:'pr-head', msgs:'ms-head', bigcard:'bc-head', cake:'ck-head', radio:'ra-head', table:'pt-head', pantry:'pa-head', mix:'mx-head'};
-const LIVE = ['quest', 'voice', 'write', 'hundred', 'chat', 'mail', 'lights', 'today', 'sudoku', 'rivalry', 'decide', 'lists', 'dates'], PARENT = {today:'mail', friends:'mail', auto:'status'};
+const VIEWS = {chat:'ch-head', hundred:'hu-head', mail:'ml-head', voice:'vo-head', lights:'lt-head', today:'t-head', sudoku:'su-head', rivalry:'v-head', machine:'hello', bingo:'b-head', bday:'b-title', decide:'dc-head', lists:'li-head', dates:'da-head', write:'wr-head', status:'st-head', friends:'fr-head', auto:'au-head', clean:'cl-head', race:'rc-head', unwrap:'pr-head', msgs:'ms-head', bigcard:'bc-head', cake:'ck-head', radio:'ra-head', table:'pt-head', pantry:'pa-head', mix:'mx-head'};
+const LIVE = ['voice', 'write', 'hundred', 'chat', 'mail', 'lights', 'today', 'sudoku', 'rivalry', 'decide', 'lists', 'dates'], PARENT = {today:'mail', friends:'mail', auto:'status'};
 // before Christmas she can be in the house, but everything written for her waits until midnight
 const early = () => role === 'k' && !looking && Date.now() < OPENS;
 const untilOpen = () => { const m = Math.max(1, Math.ceil((OPENS - Date.now()) / 6e4)), h = Math.floor(m / 60), n = (x, w) => `${x} ${w}${x === 1 ? '' : 's'}`; return [h && n(h, 'hour'), m % 60 && n(m % 60, 'minute')].filter(Boolean).join(' and '); };
@@ -811,7 +784,7 @@ function go(id, kind){
   house.away(); const v = $(id), b = v.querySelector('.back'); b.textContent = PARENT[id] || from !== 'home' ? 'Back' : 'Back to the house';
   if (id === 'lists') { listNow = kind || listNow; drawLists(); }
   if (id === 'decide') { if (kind) kindNow = kind; out = new Set(); $('dc-out').hidden = true; drawDecide(); }
-  if (id === 'bingo') deal(false); if (id === 'quest') { questSel = -1; drawQuest(); } if (id === 'bday') morning(); if (id === 'voice') voices(); if (id === 'mail') drawMail(); if (id === 'chat') drawChat(true); if (id === 'hundred') hundred(); if (id === 'write') drawBooks(); if (id === 'status') drawStatus(); if (id === 'friends') approvals(); if (id === 'auto') autoPage(); if (id === 'clean') cleanMenu(); if (id === 'race') race(); if (id === 'unwrap') unwrap(); if (id === 'msgs') msgPage(); if (id === 'table') tableGo(); if (id === 'radio') radio(); else swish(false); if (id === 'bigcard') bigCard(); if (id === 'cake') cakeView(); if (id === 'pantry') pantry(); if (id === 'mix') mixer(); if (id === 'lights') drawLights(); if (id === 'sudoku') sudoku();
+  if (id === 'bingo') deal(false); if (id === 'bday') morning(); if (id === 'voice') voices(); if (id === 'mail') drawMail(); if (id === 'chat') drawChat(true); if (id === 'hundred') hundred(); if (id === 'write') drawBooks(); if (id === 'status') drawStatus(); if (id === 'friends') approvals(); if (id === 'auto') autoPage(); if (id === 'clean') cleanMenu(); if (id === 'race') race(); if (id === 'unwrap') unwrap(); if (id === 'msgs') msgPage(); if (id === 'table') tableGo(); if (id === 'radio') radio(); else swish(false); if (id === 'bigcard') bigCard(); if (id === 'cake') cakeView(); if (id === 'pantry') pantry(); if (id === 'mix') mixer(); if (id === 'lights') drawLights(); if (id === 'sudoku') sudoku();
   v.scrollTop = 0; $(VIEWS[id]).focus({preventScroll:true}); if (LIVE.includes(id)) sync();
 }
 const leave = () => { const to = PARENT[now] || from; from = 'home'; if (to === now || to === 'home') go('home'); else { now = 'home'; go(to); } };
@@ -852,7 +825,7 @@ async function peek(){
       if (fresh.some(n => !'tzuojr'.includes(n[0])) || gone) await sync(); else if (fresh.some(n => n[0] === 't')) { for (const n of fresh) names.set(n, ''); await sift(fresh.filter(n => n[0] === 't')); await loadTexts(); } }
   } catch {} peeking = false;
 }
-setInterval(() => { if (!house || document.hidden || (now === 'today' && document.activeElement?.tagName === 'TEXTAREA')) return; if (nudged || Date.now() - peekAt > (now === 'chat' || now === 'quest' || isOn(them()) ? 5000 : 15000)) { nudged = false; peek(); } }, 1000);
+setInterval(() => { if (!house || document.hidden || (now === 'today' && document.activeElement?.tagName === 'TEXTAREA')) return; if (nudged || Date.now() - peekAt > (now === 'chat' || isOn(them()) ? 5000 : 15000)) { nudged = false; peek(); } }, 1000);
 document.addEventListener('visibilitychange', () => { if (!house) return; if (document.hidden) { setStat({on:0}, true).catch(() => {}); keepRec(true); return; } sync(); freshen(true); beat(true); });
 setInterval(() => { if (house && !document.hidden && Date.now() - freshAt > 120000) freshen(); }, 10000);
 function drawHome(){
@@ -1030,7 +1003,7 @@ async function over(n, obj, last){
 // the puzzle is hers, and what she's found shows on both coffee tables and on every device of hers
 let sawPieces = false;
 function pieces(){
-  const f = stat.k.found || [], [a, b] = house.setFound(f); if (me() === 'p') { if (sawPieces && b > a && now === 'home' && !questOpen()) house.toast(b >= 7 ? `${words.k} finished the puzzle!` : `${words.k} found a puzzle piece.`); }
+  const f = stat.k.found || [], [a, b] = house.setFound(f); if (me() === 'p') { if (sawPieces && b > a && now === 'home') house.toast(b >= 7 ? `${words.k} finished the puzzle!` : `${words.k} found a puzzle piece.`); }
   else if (!looking && !early() && b > Math.min(f.length, rawFound) && names) { rawFound = b; setStat({found:[...house.S.found]}).catch(() => {}); } sawPieces = true;
 }
 /* where the furniture is; it's one house, so it's the same for both */
@@ -1145,7 +1118,7 @@ function approve(f, v, t, count){
 
 /* a direct line between the two phones while both are home. The encrypted store only passes the introductions. */
 let pc = null, dc = null, line_ = 0, tries = 0, tryAt = 0, callId = '', heardAt = 0, theirAct = '', lastPos = '', posAt = 0;
-const ACTS = {chat:'Texting you', shelf:'At the bookshelf', panel:'Reading something', deco:'Moving furniture', sudoku:'Doing the Sudoku', rivalry:'At the scoreboard', bingo:'Playing bingo', quest:'At the side quest card', machine:'At the prize machine', mail:'Checking the mail', today:"Answering today's question", lists:'Looking at the list', decide:'Deciding something', lights:'Looking at our lights', voice:'At the answering machine', write:'Writing you something', dates:'Looking at our dates', status:'Changing her status', clean:'Cleaning', race:'Watching the fight for Chair', unwrap:'Opening a present', msgs:'Listening to her messages', bigcard:'Reading her birthday card', cake:'Blowing out her candles', radio:'Listening to the gossip', table:'Doing the periodic table', pantry:'Organizing the pantry', mix:'Making a drink', hundred:'Writing you something'};
+const ACTS = {chat:'Texting you', shelf:'At the bookshelf', panel:'Reading something', deco:'Moving furniture', sudoku:'Doing the Sudoku', rivalry:'At the scoreboard', bingo:'Playing bingo', machine:'At the prize machine', mail:'Checking the mail', today:"Answering today's question", lists:'Looking at the list', decide:'Deciding something', lights:'Looking at our lights', voice:'At the answering machine', write:'Writing you something', dates:'Looking at our dates', status:'Changing her status', clean:'Cleaning', race:'Watching the fight for Chair', unwrap:'Opening a present', msgs:'Listening to her messages', bigcard:'Reading her birthday card', cake:'Blowing out her candles', radio:'Listening to the gossip', table:'Doing the periodic table', pantry:'Organizing the pantry', mix:'Making a drink', hundred:'Writing you something'};
 const linked = () => line_ === 1 && dc?.readyState === 'open' && Date.now() - heardAt < 6000;
 const tell = m => { try { if (dc?.readyState === 'open') dc.send(JSON.stringify(m)); } catch {} };
 const RTC = {iceServers:[{urls:['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478']}]};
@@ -1628,7 +1601,7 @@ async function sift(list){ const q = list.filter(n => !'uyozjr'.includes(n[0]) &
   await Promise.all(Array.from({length:12}, async () => { for (let n; (n = q.shift());) try { await get(n); } catch (e) { names.delete(n); if (e.sealed) { bad.add(n); continue; } peekTag = ''; if (e.status !== 404) err ||= e; } })); if (err) throw err; }
 let syncTries = 0, againT;
 const oops = e => e.name === 'TimeoutError' ? "That's taking too long. It'll try again by itself." : e.name === 'OperationError' ? "This part didn't open. Close it and open it again, and tell " + words.p + ' if it keeps happening.' : e instanceof TypeError ? "Couldn't connect. Check your internet and try again." : [401, 403, 404].includes(e.status) ? "This part isn't reachable right now. Tell " + words.p + ' to check the friends token.' : e.status ? "That didn't go through. Try again in a minute." : e.message;
-const SAY = ['qu-say', 'a-say', 'g-say', 'ml-say', 'lt-say', 'li-say', 'dc-say', 'da-say', 'su-say', 'ch-say', 'vo-say', 'wr-say', 'hu-say'];
+const SAY = ['a-say', 'g-say', 'ml-say', 'lt-say', 'li-say', 'dc-say', 'da-say', 'su-say', 'ch-say', 'vo-say', 'wr-say', 'hu-say'];
 function sync(){
   return syncing ||= (async () => {
     if (!names) $('a-say').textContent = 'Loading…';
@@ -1697,7 +1670,7 @@ async function question(){
 /* ---------- deciding, lists, dates and checking in ----------
    Same store as the answers. First letter of the file name says what it is:
    d daily pick, c a decision, l list item, x list item done, e date, k check-in nudge. */
-let bits = {g:[], c:[], l:[], x:[], e:[], m:[], v:[], b:[], h:[], n:[], q:[], d:[], i:[]}, kindNow = 'food', listNow = 'here', out = new Set(), extra = {}, result = '', vetoed = false;
+let bits = {g:[], c:[], l:[], x:[], e:[], m:[], v:[], b:[], h:[], n:[], q:[], d:[]}, kindNow = 'food', listNow = 'here', out = new Set(), extra = {}, result = '', vetoed = false;
 const KINDS = {food:'Food', here:'In person', online:'Online'};
 const stamp = l => l + Date.now() + newId().slice(0, 6);
 const weekday = t => new Date(t).toLocaleDateString('en-CA', {weekday:'long', timeZone:'America/Toronto'});
@@ -1705,8 +1678,8 @@ const niceDay = t => new Date(t).toLocaleDateString(undefined, {month:'long', da
 const bin = async (k, after) => { if (looking) return; const t = await ours(), f = await gh(US + '/' + k, 'GET', null, false, t); await gh(US + '/' + k, 'DELETE', {message:'Remove', sha:f.sha}, false, t); names.delete(k); await together(); after?.(); };
 function removeBtn(k, after){ const b = el('button', 'Remove', 'line'); b.type = 'button'; b.onclick = async () => { if (b.textContent === 'Remove') { b.textContent = 'Sure?'; return; } b.disabled = true; try { await bin(k, after); } catch (e) { b.textContent = 'Try again'; b.disabled = false; } }; return b; }
 async function together(){
-  for (const l of 'gclxemvbhnqi') bits[l] = (await Promise.all([...names.keys()].filter(k => k[0] === l).sort().map(async k => ({k, ...await get(k)}))));
-  showQuest(); await pickDay(); drawHome(); drawDecide(); drawLists(); drawDates(); if (now === 'mail') drawMail(); if (now === 'hundred') hundred(); if (now === 'write') drawBooks(); if (now === 'voice' && player.paused) voices();
+  for (const l of 'gclxemvbhnq') bits[l] = (await Promise.all([...names.keys()].filter(k => k[0] === l).sort().map(async k => ({k, ...await get(k)}))));
+  await pickDay(); drawHome(); drawDecide(); drawLists(); drawDates(); if (now === 'mail') drawMail(); if (now === 'hundred') hundred(); if (now === 'write') drawBooks(); if (now === 'voice' && player.paused) voices();
 }
 const listed = kind => { const done = new Set(bits.x.map(x => x.ref)); return [...words.lists[kind].map(text => ({k:'seed-' + kind + '-' + text, text})), ...bits.l.filter(x => x.kind === kind)].map(x => ({...x, done:done.has(x.k)})); };
 
@@ -1999,75 +1972,6 @@ $('fresh').onclick = () => {
 };
 $('w-go').onclick = () => { go('machine'); $('n').value = ''; $('n').focus(); $('say').textContent = 'Type your code: ' + card.code; };
 $('w-score').onclick = () => { go('rivalry'); $('g-game').value = 'Bingo'; $('g-game').onchange(); $('g-note').focus(); };
-
-/* ---------- side quest bingo ----------
-   It took the jigsaw's place on the coffee table. She gets it when the day starts; the owner can see it before that.
-   Each call is its own small saved note (i), and the newest note about a square is the one that counts, so undoing is one more note. */
-const QUEST_AT = Date.parse('2026-12-29T10:00:00-05:00'), ENVELOPE = Date.parse('2026-12-29T17:00:00-05:00');
-const QUESTS = {
-  B:['Cafés', [
-    ['Order for me', 'Order for each other without asking.', 'Best guess wins.'],
-    ['Table two', 'Make up the backstory of the couple beside you.', 'Better story wins.'],
-    ['60 sec art', 'Draw each other in 60 seconds.', 'The barista picks.'],
-    ['Sudoku race', 'Same Sudoku, both phones.', 'First one done wins.'],
-    ['Guess the bill', 'Guess the total before it comes.', 'Closest wins.']]],
-  I:['Art', [
-    ["That's you", 'Find the painting that is most like the other person.', 'Better argument wins.'],
-    ['Fake expert', 'Give a very serious tour of one piece you know nothing about.', 'First to laugh loses.'],
-    ['Ugly baby', 'Find the ugliest painted baby in the building.', 'Worst baby wins.'],
-    ['Be a statue', 'Copy a statue and hold it. No touching the art.', 'Longest hold wins.'],
-    ['The heist', 'Pick a piece and plan how you would steal it.', 'Better plan wins.']]],
-  N:['Thrift', [
-    ['Dress me', 'Dress each other. No vetoes.', 'Someone in the shop judges.'],
-    ['Ugly knit', 'Find the ugliest sweater, put it on, model it seriously.', 'Uglier wins.'],
-    ['Price it', 'Pick something odd and guess the price.', 'Closest wins.'],
-    ['Old and pink', 'Find something pink that is older than both of you.', 'First to find it wins.'],
-    ['Under $5', 'Buy each other a gift for under $5.', 'Better reaction wins.']]],
-  G:['Outside', [
-    ['Goose!', 'Spot a goose. Statues, logos and jackets count.', 'First to spot one wins.'],
-    ['Wise words', 'Ask a stranger for the best advice they ever got.', 'Better advice wins.'],
-    ['Bad photo', 'Take the funniest photo of the other person.', 'Funnier photo wins.'],
-    ['What is it', 'Share a snack neither of you can name, then guess.', 'Closest guess wins.'],
-    ['Best of 5', 'Rock, paper, scissors.', 'Best of five wins.']]],
-  O:['Us', [
-    ['Photo booth', 'One serious, one unhinged, the rest a surprise.', 'First to break character loses.'],
-    ['I wore what', 'Quiz each other: what was I wearing when…', 'Most right wins.'],
-    ['Same brain', "Finish each other's sentences, five each.", 'Most matches wins.'],
-    ['Be me', 'Do your best impression of the other person.', 'Better impression wins.'],
-    ['How we met', 'Each tell the story of how you met.', 'Better version wins.']]]
-};
-const questOpen = () => me() === 'p' || looking || Date.now() >= QUEST_AT;
-const questAt = i => { const l = 'BINGO'[i % 5], [n, t, w] = QUESTS[l][1][Math.floor(i / 5)]; return {l, n, t, w}; };
-let questSel = -1, questBusy = false;
-function owners(){ const o = Array(25).fill(''); for (const x of [...bits.i].sort((a, b) => a.at - b.at)) if (x.n >= 0 && x.n < 25) o[x.n] = x.who || ''; return o; }
-const letters = (o, w) => [...'BINGO'].filter((_, c) => [0,1,2,3,4].some(r => o[r * 5 + c] === w));
-// whoever got all five first, going through the calls that still stand
-function questWon(){ const o = owners(), run = Array(25).fill(''), last = new Map(); for (const x of [...bits.i].sort((a, b) => a.at - b.at)) last.set(x.n, x); for (const x of [...last.values()].sort((a, b) => a.at - b.at)) { if (!x.who) continue; run[x.n] = x.who; if (letters(run, x.who).length === 5) return x.who; } return ''; }
-function showQuest(){ if (!house) return; house.quests(questOpen() ? owners() : null); if (now === 'quest') drawQuest(); }
-setInterval(() => { if (house && now === 'home') showQuest(); }, 3000);
-function drawQuest(){
-  const o = owners(), won = questWon(), you = w => w === me() ? 'You' : words[w];
-  $('qu-top').replaceChildren(...['p', 'k'].map(w => { const d = el('div', null, w), s = el('span'), has = letters(o, w); d.append(el('b', `${you(w)}, ${o.filter(x => x === w).length}`)); s.setAttribute('aria-label', has.join(' ') || 'No letters yet'); s.append(...[...'BINGO'].map(l => el(has.includes(l) ? 'b' : 'i', l))); s.querySelectorAll('b').forEach(b => { b.style.display = 'inline'; }); d.append(s); return d; }));
-  const last = [...bits.i].sort((a, b) => a.at - b.at).filter(x => o[x.n] && o[x.n] === x.who).at(-1), next = last && (last.who === 'p' ? 'k' : 'p');
-  $('qu-turn').textContent = !names ? 'Loading…' : won ? `${you(won)} spelled BINGO first. One favour, good forever.` : next ? `${next === me() ? 'You pick' : words[next] + ' picks'} the next square.` : 'Pick any square to start.';
-  const head = el('tr'); head.append(...[...'BINGO'].map(l => { const h = el('th', l); h.scope = 'col'; h.append(el('small', QUESTS[l][0])); return h; }));
-  $('qu').replaceChildren(head, ...[0,1,2,3,4].map(r => { const tr = el('tr'); tr.append(...[0,1,2,3,4].map(c => { const i = r * 5 + c, q = questAt(i), td = el('td'), b = el('button', q.n, o[i]); b.type = 'button'; b.setAttribute('aria-pressed', i === questSel); b.setAttribute('aria-label', `${q.l}, ${q.n}${o[i] ? `, ${you(o[i])} won it` : ''}`); b.onclick = () => { questSel = i === questSel ? -1 : i; $('qu-say').textContent = ''; drawQuest(); if (questSel >= 0) $('qu-one').scrollIntoView({block:'nearest'}); }; td.append(b); return td; })); return tr; }));
-  const box = $('qu-one'); box.hidden = questSel < 0;
-  if (questSel >= 0) {
-    const i = questSel, q = questAt(i), acts = el('p', null, 'acts'), btn = (t, w, c = 'solid') => { const b = el('button', t, c); b.type = 'button'; b.disabled = questBusy; b.onclick = () => callIt(i, w); return b; };
-    if (o[i]) acts.append(btn('Undo it', '', 'line')); else acts.append(btn('I won', me()), btn(`${words[them()]} won`, them()));
-    box.replaceChildren(el('h2', `${q.l}: ${q.n}`), el('p', q.t), el('p', q.w, 'win'), ...(o[i] ? [el('p', `${you(o[i])} won this one.`)] : []), acts);
-  }
-  $('qu-deal').hidden = !o.includes('');
-  const open = Date.now() >= ENVELOPE; $('qu-env').replaceChildren(el('h2', open ? 'The envelope' : 'A sealed envelope'), el('p', !open ? `It opens at 5:00${dayName(Date.now()) < '2026-12-29' ? ' on Tuesday' : ''}, no matter who's ahead.` : me() === 'k' ? `Now we play for real. Ask ${words.p} where.` : `Now you play for real. ${words.k} is about to ask you where.`));
-}
-async function callIt(i, who){
-  if (questBusy) return; questBusy = true; $('qu-say').textContent = 'Saving…'; drawQuest(); const before = questWon();
-  try { await put(stamp('i'), {n:i, who, by:me(), at:Math.max(Date.now(), ...bits.i.map(x => x.at + 1))}); bits.i = await Promise.all([...names.keys()].filter(k => k[0] === 'i').sort().map(async k => ({k, ...await get(k)}))); $('qu-say').textContent = ''; if (who) { questSel = -1; if (!before && questWon()) nice(); else ding(784, 0, .3); } }
-  catch (e) { $('qu-say').textContent = oops(e); }
-  questBusy = false; showQuest();
-}
-$('qu-deal').onclick = () => { const o = owners(), l = o.map((x, i) => x || i === questSel ? -1 : i).filter(i => i >= 0); if (!l.length) return; questSel = l[rand(l.length)]; $('qu-say').textContent = ''; drawQuest(); $('qu-one').scrollIntoView({block:'nearest'}); };
 
 /* ---------- voice notes ---------- */
 const audioKey = () => crypto.subtle.importKey('raw', un64(data.audioKey), 'AES-GCM', false, ['encrypt','decrypt']);
